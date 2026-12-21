@@ -2,7 +2,7 @@
   'use strict';
 
   const APP_VERSION = 'v1.10.1 PRO';
-  const BUILD_TAG = 'GitHub v4';
+  const BUILD_TAG = '3D Clay v6';
   const STORAGE_KEY = 'pallapatti_one_v4_state';
 
   const I18N = {
@@ -898,11 +898,11 @@
         const sub = state.lang === 'ta' ? bus.subTa : bus.subEn;
         openModal(
           t('posterBtn'),
-          '<div style="background:linear-gradient(135deg,#093a23,#198754);color:#fff;padding:16px;border-radius:14px;text-align:center;">' +
+          '<div style="background:linear-gradient(145deg,#8ab0f8,#688de6);color:#fff;padding:18px;border-radius:22px;text-align:center;box-shadow:inset 4px 4px 10px rgba(255,255,255,0.45),inset -4px -6px 12px rgba(56,82,163,0.35),0 12px 24px rgba(104,141,230,0.35);">' +
             '<div style="font-size:0.75rem;opacity:0.9;">PALLAPATTI ONE • ' + APP_VERSION + '</div>' +
             '<h3 style="margin:8px 0 4px 0;">🚌 ' + escapeHtml(title) + '</h3>' +
             '<div style="font-size:0.86rem;opacity:0.95;">' + escapeHtml(sub) + '</div>' +
-            '<div style="margin:10px auto 0 auto;display:inline-block;background:#e5b832;color:#1f1906;font-weight:800;padding:6px 14px;border-radius:999px;">⏰ ' + escapeHtml(bus.time) + '</div>' +
+            '<div style="margin:10px auto 0 auto;display:inline-block;background:linear-gradient(145deg,#fde082,#f2bf49);color:#3b2d0a;box-shadow:inset 2px 2px 5px rgba(255,255,255,0.65),0 5px 12px rgba(0,0,0,0.16);font-weight:800;padding:6px 14px;border-radius:999px;">⏰ ' + escapeHtml(bus.time) + '</div>' +
           '</div>' +
           '<div style="display:flex;justify-content:center;gap:8px;margin-top:10px;">' +
             '<button class="btn-sm primary" type="button" data-action="print-a4">🖨️ A4 Print</button>' +
