@@ -1,7 +1,7 @@
 {
   "name": "Pallapatti One v1.10.1 PRO",
   "short_name": "Pallapatti One",
-  "description": "Pallapatti Town Portal - 3D Clay v11: History Back Button Fix, Live Bus Auto-Sort, Countdown, buses.json Auto-Sync, Hijri Calendar, Festivals & SOS (639205 / 639207)",
+  "description": "Pallapatti Town Portal - 3D Clay v12: Qibla Top Card w/ Live Kaaba Compass, Hijri Calendar, Festivals, Bus Auto-Sync & Back Button Fix (639205 / 639207)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

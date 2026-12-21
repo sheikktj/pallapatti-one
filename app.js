@@ -2,7 +2,7 @@
   'use strict';
 
   const APP_VERSION = 'v1.10.1 PRO';
-  const BUILD_TAG = '3D Clay v11';
+  const BUILD_TAG = '3D Clay v12';
   const STORAGE_KEY = 'pallapatti_one_v4_state';
   const LIVE_URL = 'https://sheikktj.github.io/pallapatti-one/';
   const QIBLA_DEG = 291;
@@ -80,7 +80,7 @@
       jobDeleted: 'விளம்பரம் நீக்கப்பட்டது',
       townPageTitle: 'பள்ளப்பட்டி & கருவிகள்',
       townAbout: 'பள்ளப்பட்டி (கரூர் மாவட்டம், தமிழ்நாடு) — அஞ்சல் குறியீடு 639205 & 639207. பேருந்துகள், பள்ளிவாசல் நேரங்கள், இரத்த தானம், ஆட்டோ/டாக்ஸி, சேவைகள் மற்றும் அவசர உதவிகள் ஒரே செயலியில்.',
-      qiblaTitle: '🧭 கிப்லா திசை (Qibla)',
+      qiblaTitle: 'கிப்லா திசை (Qibla)',
       qiblaInfo: '291° WNW • பள்ளப்பட்டி (கரூர்)',
       compassBtn: '🧭 நேரடி திசைகாட்டி',
       compassActive: '🧭 திசைகாட்டி இயங்குகிறது',
@@ -242,7 +242,7 @@
       jobDeleted: 'Listing removed',
       townPageTitle: 'Pallapatti & Tools',
       townAbout: 'Pallapatti (Karur District, Tamil Nadu) — PIN 639205 & 639207. Buses, Masjid timings, blood donors, auto/taxi, services, and emergency contacts in one app.',
-      qiblaTitle: '🧭 Qibla Direction',
+      qiblaTitle: 'Qibla Direction',
       qiblaInfo: '291° WNW • Pallapatti (Karur)',
       compassBtn: '🧭 Enable Live Compass',
       compassActive: '🧭 Live Compass Active',
@@ -1568,16 +1568,20 @@
       }
       if (heading === null || isNaN(heading)) return;
       const dial = document.getElementById('qiblaDial');
+      const kaaba = document.getElementById('qiblaKaabaIcon');
       const ring = document.getElementById('qiblaRing');
       const info = document.getElementById('qiblaInfo');
       if (dial) dial.style.transform = 'rotate(' + (-heading).toFixed(1) + 'deg)';
+      if (kaaba) kaaba.style.transform = 'rotate(' + (heading - QIBLA_DEG).toFixed(1) + 'deg)';
       const diff = Math.abs((((heading - QIBLA_DEG) % 360) + 540) % 360 - 180);
       const aligned = diff <= 10;
       if (ring) ring.classList.toggle('aligned', aligned);
       if (info) {
         info.textContent = aligned
           ? t('compassAligned')
-          : Math.round(heading) + '° → Qibla ' + QIBLA_DEG + '° WNW';
+          : (state.lang === 'ta'
+              ? Math.round(heading) + '° → கிப்லா ' + QIBLA_DEG + '° WNW'
+              : Math.round(heading) + '° → Qibla ' + QIBLA_DEG + '° WNW');
       }
     };
     if ('ondeviceorientationabsolute' in window) {
