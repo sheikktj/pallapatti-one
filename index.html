@@ -1,423 +1,645 @@
 <!doctype html>
 <html lang="ta">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#7b9ef0" />
-<title>Pallapatti One v1.10.1 PRO | பள்ளப்பட்டி ஒன்</title>
-<link rel="manifest" href="./manifest.webmanifest" />
-<link rel="stylesheet" href="./styles.css" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#7b9ef0" />
+  <title>Pallapatti One v1.10.1 PRO | பள்ளப்பட்டி ஒன்</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;" aria-hidden="true">
-<defs>
-<filter id="cSh" x="-20%" y="-15%" width="140%" height="145%">
-<feDropShadow dx="0" dy="5" stdDeviation="3.5" flood-color="#7c87b0" flood-opacity="0.34"/>
-</filter>
-<linearGradient id="cBusBody" x1="15%" y1="10%" x2="85%" y2="95%">
-<stop offset="0%" stop-color="#ffe794"/>
-<stop offset="55%" stop-color="#f8cb57"/>
-<stop offset="100%" stop-color="#e5a730"/>
-</linearGradient>
-<linearGradient id="cBusWin" x1="0%" y1="0%" x2="100%" y2="100%">
-<stop offset="0%" stop-color="#98bcff"/>
-<stop offset="100%" stop-color="#6b91e6"/>
-</linearGradient>
-<linearGradient id="cBell" x1="20%" y1="10%" x2="85%" y2="95%">
-<stop offset="0%" stop-color="#ffc1cf"/>
-<stop offset="55%" stop-color="#f690a8"/>
-<stop offset="100%" stop-color="#dc6482"/>
-</linearGradient>
-<linearGradient id="cBadge" x1="15%" y1="10%" x2="85%" y2="90%">
-<stop offset="0%" stop-color="#ff8ea4"/>
-<stop offset="100%" stop-color="#d84f6e"/>
-</linearGradient>
-<linearGradient id="cLav" x1="15%" y1="10%" x2="85%" y2="95%">
-<stop offset="0%" stop-color="#dfd3fc"/>
-<stop offset="55%" stop-color="#bfa8f0"/>
-<stop offset="100%" stop-color="#967bd8"/>
-</linearGradient>
-<linearGradient id="cCream" x1="10%" y1="10%" x2="90%" y2="95%">
-<stop offset="0%" stop-color="#ffffff"/>
-<stop offset="100%" stop-color="#ebe6dc"/>
-</linearGradient>
-<linearGradient id="cMint" x1="15%" y1="10%" x2="85%" y2="95%">
-<stop offset="0%" stop-color="#a5ece3"/>
-<stop offset="55%" stop-color="#76d2c7"/>
-<stop offset="100%" stop-color="#4fb1a6"/>
-</linearGradient>
-<linearGradient id="cBlue" x1="15%" y1="10%" x2="85%" y2="95%">
-<stop offset="0%" stop-color="#acc8ff"/>
-<stop offset="55%" stop-color="#81a5f2"/>
-<stop offset="100%" stop-color="#5d80d6"/>
-</linearGradient>
-<linearGradient id="dockClayRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
-<stop offset="0%" stop-color="#9cbdfd"/>
-<stop offset="100%" stop-color="#769ae9"/>
-</linearGradient>
-</defs>
-</svg>
-<header class="app-header">
-<div class="brand">
-<div class="brand-badge">P1</div>
-<div>
-<h1 id="appTitle">Pallapatti One</h1>
-<small id="appSubLabel">பள்ளப்பட்டி ஒன் • v1.10.1 PRO</small>
-</div>
-</div>
-<div class="header-actions">
-<button id="fontBtn" class="icon-btn" type="button" data-action="toggle-font" aria-label="Font Size">A+</button>
-<button id="langBtn" class="icon-btn" type="button" data-action="toggle-lang">EN</button>
-<button id="themeBtn" class="icon-btn" type="button" data-action="toggle-theme" aria-label="Toggle Theme">🌙</button>
-</div>
-</header>
-<main class="container">
-<section class="status-strip">
-<div class="status-dot" id="statusLabel">3D Clay v7 • பள்ளப்பட்டி ஒன் v1.10.1 PRO நேரலை</div>
-<div class="pill-actions">
-<button id="qrBtn" class="pill-btn" type="button" data-action="qr">
-<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
-<rect x="3" y="14" width="7" height="7"/><path d="M14 14h7v7h-7z"/>
-</svg>
-<span id="qrLabel">QR</span>
-</button>
-<button id="printBtn" class="pill-btn" type="button" data-action="print-a4" title="A4 Print">🖨️</button>
-<button id="refreshBtn" class="pill-btn" type="button" data-action="refresh" title="Reload">🔄</button>
-<button id="clearCacheBtn" class="pill-btn" type="button" data-action="clear-cache" title="Clear Cache">♻️</button>
-</div>
-</section>
-<div id="view-home" class="view-panel active">
-<section class="hero-card">
-<div>
-<h2 id="townTitle">நமது ஊர் பள்ளப்பட்டி</h2>
-<p id="townSub">கரூர் மாவட்டம் • 639205 • 639207</p>
-</div>
-<button id="prayerBtn" class="prayer-btn" type="button" data-action="prayer">🕌 தொழுகை</button>
-</section>
-<section class="sos-bar">
-<div class="sos-title" id="sosTitle">🚨 அவசர SOS &amp; நேரடி GPS</div>
-<div class="sos-actions">
-<button id="gpsBtn" class="sos-gps" type="button" data-action="gps">📍 GPS</button>
-<button id="sos108Btn" class="sos-108" type="button" data-action="sos-108">108</button>
-</div>
-</section>
-<div class="clay-search-wrap">
-<span class="clay-search-icon" aria-hidden="true">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/>
-</svg>
-</span>
-<input id="searchInput" class="search-input" type="search" placeholder="தேடுங்கள் (பேருந்துகள், மருத்துவமனை, கடைகள்)..." />
-</div>
-<section class="grid-6">
-<button class="tile" type="button" data-tile="buses">
-<div class="tile-icon">
-<svg viewBox="0 0 64 64" aria-hidden="true">
-<g filter="url(#cSh)">
-<rect x="11" y="10" width="42" height="39" rx="13" fill="url(#cBusBody)"/>
-<path d="M19 14h26" stroke="#ffffff" stroke-opacity="0.72" stroke-width="3" stroke-linecap="round"/>
-<rect x="17" y="19" width="30" height="14" rx="6" fill="url(#cBusWin)"/>
-<circle cx="21" cy="40" r="3.6" fill="#fffdf7"/>
-<circle cx="43" cy="40" r="3.6" fill="#fffdf7"/>
-<rect x="16" y="47" width="8" height="7" rx="4" fill="#6cc8be"/>
-<rect x="40" y="47" width="8" height="7" rx="4" fill="#6cc8be"/>
-</g>
-</svg>
-</div>
-<span class="tile-text">பேருந்துகள்</span>
-</button>
-<button class="tile" type="button" data-tile="emergency">
-<div class="tile-icon">
-<svg viewBox="0 0 64 64" aria-hidden="true">
-<g filter="url(#cSh)">
-<circle cx="32" cy="50" r="5.5" fill="#fff2df"/>
-<path d="M32 10c-9.5 0-16 7-16 17v9c0 3-3.5 5-3.5 7.5 0 2.5 2 4 5 4h29c3 0 5-1.5 5-4 0-2.5-3.5-4.5-3.5-7.5v-9c0-10-6.5-17-16-17z" fill="url(#cBell)"/>
-<path d="M23 20c2-4 5-6 9-6" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2.8" stroke-linecap="round" fill="none"/>
-<circle cx="46" cy="20" r="9.5" fill="url(#cBadge)"/>
-<text x="46" y="23.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900" font-family="sans-serif">!</text>
-</g>
-</svg>
-</div>
-<span class="tile-text">அவசரம்</span>
-</button>
-<button class="tile" type="button" data-tile="assocs">
-<div class="tile-icon">
-<svg viewBox="0 0 64 64" aria-hidden="true">
-<g filter="url(#cSh)">
-<rect x="8" y="12" width="32" height="24" rx="10" fill="url(#cLav)"/>
-<path d="M13 33l-3 8 9-5z" fill="#9c82dc"/>
-<rect x="23" y="24" width="33" height="25" rx="11" fill="url(#cCream)"/>
-<path d="M51 45l3 8-9-5z" fill="#e6e0d5"/>
-<circle cx="33" cy="36.5" r="2.7" fill="#779bf0"/>
-<circle cx="39.5" cy="36.5" r="2.7" fill="#779bf0"/>
-<circle cx="46" cy="36.5" r="2.7" fill="#779bf0"/>
-</g>
-</svg>
-</div>
-<span class="tile-text">சங்கங்கள்</span>
-</button>
-<button class="tile" type="button" data-tile="shops">
-<div class="tile-icon">
-<svg viewBox="0 0 64 64" aria-hidden="true">
-<g filter="url(#cSh)">
-<rect x="11" y="23" width="42" height="29" rx="10" fill="url(#cMint)"/>
-<path d="M9 22c0-6 4-10 10-10h26c6 0 10 4 10 10v3c0 3.5-2.8 6-6 6H15c-3.2 0-6-2.5-6-6v-3z" fill="url(#cBell)"/>
-<rect x="23" y="34" width="18" height="18" rx="6" fill="url(#cCream)"/>
-<path d="M18 16h28" stroke="#ffffff" stroke-opacity="0.6" stroke-width="2.5" stroke-linecap="round"/>
-</g>
-</svg>
-</div>
-<span class="tile-text">கடைகள்</span>
-</button>
-<button class="tile" type="button" data-tile="doctors">
-<div class="tile-icon">
-<svg viewBox="0 0 64 64" aria-hidden="true">
-<g filter="url(#cSh)">
-<rect x="22" y="10" width="20" height="11" rx="5" fill="none" stroke="#85a8f4" stroke-width="5"/>
-<rect x="10" y="18" width="44" height="34" rx="13" fill="url(#cBlue)"/>
-<rect x="28" y="26" width="8" height="18" rx="4" fill="url(#cCream)"/>
-<rect x="23" y="31" width="18" height="8" rx="4" fill="url(#cCream)"/>
-<path d="M19 22h26" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round"/>
-</g>
-</svg>
-</div>
-<span class="tile-text">மருத்துவர்கள்</span>
-</button>
-<button class="tile" type="button" data-tile="tools">
-<div class="tile-icon">
-<svg viewBox="0 0 64 64" aria-hidden="true">
-<g filter="url(#cSh)">
-<circle cx="32" cy="32" r="22" fill="url(#cMint)"/>
-<circle cx="32" cy="32" r="14" fill="url(#cCream)"/>
-<path d="M38 24l-3.5 11.5L23 39l3.5-11.5z" fill="url(#cBlue)"/>
-<path d="M38 24l-3.5 11.5L26.5 27.5z" fill="url(#cBell)"/>
-<circle cx="32" cy="32" r="2.6" fill="#ffffff"/>
-</g>
-</svg>
-</div>
-<span class="tile-text">கிப்லா / கருவிகள்</span>
-</button>
-</section>
-<section class="card">
-<div class="card-head">
-<h3 class="sec-title"><span class="mini-clay-icon lav" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="4" width="14" height="16" rx="3"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></span><span id="noticeTitle">முகப்பு அறிவிப்பு பலகை</span></h3>
-<button id="addNoticeBtn" class="btn-sm primary" type="button" data-action="add-notice">+ சேர்</button>
-</div>
-<div class="notice-box">
-<div>
-<strong id="appVersionLabel">3D Clay v7 • v1.10.1 PRO</strong>
-<p id="noticeDefaultText" style="margin:4px 0 0 0;font-size:0.86rem;color:var(--muted);"></p>
-</div>
-<span class="pin-badge">639205</span>
-</div>
-<div id="customNotices"></div>
-</section>
-<section class="card" id="homeBusesCard">
-<div class="card-head">
-<h3 class="sec-title"><span class="mini-clay-icon yellow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="4" width="16" height="14" rx="3"/><path d="M4 11h16M8 18v2M16 18v2"/></svg></span><span id="todayBusesTitle">இன்றைய பேருந்துகள்</span></h3>
-<button id="viewAllBusesBtn" class="btn-sm" type="button" data-action="view-all-buses">அனைத்தும் →</button>
-</div>
-<div id="homeBusList"></div>
-</section>
-</div>
-<div id="view-buses" class="view-panel">
-<section class="card">
-<div class="card-head">
-<h3 class="sec-title"><span class="mini-clay-icon yellow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="4" width="16" height="14" rx="3"/><path d="M4 11h16M8 18v2M16 18v2"/></svg></span><span id="busesPageTitle">பேருந்து நேரங்கள்</span></h3>
-<div style="display:flex;gap:6px;flex-wrap:wrap;">
-<button class="btn-sm" type="button" data-action="export-csv" id="exportCsvBtn">📥 CSV</button>
-<button class="btn-sm primary" type="button" data-action="add-bus" id="addBusBtn">+ பேருந்து</button>
-</div>
-</div>
-<input id="busSearchInput" class="search-input" type="search" placeholder="வழித்தடம் தேடுங்கள் (கரூர், வேலூர், சென்னை)..." style="margin-bottom:10px;" />
-<div class="chip-row" id="busFilterRow">
-<button class="filter-chip active" type="button" data-action="bus-filter" data-filter="all" id="bfAll">அனைத்தும்</button>
-<button class="filter-chip" type="button" data-action="bus-filter" data-filter="out" id="bfOut">பள்ளப்பட்டியிலிருந்து</button>
-<button class="filter-chip" type="button" data-action="bus-filter" data-filter="return" id="bfRet">திரும்பும் பேருந்து</button>
-<button class="filter-chip" type="button" data-action="bus-filter" data-filter="fav" id="bfFav">★ சேமித்தவை</button>
-</div>
-<div id="fullBusList"></div>
-</section>
-</div>
-<div id="view-directory" class="view-panel">
-<section class="card">
-<div class="card-head">
-<h3 class="sec-title"><span class="mini-clay-icon mint" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><span id="dirPageTitle">ஊர் தொடர்புப் பட்டியல்</span></h3>
-<button class="btn-sm primary" type="button" data-action="add-contact" id="addContactBtn">+ தொடர்பு</button>
-</div>
-<div class="clay-search-wrap" style="margin-bottom:10px;">
-<span class="clay-search-icon" aria-hidden="true">
-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/>
-</svg>
-</span>
-<input id="dirSearchInput" class="search-input" type="search" placeholder="மருத்துவர், கடை, சங்கம் தேடுங்கள்..." />
-</div>
-<div class="chip-row" id="dirFilterRow">
-<button class="filter-chip active" type="button" data-action="dir-filter" data-filter="all" id="dfAll">அனைத்தும்</button>
-<button class="filter-chip" type="button" data-action="dir-filter" data-filter="emergency" id="dfEmergency">🚨 அவசரம்</button>
-<button class="filter-chip" type="button" data-action="dir-filter" data-filter="doctors" id="dfDoctors">🩺 மருத்துவர்கள்</button>
-<button class="filter-chip" type="button" data-action="dir-filter" data-filter="shops" id="dfShops">🏪 கடைகள்</button>
-<button class="filter-chip" type="button" data-action="dir-filter" data-filter="assocs" id="dfAssocs">🤝 சங்கங்கள்</button>
-</div>
-<div id="directoryList"></div>
-</section>
-</div>
-<div id="view-town" class="view-panel">
-<section class="card">
-<div class="card-head">
-<h3 class="sec-title"><span class="mini-clay-icon mint" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span id="townPageTitle">பள்ளப்பட்டி &amp; கருவிகள்</span></h3>
-<span class="pin-badge">639205 • 639207</span>
-</div>
-<p id="townAboutText" style="margin:0 0 12px 0;font-size:0.88rem;color:var(--muted);"></p>
-<div class="tool-grid">
-<div class="tool-card">
-<h4 id="qiblaTitle" style="margin:0;text-align:center;">🧭 கிப்லா திசை (Qibla)</h4>
-<div class="compass-ring" id="qiblaRing">
-<div class="compass-dial" id="qiblaDial">
-<span class="compass-n">N</span>
-<div class="compass-kaaba">
-<div class="compass-pointer"></div>
-</div>
-</div>
-<div class="compass-center"></div>
-</div>
-<p id="qiblaInfo" style="margin:0;text-align:center;font-size:0.8rem;font-weight:700;color:var(--muted);">291° WNW • பள்ளப்பட்டி (கரூர்)</p>
-<button class="btn-sm primary" type="button" data-action="enable-compass" id="compassBtn">🧭 நேரடி திசைகாட்டி</button>
-</div>
-<div class="tool-card">
-<h4 id="tasbeehTitle" style="margin:0;text-align:center;">📿 தஸ்பீஹ் கவுண்டர்</h4>
-<div id="tasbeehCount" class="tasbeeh-num">0</div>
-<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
-<button class="btn-sm primary" type="button" data-action="tasbeeh-inc" id="tasbeehIncBtn">+1 எண்ணு</button>
-<button class="btn-sm" type="button" data-action="tasbeeh-reset" id="tasbeehResetBtn">மீட்டமை</button>
-</div>
-</div>
-</div>
-</section>
-<section class="card">
-<div class="card-head">
-<h3 class="sec-title"><span class="mini-clay-icon blue" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span id="prayerCardTitle">இன்றைய தொழுகை நேரங்கள்</span></h3>
-<span class="pin-badge" id="prayerDateBadge">பள்ளப்பட்டி</span>
-</div>
-<div id="prayerList"></div>
-</section>
-</div>
-<div id="view-admin" class="view-panel">
-<section class="card">
-<div class="card-head">
-<h3 class="sec-title"><span class="mini-clay-icon blue" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span id="adminPageTitle">நிர்வாகம் &amp; அமைப்புகள்</span></h3>
-<span class="pin-badge" id="adminVersionBadge">v1.10.1 PRO</span>
-</div>
-<div id="adminLockedBox" class="lock-box">
-<strong id="adminLockTitle">🔒 நிர்வாக PIN பூட்டு</strong>
-<p id="adminLockHint" style="margin:0;font-size:0.84rem;color:var(--muted);">நிர்வாகக் கருவிகளைத் திறக்க 6 இலக்க PIN-ஐ உள்ளிடவும் (இயல்பு PIN: 639205).</p>
-<form id="adminPinForm" class="pin-row">
-<input id="adminPinInput" class="search-input" type="password" inputmode="numeric" maxlength="6" placeholder="PIN (639205)" required />
-<button class="prayer-btn" type="submit" id="adminUnlockBtn">திற</button>
-</form>
-</div>
-<div id="adminUnlockedBox" style="display:none;">
-<p id="adminDesc" style="margin:0 0 12px 0;font-size:0.86rem;color:var(--muted);"></p>
-<div style="display:flex;flex-wrap:wrap;gap:8px;">
-<button class="btn-sm primary" type="button" data-action="add-notice" id="adminAddNoticeBtn">+ அறிவிப்பு சேர்</button>
-<button class="btn-sm primary" type="button" data-action="add-bus" id="adminAddBusBtn">+ பேருந்து சேர்</button>
-<button class="btn-sm primary" type="button" data-action="add-contact" id="adminAddContactBtn">+ தொடர்பு சேர்</button>
-<button class="btn-sm" type="button" data-action="export-csv" id="adminCsvBtn">📥 பேருந்து CSV</button>
-<button class="btn-sm" type="button" data-action="print-a4" id="adminPrintBtn">🖨️ A4 அச்சு</button>
-<button class="btn-sm" type="button" data-action="change-pin" id="adminChangePinBtn">🔑 PIN மாற்று</button>
-<button class="btn-sm" type="button" data-action="lock-admin" id="adminLockBtn">🔒 பூட்டு</button>
-<button class="btn-sm" type="button" data-action="clear-cache" id="adminClearCacheBtn">♻️ Cache அழி</button>
-<button class="btn-sm danger" type="button" data-action="reset-data" id="adminResetBtn">🗑️ தரவு மீட்டமை</button>
-</div>
-</div>
-</section>
-</div>
-</main>
-<div class="bottom-dock-wrap">
-<button class="dock-ai-ribbon" type="button" data-action="quick-search" aria-label="Quick Search">
-<svg class="dock-ai-svg" viewBox="0 0 260 58" preserveAspectRatio="none" aria-hidden="true">
-<path d="M0,58 C48,4 166,-4 256,36 L260,58 Z" fill="url(#dockClayRibbon)" />
-</svg>
-<span class="dock-ai-content">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<rect x="4" y="7" width="16" height="11" rx="5"/>
-<path d="M9 12v1.5M15 12v1.5M12 7V4M9.5 4h5M2 12h2M20 12h2"/>
-</svg>
-<span id="dockRibbonLabel">உடனடி தேடல்</span>
-</span>
-</button>
-<nav class="bottom-nav" aria-label="Main Navigation">
-<svg class="dock-wave-svg" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true">
-<path d="M0,28 L0,14 C58,-2 126,0 196,15 C262,28 338,26 400,10 L400,28 Z" fill="var(--dock-bg)" />
-</svg>
-<button class="dock-new-badge" id="dockNewBadge" type="button" data-action="quick-search">NEW</button>
-<div class="dock-items">
-<button class="nav-btn active" data-tab="home" type="button">
-<span class="nav-icon-wrap">
-<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<path d="M3 10.5L12 3l9 7.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-<circle cx="10.2" cy="13.2" r="0.8" fill="currentColor" stroke="none"/>
-<circle cx="13.8" cy="13.2" r="0.8" fill="currentColor" stroke="none"/>
-<circle cx="10.2" cy="16.4" r="0.8" fill="currentColor" stroke="none"/>
-<circle cx="13.8" cy="16.4" r="0.8" fill="currentColor" stroke="none"/>
-</svg>
-</span>
-<span class="nav-label">முகப்பு</span>
-</button>
-<button class="nav-btn" data-tab="buses" type="button">
-<span class="nav-icon-wrap">
-<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<rect x="4" y="4" width="16" height="14" rx="3"/>
-<path d="M4 11h16M8 4V2.5M16 4V2.5M7.5 18v2.5M16.5 18v2.5"/>
-<circle cx="8.5" cy="14.5" r="0.9" fill="currentColor" stroke="none"/>
-<circle cx="15.5" cy="14.5" r="0.9" fill="currentColor" stroke="none"/>
-</svg>
-</span>
-<span class="nav-label">பேருந்து</span>
-</button>
-<button class="nav-btn" data-tab="directory" type="button">
-<span class="nav-icon-wrap">
-<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<rect x="7" y="7" width="13" height="13" rx="3"/>
-<path d="M16 7V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1"/>
-<path d="M13.5 10.5v6M10.5 13.5h6"/>
-</svg>
-</span>
-<span class="nav-label">பட்டியல்</span>
-</button>
-<button class="nav-btn" data-tab="town" type="button">
-<span class="nav-icon-wrap">
-<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<circle cx="12" cy="12" r="9"/>
-<polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
-</svg>
-</span>
-<span class="nav-label">ஊர்</span>
-</button>
-<button class="nav-btn" data-tab="admin" type="button">
-<span class="nav-icon-wrap">
-<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<circle cx="12" cy="12" r="3"/>
-<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-</svg>
-</span>
-<span class="nav-label">அமைப்பு</span>
-</button>
-</div>
-</nav>
-</div>
-<div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-<div class="modal-card">
-<h3 id="modalTitle" style="margin:0 0 8px 0;"></h3>
-<div id="modalBody" style="margin:0;color:var(--text);"></div>
-<div class="modal-actions">
-<button id="modalCloseBtn" class="pill-btn" type="button" data-action="close-modal">மூடு</button>
-</div>
-</div>
-</div>
-<div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
-<script src="./app.js"></script>
+  <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="cSh" x="-20%" y="-15%" width="140%" height="145%">
+        <feDropShadow dx="0" dy="5" stdDeviation="3.5" flood-color="#7c87b0" flood-opacity="0.34"/>
+      </filter>
+      <linearGradient id="cBusBody" x1="15%" y1="10%" x2="85%" y2="95%">
+        <stop offset="0%" stop-color="#ffe794"/>
+        <stop offset="55%" stop-color="#f8cb57"/>
+        <stop offset="100%" stop-color="#e5a730"/>
+      </linearGradient>
+      <linearGradient id="cBusWin" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#98bcff"/>
+        <stop offset="100%" stop-color="#6b91e6"/>
+      </linearGradient>
+      <linearGradient id="cBell" x1="20%" y1="10%" x2="85%" y2="95%">
+        <stop offset="0%" stop-color="#ffc1cf"/>
+        <stop offset="55%" stop-color="#f690a8"/>
+        <stop offset="100%" stop-color="#dc6482"/>
+      </linearGradient>
+      <linearGradient id="cBadge" x1="15%" y1="10%" x2="85%" y2="90%">
+        <stop offset="0%" stop-color="#ff8ea4"/>
+        <stop offset="100%" stop-color="#d84f6e"/>
+      </linearGradient>
+      <linearGradient id="cLav" x1="15%" y1="10%" x2="85%" y2="95%">
+        <stop offset="0%" stop-color="#dfd3fc"/>
+        <stop offset="55%" stop-color="#bfa8f0"/>
+        <stop offset="100%" stop-color="#967bd8"/>
+      </linearGradient>
+      <linearGradient id="cCream" x1="10%" y1="10%" x2="90%" y2="95%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="100%" stop-color="#ebe6dc"/>
+      </linearGradient>
+      <linearGradient id="cMint" x1="15%" y1="10%" x2="85%" y2="95%">
+        <stop offset="0%" stop-color="#a5ece3"/>
+        <stop offset="55%" stop-color="#76d2c7"/>
+        <stop offset="100%" stop-color="#4fb1a6"/>
+      </linearGradient>
+      <linearGradient id="cBlue" x1="15%" y1="10%" x2="85%" y2="95%">
+        <stop offset="0%" stop-color="#acc8ff"/>
+        <stop offset="55%" stop-color="#81a5f2"/>
+        <stop offset="100%" stop-color="#5d80d6"/>
+      </linearGradient>
+      <linearGradient id="dockClayRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#9cbdfd"/>
+        <stop offset="100%" stop-color="#769ae9"/>
+      </linearGradient>
+      <linearGradient id="cSky" x1="15%" y1="10%" x2="85%" y2="95%">
+        <stop offset="0%" stop-color="#b5e7ff"/>
+        <stop offset="55%" stop-color="#76c5f7"/>
+        <stop offset="100%" stop-color="#4e9ee0"/>
+      </linearGradient>
+      <linearGradient id="cPeach" x1="15%" y1="10%" x2="85%" y2="95%">
+        <stop offset="0%" stop-color="#ffd5b8"/>
+        <stop offset="55%" stop-color="#f7a97e"/>
+        <stop offset="100%" stop-color="#df7e52"/>
+      </linearGradient>
+    </defs>
+  </svg>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-badge">P1</div>
+      <div>
+        <h1 id="appTitle">Pallapatti One</h1>
+        <small id="appSubLabel">பள்ளப்பட்டி ஒன் • v1.10.1 PRO</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="fontBtn" class="icon-btn" type="button" data-action="toggle-font" aria-label="Font Size">A+</button>
+      <button id="langBtn" class="icon-btn" type="button" data-action="toggle-lang">EN</button>
+      <button id="themeBtn" class="icon-btn" type="button" data-action="toggle-theme" aria-label="Toggle Theme">🌙</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Status Strip (Visible on all views) -->
+    <section class="status-strip">
+      <div class="status-dot" id="statusLabel">3D Clay v8 • பள்ளப்பட்டி ஒன் v1.10.1 PRO நேரலை</div>
+      <div class="pill-actions">
+        <button id="qrBtn" class="pill-btn" type="button" data-action="qr">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/><path d="M14 14h7v7h-7z"/>
+          </svg>
+          <span id="qrLabel">QR</span>
+        </button>
+        <button id="printBtn" class="pill-btn" type="button" data-action="print-a4" title="A4 Print">🖨️</button>
+        <button id="refreshBtn" class="pill-btn" type="button" data-action="refresh" title="Reload">🔄</button>
+        <button id="clearCacheBtn" class="pill-btn" type="button" data-action="clear-cache" title="Clear Cache">♻️</button>
+      </div>
+    </section>
+
+    <!-- HOME VIEW -->
+    <div id="view-home" class="view-panel active">
+      <section class="hero-card">
+        <div>
+          <h2 id="townTitle">நமது ஊர் பள்ளப்பட்டி</h2>
+          <p id="townSub">கரூர் மாவட்டம் • 639205 • 639207</p>
+        </div>
+        <button id="prayerBtn" class="prayer-btn" type="button" data-action="prayer">🕌 தொழுகை</button>
+      </section>
+
+      <section class="sos-bar">
+        <div class="sos-title" id="sosTitle">🚨 அவசர SOS &amp; நேரடி GPS</div>
+        <div class="sos-actions">
+          <button id="gpsBtn" class="sos-gps" type="button" data-action="gps">📍 GPS</button>
+          <button id="sos108Btn" class="sos-108" type="button" data-action="sos-108">108</button>
+        </div>
+      </section>
+
+      <div class="clay-search-wrap">
+        <span class="clay-search-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/>
+          </svg>
+        </span>
+        <input id="searchInput" class="search-input" type="search" placeholder="தேடுங்கள் (பேருந்துகள், மருத்துவமனை, கடைகள்)..." />
+      </div>
+
+      <section class="grid-6">
+        <!-- 1. Buses (3D Clay Butter-Yellow Bus) -->
+        <button class="tile" type="button" data-tile="buses">
+          <div class="tile-icon">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <g filter="url(#cSh)">
+                <rect x="11" y="10" width="42" height="39" rx="13" fill="url(#cBusBody)"/>
+                <path d="M19 14h26" stroke="#ffffff" stroke-opacity="0.72" stroke-width="3" stroke-linecap="round"/>
+                <rect x="17" y="19" width="30" height="14" rx="6" fill="url(#cBusWin)"/>
+                <circle cx="21" cy="40" r="3.6" fill="#fffdf7"/>
+                <circle cx="43" cy="40" r="3.6" fill="#fffdf7"/>
+                <rect x="16" y="47" width="8" height="7" rx="4" fill="#6cc8be"/>
+                <rect x="40" y="47" width="8" height="7" rx="4" fill="#6cc8be"/>
+              </g>
+            </svg>
+          </div>
+          <span class="tile-text">பேருந்துகள்</span>
+        </button>
+
+        <!-- 2. Emergency (3D Clay Coral-Pink Bell w/ Badge - Directly Inspired by Photo!) -->
+        <button class="tile" type="button" data-tile="emergency">
+          <div class="tile-icon">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <g filter="url(#cSh)">
+                <circle cx="32" cy="50" r="5.5" fill="#fff2df"/>
+                <path d="M32 10c-9.5 0-16 7-16 17v9c0 3-3.5 5-3.5 7.5 0 2.5 2 4 5 4h29c3 0 5-1.5 5-4 0-2.5-3.5-4.5-3.5-7.5v-9c0-10-6.5-17-16-17z" fill="url(#cBell)"/>
+                <path d="M23 20c2-4 5-6 9-6" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+                <circle cx="46" cy="20" r="9.5" fill="url(#cBadge)"/>
+                <text x="46" y="23.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900" font-family="sans-serif">!</text>
+              </g>
+            </svg>
+          </div>
+          <span class="tile-text">அவசரம்</span>
+        </button>
+
+        <!-- 3. Assocs (3D Clay Lavender & Cream Chat Bubbles - Directly Inspired by Photo!) -->
+        <button class="tile" type="button" data-tile="assocs">
+          <div class="tile-icon">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <g filter="url(#cSh)">
+                <rect x="8" y="12" width="32" height="24" rx="10" fill="url(#cLav)"/>
+                <path d="M13 33l-3 8 9-5z" fill="#9c82dc"/>
+                <rect x="23" y="24" width="33" height="25" rx="11" fill="url(#cCream)"/>
+                <path d="M51 45l3 8-9-5z" fill="#e6e0d5"/>
+                <circle cx="33" cy="36.5" r="2.7" fill="#779bf0"/>
+                <circle cx="39.5" cy="36.5" r="2.7" fill="#779bf0"/>
+                <circle cx="46" cy="36.5" r="2.7" fill="#779bf0"/>
+              </g>
+            </svg>
+          </div>
+          <span class="tile-text">சங்கங்கள்</span>
+        </button>
+
+        <!-- 4. Shops (3D Clay Mint Folder/Store Card - Directly Inspired by Photo!) -->
+        <button class="tile" type="button" data-tile="shops">
+          <div class="tile-icon">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <g filter="url(#cSh)">
+                <rect x="11" y="23" width="42" height="29" rx="10" fill="url(#cMint)"/>
+                <path d="M9 22c0-6 4-10 10-10h26c6 0 10 4 10 10v3c0 3.5-2.8 6-6 6H15c-3.2 0-6-2.5-6-6v-3z" fill="url(#cBell)"/>
+                <rect x="23" y="34" width="18" height="18" rx="6" fill="url(#cCream)"/>
+                <path d="M18 16h28" stroke="#ffffff" stroke-opacity="0.6" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </div>
+          <span class="tile-text">கடைகள்</span>
+        </button>
+
+        <!-- 5. Doctors (3D Clay Periwinkle Blue Med Card) -->
+        <button class="tile" type="button" data-tile="doctors">
+          <div class="tile-icon">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <g filter="url(#cSh)">
+                <rect x="22" y="10" width="20" height="11" rx="5" fill="none" stroke="#85a8f4" stroke-width="5"/>
+                <rect x="10" y="18" width="44" height="34" rx="13" fill="url(#cBlue)"/>
+                <rect x="28" y="26" width="8" height="18" rx="4" fill="url(#cCream)"/>
+                <rect x="23" y="31" width="18" height="8" rx="4" fill="url(#cCream)"/>
+                <path d="M19 22h26" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </div>
+          <span class="tile-text">மருத்துவர்கள்</span>
+        </button>
+
+        <!-- 6. Qibla / Tools (3D Clay Mint & Cream Compass) -->
+        <button class="tile" type="button" data-tile="tools">
+          <div class="tile-icon">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <g filter="url(#cSh)">
+                <circle cx="32" cy="32" r="22" fill="url(#cMint)"/>
+                <circle cx="32" cy="32" r="14" fill="url(#cCream)"/>
+                <path d="M38 24l-3.5 11.5L23 39l3.5-11.5z" fill="url(#cBlue)"/>
+                <path d="M38 24l-3.5 11.5L26.5 27.5z" fill="url(#cBell)"/>
+                <circle cx="32" cy="32" r="2.6" fill="#ffffff"/>
+              </g>
+            </svg>
+          </div>
+          <span class="tile-text">கிப்லா / கருவிகள்</span>
+        </button>
+        <!-- 7. Masjids (3D Clay Mint & Cream Mosque Dome + Golden Crescent) -->
+        <button class="tile" type="button" data-tile="masjids">
+          <div class="tile-icon">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <g filter="url(#cSh)">
+                <path d="M32 14c-11 4-16 12-16 20h32c0-8-5-16-16-20z" fill="url(#cMint)"/>
+                <rect x="12" y="33" width="40" height="19" rx="8" fill="url(#cCream)"/>
+                <path d="M26 52V42a6 6 0 0 1 12 0v10z" fill="url(#cBlue)"/>
+                <path d="M34 8a4.2 4.2 0 1 0 0 7.2 3.2 3.2 0 1 1 0-7.2z" fill="url(#cBusBody)"/>
+                <path d="M22 26c3-4 6-6 10-7" stroke="#ffffff" stroke-opacity="0.6" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+              </g>
+            </svg>
+          </div>
+          <span class="tile-text">பள்ளிவாசல்கள்</span>
+        </button>
+
+        <!-- 8. Blood Donors (3D Clay Coral-Red Blood Drop + Cream Cross) -->
+        <button class="tile" type="button" data-tile="blood">
+          <div class="tile-icon">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <g filter="url(#cSh)">
+                <path d="M32 9C24 20 15 29 15 38a17 17 0 0 0 34 0c0-9-9-18-17-29z" fill="url(#cBadge)"/>
+                <path d="M22 36c0-4 2-8 5-12" stroke="#ffffff" stroke-opacity="0.58" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+                <rect x="29" y="31" width="6" height="14" rx="3" fill="url(#cCream)"/>
+                <rect x="25" y="35" width="14" height="6" rx="3" fill="url(#cCream)"/>
+              </g>
+            </svg>
+          </div>
+          <span class="tile-text">இரத்த தானம்</span>
+        </button>
+
+        <!-- 9. Auto / Taxi (3D Clay Yellow & Mint Auto-Cab) -->
+        <button class="tile" type="button" data-tile="auto">
+          <div class="tile-icon">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <g filter="url(#cSh)">
+                <path d="M16 20c0-6 5-10 11-10h10c6 0 11 4 11 10v26a8 8 0 0 1-8 8H24a8 8 0 0 1-8-8V20z" fill="url(#cBusBody)"/>
+                <rect x="20" y="18" width="24" height="13" rx="6" fill="url(#cMint)"/>
+                <circle cx="32" cy="40" r="4.5" fill="url(#cCream)"/>
+                <rect x="11" y="37" width="6" height="13" rx="3" fill="url(#cLav)"/>
+                <rect x="47" y="37" width="6" height="13" rx="3" fill="url(#cLav)"/>
+                <path d="M23 13h18" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2.4" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </div>
+          <span class="tile-text">ஆட்டோ / டாக்ஸி</span>
+        </button>
+
+        <!-- 10. Services (3D Clay Lavender Gear - Echoing Reference Photo!) -->
+        <button class="tile" type="button" data-tile="services">
+          <div class="tile-icon">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <g filter="url(#cSh)">
+                <path d="M36 10l2 5.2 4.8 2 5.2-2.2 5.6 5.6-2.2 5.2 2 4.8 5.2 2v8l-5.2 2-2 4.8 2.2 5.2-5.6 5.6-5.2-2.2-4.8 2-2 5.2h-8l-2-5.2-4.8-2-5.2 2.2-5.6-5.6 2.2-5.2-2-4.8-5.2-2v-8l5.2-2 2-4.8-2.2-5.2 5.6-5.6 5.2 2.2 4.8-2L28 10h8z" fill="url(#cLav)"/>
+                <circle cx="32" cy="36" r="10" fill="url(#cCream)"/>
+                <circle cx="32" cy="36" r="5" fill="url(#cBlue)"/>
+              </g>
+            </svg>
+          </div>
+          <span class="tile-text">சேவைகள்</span>
+        </button>
+
+        <!-- 11. Education (3D Clay Periwinkle Cap + Cream Book) -->
+        <button class="tile" type="button" data-tile="education">
+          <div class="tile-icon">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <g filter="url(#cSh)">
+                <rect x="13" y="31" width="38" height="21" rx="8" fill="url(#cCream)"/>
+                <path d="M32 32v19" stroke="#d5dcf2" stroke-width="2.5"/>
+                <path d="M32 11l23 11-23 11L9 22z" fill="url(#cBlue)"/>
+                <path d="M51 24v12" stroke="url(#cBusBody)" stroke-width="3.2" stroke-linecap="round"/>
+                <circle cx="51" cy="37" r="3.2" fill="url(#cBusBody)"/>
+              </g>
+            </svg>
+          </div>
+          <span class="tile-text">கல்வி</span>
+        </button>
+
+        <!-- 12. Govt & EB (3D Clay Town Hall + Golden Bolt) -->
+        <button class="tile" type="button" data-tile="govt">
+          <div class="tile-icon">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <g filter="url(#cSh)">
+                <path d="M32 10L11 23h42L32 10z" fill="url(#cBlue)"/>
+                <rect x="13" y="23" width="38" height="24" rx="6" fill="url(#cCream)"/>
+                <rect x="18" y="27" width="6" height="16" rx="3" fill="url(#cLav)"/>
+                <rect x="29" y="27" width="6" height="16" rx="3" fill="url(#cLav)"/>
+                <rect x="40" y="27" width="6" height="16" rx="3" fill="url(#cLav)"/>
+                <rect x="10" y="45" width="44" height="8" rx="4" fill="url(#cBlue)"/>
+                <path d="M47 11l-5 9h5l-3 8 9-11h-5l3-6z" fill="url(#cBusBody)"/>
+              </g>
+            </svg>
+          </div>
+          <span class="tile-text">நகராட்சி / EB</span>
+        </button>
+
+        <!-- 13. Jobs & Rentals (3D Clay Peach/Gold Briefcase) -->
+        <button class="tile" type="button" data-tile="jobs">
+          <div class="tile-icon">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <g filter="url(#cSh)">
+                <rect x="22" y="12" width="20" height="11" rx="5" fill="none" stroke="#e49266" stroke-width="5"/>
+                <rect x="10" y="20" width="44" height="32" rx="12" fill="url(#cPeach)"/>
+                <path d="M10 31c10 5 34 5 44 0" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.5"/>
+                <rect x="27" y="29" width="10" height="8" rx="4" fill="url(#cCream)"/>
+              </g>
+            </svg>
+          </div>
+          <span class="tile-text">வேலை / வாடகை</span>
+        </button>
+
+        <!-- 14. Labs & Ambulance (3D Clay Mint & Pink Lab Vial) -->
+        <button class="tile" type="button" data-tile="labs">
+          <div class="tile-icon">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <g filter="url(#cSh)">
+                <path d="M24 12h16v11l11 19a9 9 0 0 1-8 13H21a9 9 0 0 1-8-13l11-19V12z" fill="url(#cCream)"/>
+                <path d="M19 37h26l4 7a6 6 0 0 1-5 8H20a6 6 0 0 1-5-8l4-7z" fill="url(#cMint)"/>
+                <rect x="21" y="9" width="22" height="6" rx="3" fill="url(#cBell)"/>
+                <circle cx="29" cy="44" r="2.6" fill="#ffffff" fill-opacity="0.8"/>
+                <circle cx="37" cy="41" r="2" fill="#ffffff" fill-opacity="0.8"/>
+              </g>
+            </svg>
+          </div>
+          <span class="tile-text">ஆம்புலன்ஸ் / லேப்</span>
+        </button>
+
+        <!-- 15. Water & Gas (3D Clay Sky-Blue Water Drop + Flame) -->
+        <button class="tile" type="button" data-tile="water">
+          <div class="tile-icon">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <g filter="url(#cSh)">
+                <path d="M32 9C24 20 15 29 15 38a17 17 0 0 0 34 0c0-9-9-18-17-29z" fill="url(#cSky)"/>
+                <path d="M22 36c0-4 2-8 5-12" stroke="#ffffff" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round" fill="none"/>
+                <circle cx="45" cy="44" r="9.5" fill="url(#cBusBody)"/>
+                <path d="M45 38c-2.5 3-4 5-4 7a4 4 0 0 0 8 0c0-2-1.5-4-4-7z" fill="#ffffff"/>
+              </g>
+            </svg>
+          </div>
+          <span class="tile-text">குடிநீர் / கேஸ்</span>
+        </button>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h3 class="sec-title"><span class="mini-clay-icon lav" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="4" width="14" height="16" rx="3"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></span><span id="noticeTitle">முகப்பு அறிவிப்பு பலகை</span></h3>
+          <button id="addNoticeBtn" class="btn-sm primary" type="button" data-action="add-notice">+ சேர்</button>
+        </div>
+        <div class="notice-box">
+          <div>
+            <strong id="appVersionLabel">3D Clay v8 • v1.10.1 PRO</strong>
+            <p id="noticeDefaultText" style="margin:4px 0 0 0;font-size:0.86rem;color:var(--muted);"></p>
+          </div>
+          <span class="pin-badge">639205</span>
+        </div>
+        <div id="customNotices"></div>
+      </section>
+
+      <section class="card" id="homeBusesCard">
+        <div class="card-head">
+          <h3 class="sec-title"><span class="mini-clay-icon yellow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="4" width="16" height="14" rx="3"/><path d="M4 11h16M8 18v2M16 18v2"/></svg></span><span id="todayBusesTitle">இன்றைய பேருந்துகள்</span></h3>
+          <button id="viewAllBusesBtn" class="btn-sm" type="button" data-action="view-all-buses">அனைத்தும் →</button>
+        </div>
+        <div id="homeBusList"></div>
+      </section>
+    </div>
+
+    <!-- BUSES VIEW -->
+    <div id="view-buses" class="view-panel">
+      <section class="card">
+        <div class="card-head">
+          <h3 class="sec-title"><span class="mini-clay-icon yellow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="4" width="16" height="14" rx="3"/><path d="M4 11h16M8 18v2M16 18v2"/></svg></span><span id="busesPageTitle">பேருந்து நேரங்கள்</span></h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-sm" type="button" data-action="export-csv" id="exportCsvBtn">📥 CSV</button>
+            <button class="btn-sm primary" type="button" data-action="add-bus" id="addBusBtn">+ பேருந்து</button>
+          </div>
+        </div>
+        <input id="busSearchInput" class="search-input" type="search" placeholder="வழித்தடம் தேடுங்கள் (கரூர், வேலூர், சென்னை)..." style="margin-bottom:10px;" />
+        <div class="chip-row" id="busFilterRow">
+          <button class="filter-chip active" type="button" data-action="bus-filter" data-filter="all" id="bfAll">அனைத்தும்</button>
+          <button class="filter-chip" type="button" data-action="bus-filter" data-filter="out" id="bfOut">பள்ளப்பட்டியிலிருந்து</button>
+          <button class="filter-chip" type="button" data-action="bus-filter" data-filter="return" id="bfRet">திரும்பும் பேருந்து</button>
+          <button class="filter-chip" type="button" data-action="bus-filter" data-filter="fav" id="bfFav">★ சேமித்தவை</button>
+        </div>
+        <div id="fullBusList"></div>
+      </section>
+    </div>
+
+    <!-- DIRECTORY VIEW -->
+    <div id="view-directory" class="view-panel">
+      <section class="card">
+        <div class="card-head">
+          <h3 class="sec-title"><span class="mini-clay-icon mint" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><span id="dirPageTitle">ஊர் தொடர்புப் பட்டியல்</span></h3>
+          <button class="btn-sm primary" type="button" data-action="add-contact" id="addContactBtn">+ தொடர்பு</button>
+        </div>
+        <div class="clay-search-wrap" style="margin-bottom:10px;">
+          <span class="clay-search-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/>
+            </svg>
+          </span>
+          <input id="dirSearchInput" class="search-input" type="search" placeholder="மருத்துவர், கடை, சங்கம் தேடுங்கள்..." />
+        </div>
+        <div class="chip-row" id="dirFilterRow">
+          <button class="filter-chip active" type="button" data-action="dir-filter" data-filter="all" id="dfAll">அனைத்தும்</button>
+          <button class="filter-chip" type="button" data-action="dir-filter" data-filter="emergency" id="dfEmergency">🚨 அவசரம்</button>
+          <button class="filter-chip" type="button" data-action="dir-filter" data-filter="blood" id="dfBlood">🩸 இரத்த தானம்</button>
+          <button class="filter-chip" type="button" data-action="dir-filter" data-filter="doctors" id="dfDoctors">🩺 மருத்துவர்கள்</button>
+          <button class="filter-chip" type="button" data-action="dir-filter" data-filter="labs" id="dfLabs">🏥 லேப் / ஆம்புலன்ஸ்</button>
+          <button class="filter-chip" type="button" data-action="dir-filter" data-filter="auto" id="dfAuto">🛺 ஆட்டோ / டாக்ஸி</button>
+          <button class="filter-chip" type="button" data-action="dir-filter" data-filter="services" id="dfServices">🛠️ சேவைகள்</button>
+          <button class="filter-chip" type="button" data-action="dir-filter" data-filter="shops" id="dfShops">🏪 கடைகள்</button>
+          <button class="filter-chip" type="button" data-action="dir-filter" data-filter="education" id="dfEducation">🏫 கல்வி</button>
+          <button class="filter-chip" type="button" data-action="dir-filter" data-filter="govt" id="dfGovt">🏛️ நகராட்சி / EB</button>
+          <button class="filter-chip" type="button" data-action="dir-filter" data-filter="water" id="dfWater">💧 குடிநீர் / கேஸ்</button>
+          <button class="filter-chip" type="button" data-action="dir-filter" data-filter="assocs" id="dfAssocs">🤝 சங்கங்கள்</button>
+        </div>
+        <div class="blood-bar" id="bloodGroupBar">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <strong id="bloodBarTitle" style="font-size:0.84rem;">🩸 இரத்த வகை தேர்வு</strong>
+            <button class="btn-sm danger" type="button" data-action="add-blood" id="addBloodBtn">+ இரத்த தானம் பதிவு</button>
+          </div>
+          <div class="chip-row" style="margin:0;padding-bottom:2px;">
+            <button class="filter-chip active" type="button" data-action="blood-filter" data-group="all" id="bgAll">அனைத்தும்</button>
+            <button class="filter-chip" type="button" data-action="blood-filter" data-group="O+">O+</button>
+            <button class="filter-chip" type="button" data-action="blood-filter" data-group="O-">O-</button>
+            <button class="filter-chip" type="button" data-action="blood-filter" data-group="A+">A+</button>
+            <button class="filter-chip" type="button" data-action="blood-filter" data-group="A-">A-</button>
+            <button class="filter-chip" type="button" data-action="blood-filter" data-group="B+">B+</button>
+            <button class="filter-chip" type="button" data-action="blood-filter" data-group="B-">B-</button>
+            <button class="filter-chip" type="button" data-action="blood-filter" data-group="AB+">AB+</button>
+          </div>
+        </div>
+        <div id="directoryList"></div>
+      </section>
+    </div>
+
+    <!-- TOWN & TOOLS VIEW -->
+    <div id="view-town" class="view-panel">
+      <section class="card">
+        <div class="card-head">
+          <h3 class="sec-title"><span class="mini-clay-icon mint" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span id="townPageTitle">பள்ளப்பட்டி &amp; கருவிகள்</span></h3>
+          <span class="pin-badge">639205 • 639207</span>
+        </div>
+        <p id="townAboutText" style="margin:0 0 12px 0;font-size:0.88rem;color:var(--muted);"></p>
+        <div class="tool-grid">
+          <div class="tool-card">
+            <h4 id="qiblaTitle" style="margin:0;text-align:center;">🧭 கிப்லா திசை (Qibla)</h4>
+            <div class="compass-ring" id="qiblaRing">
+              <div class="compass-dial" id="qiblaDial">
+                <span class="compass-n">N</span>
+                <div class="compass-kaaba">
+                  <div class="compass-pointer"></div>
+                </div>
+              </div>
+              <div class="compass-center"></div>
+            </div>
+            <p id="qiblaInfo" style="margin:0;text-align:center;font-size:0.8rem;font-weight:700;color:var(--muted);">291° WNW • பள்ளப்பட்டி (கரூர்)</p>
+            <button class="btn-sm primary" type="button" data-action="enable-compass" id="compassBtn">🧭 நேரடி திசைகாட்டி</button>
+          </div>
+
+          <div class="tool-card">
+            <h4 id="tasbeehTitle" style="margin:0;text-align:center;">📿 தஸ்பீஹ் கவுண்டர்</h4>
+            <div id="tasbeehCount" class="tasbeeh-num">0</div>
+            <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+              <button class="btn-sm primary" type="button" data-action="tasbeeh-inc" id="tasbeehIncBtn">+1 எண்ணு</button>
+              <button class="btn-sm" type="button" data-action="tasbeeh-reset" id="tasbeehResetBtn">மீட்டமை</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h3 class="sec-title"><span class="mini-clay-icon blue" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span id="prayerCardTitle">இன்றைய தொழுகை நேரங்கள்</span></h3>
+          <span class="pin-badge" id="prayerDateBadge">பள்ளப்பட்டி</span>
+        </div>
+        <div id="prayerList"></div>
+      </section>
+    </div>
+
+    <!-- ADMIN VIEW -->
+    <div id="view-admin" class="view-panel">
+      <section class="card">
+        <div class="card-head">
+          <h3 class="sec-title"><span class="mini-clay-icon blue" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span id="adminPageTitle">நிர்வாகம் &amp; அமைப்புகள்</span></h3>
+          <span class="pin-badge" id="adminVersionBadge">v1.10.1 PRO</span>
+        </div>
+
+        <div id="adminLockedBox" class="lock-box">
+          <strong id="adminLockTitle">🔒 நிர்வாக PIN பூட்டு</strong>
+          <p id="adminLockHint" style="margin:0;font-size:0.84rem;color:var(--muted);">நிர்வாகக் கருவிகளைத் திறக்க 6 இலக்க PIN-ஐ உள்ளிடவும் (இயல்பு PIN: 639205).</p>
+          <form id="adminPinForm" class="pin-row">
+            <input id="adminPinInput" class="search-input" type="password" inputmode="numeric" maxlength="6" placeholder="PIN (639205)" required />
+            <button class="prayer-btn" type="submit" id="adminUnlockBtn">திற</button>
+          </form>
+        </div>
+
+        <div id="adminUnlockedBox" style="display:none;">
+          <p id="adminDesc" style="margin:0 0 12px 0;font-size:0.86rem;color:var(--muted);"></p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="btn-sm primary" type="button" data-action="add-notice" id="adminAddNoticeBtn">+ அறிவிப்பு சேர்</button>
+            <button class="btn-sm primary" type="button" data-action="add-bus" id="adminAddBusBtn">+ பேருந்து சேர்</button>
+            <button class="btn-sm primary" type="button" data-action="add-contact" id="adminAddContactBtn">+ தொடர்பு சேர்</button>
+            <button class="btn-sm primary" type="button" data-action="add-masjid" id="adminAddMasjidBtn">+ பள்ளிவாசல் சேர்</button>
+            <button class="btn-sm primary" type="button" data-action="add-job" id="adminAddJobBtn">+ வேலை / வாடகை</button>
+            <button class="btn-sm" type="button" data-action="export-csv" id="adminCsvBtn">📥 பேருந்து CSV</button>
+            <button class="btn-sm" type="button" data-action="print-a4" id="adminPrintBtn">🖨️ A4 அச்சு</button>
+            <button class="btn-sm" type="button" data-action="change-pin" id="adminChangePinBtn">🔑 PIN மாற்று</button>
+            <button class="btn-sm" type="button" data-action="lock-admin" id="adminLockBtn">🔒 பூட்டு</button>
+            <button class="btn-sm" type="button" data-action="clear-cache" id="adminClearCacheBtn">♻️ Cache அழி</button>
+            <button class="btn-sm danger" type="button" data-action="reset-data" id="adminResetBtn">🗑️ தரவு மீட்டமை</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="bottom-dock-wrap">
+    <!-- Peeking Teal Curved Quick-Search Banner (Matches Photo 2) -->
+    <button class="dock-ai-ribbon" type="button" data-action="quick-search" aria-label="Quick Search">
+      <svg class="dock-ai-svg" viewBox="0 0 260 58" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,58 C48,4 166,-4 256,36 L260,58 Z" fill="url(#dockClayRibbon)" />
+      </svg>
+      <span class="dock-ai-content">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="7" width="16" height="11" rx="5"/>
+          <path d="M9 12v1.5M15 12v1.5M12 7V4M9.5 4h5M2 12h2M20 12h2"/>
+        </svg>
+        <span id="dockRibbonLabel">உடனடி தேடல்</span>
+      </span>
+    </button>
+
+    <nav class="bottom-nav" aria-label="Main Navigation">
+      <!-- Wavy Top Curve SVG -->
+      <svg class="dock-wave-svg" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,28 L0,14 C58,-2 126,0 196,15 C262,28 338,26 400,10 L400,28 Z" fill="var(--dock-bg)" />
+      </svg>
+
+      <!-- Golden NEW Badge floating on the curve over 4th tab -->
+      <button class="dock-new-badge" id="dockNewBadge" type="button" data-action="quick-search">NEW</button>
+
+      <div class="dock-items">
+        <button class="nav-btn active" data-tab="home" type="button">
+          <span class="nav-icon-wrap">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <circle cx="10.2" cy="13.2" r="0.8" fill="currentColor" stroke="none"/>
+              <circle cx="13.8" cy="13.2" r="0.8" fill="currentColor" stroke="none"/>
+              <circle cx="10.2" cy="16.4" r="0.8" fill="currentColor" stroke="none"/>
+              <circle cx="13.8" cy="16.4" r="0.8" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span class="nav-label">முகப்பு</span>
+        </button>
+
+        <button class="nav-btn" data-tab="buses" type="button">
+          <span class="nav-icon-wrap">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="14" rx="3"/>
+              <path d="M4 11h16M8 4V2.5M16 4V2.5M7.5 18v2.5M16.5 18v2.5"/>
+              <circle cx="8.5" cy="14.5" r="0.9" fill="currentColor" stroke="none"/>
+              <circle cx="15.5" cy="14.5" r="0.9" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span class="nav-label">பேருந்து</span>
+        </button>
+
+        <button class="nav-btn" data-tab="directory" type="button">
+          <span class="nav-icon-wrap">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="7" y="7" width="13" height="13" rx="3"/>
+              <path d="M16 7V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1"/>
+              <path d="M13.5 10.5v6M10.5 13.5h6"/>
+            </svg>
+          </span>
+          <span class="nav-label">பட்டியல்</span>
+        </button>
+
+        <button class="nav-btn" data-tab="town" type="button">
+          <span class="nav-icon-wrap">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+            </svg>
+          </span>
+          <span class="nav-label">ஊர்</span>
+        </button>
+
+        <button class="nav-btn" data-tab="admin" type="button">
+          <span class="nav-icon-wrap">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </span>
+          <span class="nav-label">அமைப்பு</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h3 id="modalTitle" style="margin:0 0 8px 0;"></h3>
+      <div id="modalBody" style="margin:0;color:var(--text);"></div>
+      <div class="modal-actions">
+        <button id="modalCloseBtn" class="pill-btn" type="button" data-action="close-modal">மூடு</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
   'use strict';
 
   const APP_VERSION = 'v1.10.1 PRO';
-  const BUILD_TAG = '3D Clay v7';
+  const BUILD_TAG = '3D Clay v8';
   const STORAGE_KEY = 'pallapatti_one_v4_state';
   const LIVE_URL = 'https://sheikktj.github.io/pallapatti-one/';
   const QIBLA_DEG = 291;
@@ -18,18 +18,27 @@
       townSub: 'கரூர் மாவட்டம் • 639205 • 639207',
       prayer: '🕌 தொழுகை',
       sosTitle: '🚨 அவசர SOS & நேரடி GPS',
-      searchPlaceholder: 'தேடுங்கள் (பேருந்துகள், மருத்துவமனை, கடைகள்)...',
+      searchPlaceholder: 'தேடுங்கள் (பேருந்து, பள்ளிவாசல், இரத்த தானம், ஆட்டோ)...',
       busSearchPlaceholder: 'வழித்தடம் தேடுங்கள் (கரூர், மதுரை, சென்னை)...',
-      dirSearchPlaceholder: 'மருத்துவர், கடை, சங்கம் தேடுங்கள்...',
+      dirSearchPlaceholder: 'மருத்துவர், இரத்த வகை (O+), ஆட்டோ, EB தேடுங்கள்...',
       buses: 'பேருந்துகள்',
       emergency: 'அவசரம்',
       assocs: 'சங்கங்கள்',
       shops: 'கடைகள்',
       doctors: 'மருத்துவர்கள்',
       tools: 'கிப்லா / கருவிகள்',
+      masjids: 'பள்ளிவாசல்கள்',
+      blood: 'இரத்த தானம்',
+      auto: 'ஆட்டோ / டாக்ஸி',
+      services: 'சேவைகள்',
+      education: 'கல்வி',
+      govt: 'நகராட்சி / EB',
+      jobs: 'வேலை / வாடகை',
+      labs: 'ஆம்புலன்ஸ் / லேப்',
+      water: 'குடிநீர் / கேஸ்',
       noticeTitle: 'முகப்பு அறிவிப்பு பலகை',
       addNotice: '+ சேர்',
-      noticeBody: '3D Clay UI, நேரடி கிப்லா, தினசரி தொழுகை, Scan QR, தொடர்புகள் & PIN பூட்டு',
+      noticeBody: '15 3D Clay பிரிவுகள்: பள்ளிவாசல்கள், இரத்த தானம், ஆட்டோ, சேவைகள், கல்வி, நகராட்சி/EB, வேலை/வாடகை & லேப்',
       todayBuses: 'இன்றைய பேருந்துகள்',
       viewAll: 'அனைத்தும் →',
       busesPageTitle: 'பேருந்து நேரங்கள்',
@@ -43,11 +52,34 @@
       addContact: '+ தொடர்பு',
       dfAll: 'அனைத்தும்',
       dfEmergency: '🚨 அவசரம்',
+      dfBlood: '🩸 இரத்த தானம்',
       dfDoctors: '🩺 மருத்துவர்கள்',
+      dfLabs: '🏥 லேப் / ஆம்புலன்ஸ்',
+      dfAuto: '🛺 ஆட்டோ / டாக்ஸி',
+      dfServices: '🛠️ சேவைகள்',
       dfShops: '🏪 கடைகள்',
+      dfEducation: '🏫 கல்வி',
+      dfGovt: '🏛️ நகராட்சி / EB',
+      dfWater: '💧 குடிநீர் / கேஸ்',
       dfAssocs: '🤝 சங்கங்கள்',
+      bloodBarTitle: '🩸 இரத்த வகை தேர்வு',
+      addBloodBtn: '+ இரத்த தானம் பதிவு',
+      bgAll: 'அனைத்தும்',
+      masjidsModalTitle: '🕌 பள்ளப்பட்டி பள்ளிவாசல் நேரங்கள்',
+      addMasjidBtn: '+ பள்ளிவாசல் சேர்',
+      masjidAdded: 'பள்ளிவாசல் சேர்க்கப்பட்டது',
+      masjidDeleted: 'பள்ளிவாசல் நீக்கப்பட்டது',
+      jobsModalTitle: '💼 உள்ளூர் வேலை & வாடகை அறிவிப்புகள்',
+      addJobBtn: '+ விளம்பரம் சேர்',
+      jobFilterAll: 'அனைத்தும்',
+      jobFilterJob: '💼 வேலை',
+      jobFilterRent: '🏠 வாடகை',
+      jobTag: 'வேலை வாய்ப்பு',
+      rentTag: 'வாடகைக்கு',
+      jobAdded: 'விளம்பரம் சேர்க்கப்பட்டது',
+      jobDeleted: 'விளம்பரம் நீக்கப்பட்டது',
       townPageTitle: 'பள்ளப்பட்டி & கருவிகள்',
-      townAbout: 'பள்ளப்பட்டி (கரூர் மாவட்டம், தமிழ்நாடு) — அஞ்சல் குறியீடு 639205 & 639207. பேருந்துகள், அவசர உதவிகள், மருத்துவமனைகள், தினசரி தொழுகை நேரங்கள் மற்றும் உள்ளூர் அறிவிப்புகள் ஒரே செயலியில்.',
+      townAbout: 'பள்ளப்பட்டி (கரூர் மாவட்டம், தமிழ்நாடு) — அஞ்சல் குறியீடு 639205 & 639207. பேருந்துகள், பள்ளிவாசல் நேரங்கள், இரத்த தானம், ஆட்டோ/டாக்ஸி, சேவைகள் மற்றும் அவசர உதவிகள் ஒரே செயலியில்.',
       qiblaTitle: '🧭 கிப்லா திசை (Qibla)',
       qiblaInfo: '291° WNW • பள்ளப்பட்டி (கரூர்)',
       compassBtn: '🧭 நேரடி திசைகாட்டி',
@@ -66,10 +98,12 @@
       adminWrongPin: 'தவறான PIN! இயல்பு PIN: 639205',
       adminUnlockedMsg: 'நிர்வாகப் பகுதி திறக்கப்பட்டது',
       adminLockedMsg: 'நிர்வாகப் பகுதி பூட்டப்பட்டது',
-      adminDesc: 'இங்கிருந்து புதிய அறிவிப்புகள், பேருந்து நேரங்கள், ஊர் தொடர்புகள் சேர்க்கலாம், CSV பதிவிறக்கம் மற்றும் PIN மாற்றம் செய்யலாம்.',
+      adminDesc: 'இங்கிருந்து அறிவிப்புகள், பேருந்து நேரங்கள், தொடர்புகள், பள்ளிவாசல்கள் மற்றும் வேலை/வாடகை விளம்பரங்களைச் சேர்க்கலாம்.',
       adminAddNotice: '+ அறிவிப்பு சேர்',
       adminAddBus: '+ பேருந்து சேர்',
       adminAddContact: '+ தொடர்பு சேர்',
+      adminAddMasjid: '+ பள்ளிவாசல் சேர்',
+      adminAddJob: '+ வேலை / வாடகை',
       adminCsv: '📥 பேருந்து CSV',
       adminPrint: '🖨️ A4 அச்சு',
       adminChangePin: '🔑 PIN மாற்று',
@@ -83,8 +117,8 @@
       navTown: 'ஊர்',
       navAdmin: 'அமைப்பு',
       dockRibbon: 'உடனடி தேடல்',
-      quickSearchTitle: '🔎 உடனடி தேடல் (பேருந்து, கடை, மருத்துவர்)',
-      quickSearchHint: 'கரூர், மதுரை, 108, மருத்துவமனை எனத் தட்டச்சு செய்யவும்...',
+      quickSearchTitle: '🔎 உடனடி தேடல் (பேருந்து, பள்ளிவாசல், தொடர்பு)',
+      quickSearchHint: 'கரூர், O+, ஆட்டோ, EB, பள்ளிவாசல் எனத் தட்டச்சு செய்யவும்...',
       langToggle: 'EN',
       close: 'மூடு',
       save: '☆ சேமி',
@@ -105,6 +139,7 @@
       busAdded: 'புதிய பேருந்து சேர்க்கப்பட்டது',
       contactAdded: 'புதிய தொடர்பு சேர்க்கப்பட்டது',
       contactDeleted: 'தொடர்பு நீக்கப்பட்டது',
+      bloodAdded: 'இரத்த தானம் பதிவு சேர்க்கப்பட்டது',
       csvReady: 'CSV கோப்பு பதிவிறக்கப்பட்டது',
       resetDone: 'அனைத்து தரவும் மீட்டமைக்கப்பட்டது'
     },
@@ -117,18 +152,27 @@
       townSub: 'Karur District • 639205 • 639207',
       prayer: '🕌 Prayer',
       sosTitle: '🚨 Emergency SOS & Live GPS',
-      searchPlaceholder: 'Search buses, shops, doctors, associations...',
+      searchPlaceholder: 'Search buses, masjids, blood donors, auto, EB...',
       busSearchPlaceholder: 'Search routes (Karur, Madurai, Chennai)...',
-      dirSearchPlaceholder: 'Search doctors, shops, associations...',
+      dirSearchPlaceholder: 'Search doctors, blood (O+), auto, EB...',
       buses: 'Buses',
       emergency: 'Emergency',
       assocs: 'Assocs',
       shops: 'Shops',
       doctors: 'Doctors',
       tools: 'Qibla / Tools',
+      masjids: 'Masjids',
+      blood: 'Blood Donors',
+      auto: 'Auto / Taxi',
+      services: 'Services',
+      education: 'Education',
+      govt: 'Govt / EB',
+      jobs: 'Jobs / Rentals',
+      labs: 'Labs / Amb',
+      water: 'Water / Gas',
       noticeTitle: 'Dashboard Notice Board',
       addNotice: '+ Add',
-      noticeBody: '3D Clay UI, Live Qibla, Daily Prayer Times, Real QR, Contacts & Admin PIN',
+      noticeBody: '15 3D Clay Sections: Masjids, Blood Donors, Auto/Taxi, Services, Education, Govt/EB, Jobs/Rentals & Labs',
       todayBuses: "Today's Buses",
       viewAll: 'All →',
       busesPageTitle: 'Bus Timings',
@@ -142,11 +186,34 @@
       addContact: '+ Contact',
       dfAll: 'All',
       dfEmergency: '🚨 Emergency',
+      dfBlood: '🩸 Blood Donors',
       dfDoctors: '🩺 Doctors',
+      dfLabs: '🏥 Labs / Amb',
+      dfAuto: '🛺 Auto / Taxi',
+      dfServices: '🛠️ Services',
       dfShops: '🏪 Shops',
+      dfEducation: '🏫 Education',
+      dfGovt: '🏛️ Govt / EB',
+      dfWater: '💧 Water / Gas',
       dfAssocs: '🤝 Assocs',
+      bloodBarTitle: '🩸 Filter by Blood Group',
+      addBloodBtn: '+ Register Donor',
+      bgAll: 'All',
+      masjidsModalTitle: '🕌 Pallapatti Masjid Jamaat Timings',
+      addMasjidBtn: '+ Add Masjid',
+      masjidAdded: 'Masjid added successfully',
+      masjidDeleted: 'Masjid removed',
+      jobsModalTitle: '💼 Local Jobs & Rentals Board',
+      addJobBtn: '+ Post Listing',
+      jobFilterAll: 'All',
+      jobFilterJob: '💼 Jobs',
+      jobFilterRent: '🏠 Rentals',
+      jobTag: 'Job Vacancy',
+      rentTag: 'For Rent',
+      jobAdded: 'Listing posted',
+      jobDeleted: 'Listing removed',
       townPageTitle: 'Pallapatti & Tools',
-      townAbout: 'Pallapatti (Karur District, Tamil Nadu) — PIN 639205 & 639207. Buses, emergency SOS, hospitals, daily prayer times, and local announcements in one app.',
+      townAbout: 'Pallapatti (Karur District, Tamil Nadu) — PIN 639205 & 639207. Buses, Masjid timings, blood donors, auto/taxi, services, and emergency contacts in one app.',
       qiblaTitle: '🧭 Qibla Direction',
       qiblaInfo: '291° WNW • Pallapatti (Karur)',
       compassBtn: '🧭 Enable Live Compass',
@@ -165,10 +232,12 @@
       adminWrongPin: 'Incorrect PIN! Default PIN: 639205',
       adminUnlockedMsg: 'Admin unlocked',
       adminLockedMsg: 'Admin locked',
-      adminDesc: 'Add notices, bus timings, or local contacts, export CSV, print A4 sheets, or change Admin PIN.',
+      adminDesc: 'Add notices, bus timings, contacts, masjids, or jobs/rentals, export CSV, print A4 sheets, or change Admin PIN.',
       adminAddNotice: '+ Add Notice',
       adminAddBus: '+ Add Bus',
       adminAddContact: '+ Add Contact',
+      adminAddMasjid: '+ Add Masjid',
+      adminAddJob: '+ Job / Rental',
       adminCsv: '📥 Export CSV',
       adminPrint: '🖨️ A4 Print',
       adminChangePin: '🔑 Change PIN',
@@ -182,8 +251,8 @@
       navTown: 'Town',
       navAdmin: 'Settings',
       dockRibbon: 'Quick Search',
-      quickSearchTitle: '🔎 Quick Search (Buses, Shops, Doctors)',
-      quickSearchHint: 'Type Karur, Madurai, 108, hospital...',
+      quickSearchTitle: '🔎 Quick Search (Buses, Masjids, Directory)',
+      quickSearchHint: 'Type Karur, O+, Auto, EB, Masjid...',
       langToggle: 'தமிழ்',
       close: 'Close',
       save: '☆ Save',
@@ -204,121 +273,131 @@
       busAdded: 'Bus added successfully',
       contactAdded: 'Contact added successfully',
       contactDeleted: 'Contact removed',
+      bloodAdded: 'Blood donor registered',
       csvReady: 'CSV exported',
       resetDone: 'All local data reset'
     }
   };
 
   const DEFAULT_BUSES = [
+    { id: 'bus-karur-ret', type: 'return', chipTa: 'கரூர் → பள்ளப்பட்டி • அரவக்குறிச்சி வழி', chipEn: 'Karur → Pallapatti • Via Aravakurichi', titleTa: 'கரூர் → பள்ளப்பட்டி', titleEn: 'Karur → Pallapatti', subTa: 'திரும்பும் பேருந்து • அரவக்குறிச்சி வழி', subEn: 'Return Bus • Via Aravakurichi', time: '08:30 PM' },
+    { id: 'bus-vellore', type: 'out', chipTa: 'பள்ளப்பட்டி → வேலூர் • திருப்பத்தூர் வழி', chipEn: 'Pallapatti → Vellore • Via Tirupattur', titleTa: 'பள்ளப்பட்டி → வேலூர்', titleEn: 'Pallapatti → Vellore', subTa: 'இரவு விரைவுப் பேருந்து', subEn: 'Night Express Service', time: '09:00 PM' },
+    { id: 'bus-chennai', type: 'out', chipTa: 'பள்ளப்பட்டி → சென்னை • கிளாம்பாக்கம்', chipEn: 'Pallapatti → Chennai • Kilambakkam', titleTa: 'பள்ளப்பட்டி → சென்னை', titleEn: 'Pallapatti → Chennai', subTa: 'சேலம், விழுப்புரம் வழி', subEn: 'Via Salem & Villupuram', time: '09:30 PM' },
+    { id: 'bus-cbe', type: 'out', chipTa: 'பள்ளப்பட்டி → கோயம்புத்தூர் • காங்கேயம் வழி', chipEn: 'Pallapatti → Coimbatore • Via Kangeyam', titleTa: 'பள்ளப்பட்டி → கோயம்புத்தூர்', titleEn: 'Pallapatti → Coimbatore', subTa: 'காலை நேரடிப் பேருந்து', subEn: 'Morning Direct Bus', time: '06:15 AM' },
+    { id: 'bus-madurai', type: 'out', chipTa: 'பள்ளப்பட்டி → மதுரை • திண்டுக்கல் வழி', chipEn: 'Pallapatti → Madurai • Via Dindigul', titleTa: 'பள்ளப்பட்டி → மதுரை', titleEn: 'Pallapatti → Madurai', subTa: 'அரவக்குறிச்சி, திண்டுக்கல் வழி', subEn: 'Via Aravakurichi & Dindigul', time: '07:00 AM' },
+    { id: 'bus-dindigul', type: 'out', chipTa: 'பள்ளப்பட்டி → திண்டுக்கல் • வேடசந்தூர் வழி', chipEn: 'Pallapatti → Dindigul • Via Vedasandur', titleTa: 'பள்ளப்பட்டி → திண்டுக்கல்', titleEn: 'Pallapatti → Dindigul', subTa: 'தினசரி காலை சேவை', subEn: 'Daily Morning Service', time: '08:15 AM' },
+    { id: 'bus-erode', type: 'out', chipTa: 'பள்ளப்பட்டி → ஈரோடு • காங்கேயம் வழி', chipEn: 'Pallapatti → Erode • Via Kangeyam', titleTa: 'பள்ளப்பட்டி → ஈரோடு', titleEn: 'Pallapatti → Erode', subTa: 'காங்கேயம், வெள்ளகோவில் வழி', subEn: 'Via Kangeyam & Vellakovil', time: '10:00 AM' },
+    { id: 'bus-aravakurichi', type: 'out', chipTa: 'பள்ளப்பட்டி → அரவக்குறிச்சி • உள்ளூர் சேவை', chipEn: 'Pallapatti → Aravakurichi • Local Shuttle', titleTa: 'பள்ளப்பட்டி → அரவக்குறிச்சி', titleEn: 'Pallapatti → Aravakurichi', subTa: 'ஒவ்வொரு 20 நிமிடமும் நகரப் பேருந்து', subEn: 'Town Bus Every 20 Mins', time: '06:00 AM' },
+    { id: 'bus-trichy-ret', type: 'return', chipTa: 'திருச்சி → பள்ளப்பட்டி • கரூர் வழி', chipEn: 'Trichy → Pallapatti • Via Karur', titleTa: 'திருச்சி → பள்ளப்பட்டி', titleEn: 'Trichy → Pallapatti', subTa: 'திரும்பும் பேருந்து', subEn: 'Return Bus', time: '05:45 PM' }
+  ];
+
+  const DEFAULT_MASJIDS = [
     {
-      id: 'bus-karur-ret',
-      type: 'return',
-      chipTa: 'கரூர் → பள்ளப்பட்டி • அரவக்குறிச்சி வழி',
-      chipEn: 'Karur → Pallapatti • Via Aravakurichi',
-      titleTa: 'கரூர் → பள்ளப்பட்டி',
-      titleEn: 'Karur → Pallapatti',
-      subTa: 'திரும்பும் பேருந்து • அரவக்குறிச்சி வழி',
-      subEn: 'Return Bus • Via Aravakurichi',
-      time: '08:30 PM'
+      id: 'm-periya',
+      nameTa: 'பள்ளப்பட்டி பெரிய பள்ளிவாசல்',
+      nameEn: 'Pallapatti Periya Pallivasal',
+      areaTa: 'மெயின் பஜார், 639205',
+      areaEn: 'Main Bazaar, 639205',
+      jummah: '01:15 PM',
+      fajr: '05:45 AM',
+      dhuhr: '01:00 PM',
+      asr: '04:30 PM',
+      maghrib: '06:05 PM',
+      isha: '08:00 PM'
     },
     {
-      id: 'bus-vellore',
-      type: 'out',
-      chipTa: 'பள்ளப்பட்டி → வேலூர் • திருப்பத்தூர் வழி',
-      chipEn: 'Pallapatti → Vellore • Via Tirupattur',
-      titleTa: 'பள்ளப்பட்டி → வேலூர்',
-      titleEn: 'Pallapatti → Vellore',
-      subTa: 'இரவு விரைவுப் பேருந்து',
-      subEn: 'Night Express Service',
-      time: '09:00 PM'
+      id: 'm-bazaar',
+      nameTa: 'கடைவீதி ஜும்ஆ பள்ளிவாசல்',
+      nameEn: 'Bazaar Street Jummah Masjid',
+      areaTa: 'கடைவீதி, பள்ளப்பட்டி 639205',
+      areaEn: 'Bazaar Street, Pallapatti',
+      jummah: '01:30 PM',
+      fajr: '05:50 AM',
+      dhuhr: '01:15 PM',
+      asr: '04:35 PM',
+      maghrib: '06:05 PM',
+      isha: '08:15 PM'
     },
     {
-      id: 'bus-chennai',
-      type: 'out',
-      chipTa: 'பள்ளப்பட்டி → சென்னை • கிளாம்பாக்கம்',
-      chipEn: 'Pallapatti → Chennai • Kilambakkam',
-      titleTa: 'பள்ளப்பட்டி → சென்னை',
-      titleEn: 'Pallapatti → Chennai',
-      subTa: 'சேலம், விழுப்புரம் வழி',
-      subEn: 'Via Salem & Villupuram',
-      time: '09:30 PM'
+      id: 'm-new',
+      nameTa: 'புது பள்ளிவாசல் (New Masjid)',
+      nameEn: 'New Town Masjid',
+      areaTa: 'பஸ் ஸ்டாண்ட் பகுதி, 639205',
+      areaEn: 'Near Bus Stand, 639205',
+      jummah: '01:15 PM',
+      fajr: '05:45 AM',
+      dhuhr: '01:00 PM',
+      asr: '04:30 PM',
+      maghrib: '06:05 PM',
+      isha: '08:00 PM'
+    }
+  ];
+
+  const DEFAULT_JOBS = [
+    {
+      id: 'job-1',
+      kind: 'job',
+      titleTa: 'துணிக்கடை விற்பனையாளர் தேவை',
+      titleEn: 'Textile Shop Sales Staff Needed',
+      subTa: 'கடைவீதி, பள்ளப்பட்டி • முழு நேரம் (10 AM - 9 PM)',
+      subEn: 'Bazaar Street, Pallapatti • Full Time',
+      phone: '108'
     },
     {
-      id: 'bus-cbe',
-      type: 'out',
-      chipTa: 'பள்ளப்பட்டி → கோயம்புத்தூர் • காங்கேயம் வழி',
-      chipEn: 'Pallapatti → Coimbatore • Via Kangeyam',
-      titleTa: 'பள்ளப்பட்டி → கோயம்புத்தூர்',
-      titleEn: 'Pallapatti → Coimbatore',
-      subTa: 'காலை நேரடிப் பேருந்து',
-      subEn: 'Morning Direct Bus',
-      time: '06:15 AM'
+      id: 'rent-1',
+      kind: 'rent',
+      titleTa: '2BHK குடும்ப வீடு வாடகைக்கு',
+      titleEn: '2BHK Family House for Rent',
+      subTa: 'பஸ் ஸ்டாண்ட் அருகில், 639205 • 24 மணி நேர தண்ணீர் வசதி',
+      subEn: 'Near Bus Stand, 639205 • 24x7 Water',
+      phone: '108'
     },
     {
-      id: 'bus-madurai',
-      type: 'out',
-      chipTa: 'பள்ளப்பட்டி → மதுரை • திண்டுக்கல் வழி',
-      chipEn: 'Pallapatti → Madurai • Via Dindigul',
-      titleTa: 'பள்ளப்பட்டி → மதுரை',
-      titleEn: 'Pallapatti → Madurai',
-      subTa: 'அரவக்குறிச்சி, திண்டுக்கல் வழி',
-      subEn: 'Via Aravakurichi & Dindigul',
-      time: '07:00 AM'
-    },
-    {
-      id: 'bus-dindigul',
-      type: 'out',
-      chipTa: 'பள்ளப்பட்டி → திண்டுக்கல் • வேடசந்தூர் வழி',
-      chipEn: 'Pallapatti → Dindigul • Via Vedasandur',
-      titleTa: 'பள்ளப்பட்டி → திண்டுக்கல்',
-      titleEn: 'Pallapatti → Dindigul',
-      subTa: 'தினசரி காலை சேவை',
-      subEn: 'Daily Morning Service',
-      time: '08:15 AM'
-    },
-    {
-      id: 'bus-erode',
-      type: 'out',
-      chipTa: 'பள்ளப்பட்டி → ஈரோடு • காங்கேயம் வழி',
-      chipEn: 'Pallapatti → Erode • Via Kangeyam',
-      titleTa: 'பள்ளப்பட்டி → ஈரோடு',
-      titleEn: 'Pallapatti → Erode',
-      subTa: 'காங்கேயம், வெள்ளகோவில் வழி',
-      subEn: 'Via Kangeyam & Vellakovil',
-      time: '10:00 AM'
-    },
-    {
-      id: 'bus-aravakurichi',
-      type: 'out',
-      chipTa: 'பள்ளப்பட்டி → அரவக்குறிச்சி • உள்ளூர் சேவை',
-      chipEn: 'Pallapatti → Aravakurichi • Local Shuttle',
-      titleTa: 'பள்ளப்பட்டி → அரவக்குறிச்சி',
-      titleEn: 'Pallapatti → Aravakurichi',
-      subTa: 'ஒவ்வொரு 20 நிமிடமும் நகரப் பேருந்து',
-      subEn: 'Town Bus Every 20 Mins',
-      time: '06:00 AM'
-    },
-    {
-      id: 'bus-trichy-ret',
-      type: 'return',
-      chipTa: 'திருச்சி → பள்ளப்பட்டி • கரூர் வழி',
-      chipEn: 'Trichy → Pallapatti • Via Karur',
-      titleTa: 'திருச்சி → பள்ளப்பட்டி',
-      titleEn: 'Trichy → Pallapatti',
-      subTa: 'திரும்பும் பேருந்து',
-      subEn: 'Return Bus',
-      time: '05:45 PM'
+      id: 'job-2',
+      kind: 'job',
+      titleTa: 'கணினி & பில்லிங் ஆபரேட்டர்',
+      titleEn: 'Computer & Billing Operator',
+      subTa: 'மெயின் ரோடு, பள்ளப்பட்டி • தமிழ் & ஆங்கிலம் தட்டச்சு',
+      subEn: 'Main Road, Pallapatti • Tamil & English Typing',
+      phone: '108'
     }
   ];
 
   const DEFAULT_DIRECTORY = [
+    // Emergency
     { id: 'dir-108', cat: 'emergency', nameTa: 'அவசர ஆம்புலன்ஸ் (108)', nameEn: 'Emergency Ambulance (108)', subTa: '24 மணி நேர அவசர உதவி', subEn: '24x7 Medical Emergency', phone: '108' },
     { id: 'dir-100', cat: 'emergency', nameTa: 'காவல்துறை உதவி (100)', nameEn: 'Police Helpline (100)', subTa: 'அரவக்குறிச்சி / பள்ளப்பட்டி சரகம்', subEn: 'Aravakurichi / Pallapatti Range', phone: '100' },
     { id: 'dir-101', cat: 'emergency', nameTa: 'தீயணைப்பு & மீட்பு (101)', nameEn: 'Fire & Rescue (101)', subTa: 'அவசர தீயணைப்பு சேவை', subEn: 'Emergency Fire Service', phone: '101' },
+    // Blood Donors
+    { id: 'dir-bld-1', cat: 'blood', bloodGroup: 'O+', nameTa: 'பள்ளப்பட்டி இரத்ததான குழு (O+)', nameEn: 'Pallapatti Blood Helpline (O+)', subTa: 'அவசர இரத்த உதவி • 639205', subEn: 'Emergency Blood Help • 639205', phone: '104' },
+    { id: 'dir-bld-2', cat: 'blood', bloodGroup: 'B+', nameTa: 'இளைஞர் நற்பணி இரத்ததானம் (B+)', nameEn: 'Youth Donors Group (B+)', subTa: 'கரூர் & பள்ளப்பட்டி மருத்துவமனைகள்', subEn: 'Karur & Pallapatti Hospitals', phone: '104' },
+    { id: 'dir-bld-3', cat: 'blood', bloodGroup: 'A+', nameTa: 'ஊர் நல இரத்ததான மையம் (A+)', nameEn: 'Town Welfare Blood Support (A+)', subTa: '24 மணி நேர அவசர தொடர்பு', subEn: '24x7 Emergency Support', phone: '104' },
+    // Doctors
     { id: 'dir-gh', cat: 'doctors', nameTa: 'பள்ளப்பட்டி அரசு மருத்துவமனை', nameEn: 'Pallapatti Govt Hospital', subTa: 'பொது மருத்துவம் & அவசர சிகிச்சை (639205)', subEn: 'General & Emergency Care (639205)', phone: '104' },
     { id: 'dir-clinic', cat: 'doctors', nameTa: 'குழந்தைகள் & பொது நல மருத்துவமனை', nameEn: 'Town Family & Child Clinic', subTa: 'மெயின் ரோடு, பள்ளப்பட்டி', subEn: 'Main Road, Pallapatti', phone: '104' },
+    // Labs & Ambulance
+    { id: 'dir-lab1', cat: 'labs', nameTa: 'பள்ளப்பட்டி ஸ்கேன் & இரத்தப் பரிசோதனை மையம்', nameEn: 'Pallapatti Clinical Lab & ECG', subTa: 'அரசு மருத்துவமனை அருகில் • வீட்டிற்கே வந்து பரிசோதனை', subEn: 'Near Govt Hospital • Home Sample Collection', phone: '104' },
+    { id: 'dir-amb1', cat: 'labs', nameTa: '24x7 தனியார் ஆம்புலன்ஸ் சேவை', nameEn: '24x7 Private Ambulance Service', subTa: 'பள்ளப்பட்டி → கரூர் / கோவை / மதுரை', subEn: 'Pallapatti → Karur / CBE / Madurai', phone: '108' },
+    // Auto & Taxi
+    { id: 'dir-auto1', cat: 'auto', nameTa: 'பஸ் ஸ்டாண்ட் ஆட்டோ ஸ்டாண்ட்', nameEn: 'Pallapatti Bus Stand Auto', subTa: 'உள்ளூர் & அரவக்குறிச்சி சவாரி • 639205', subEn: 'Local & Aravakurichi Rides • 639205', phone: '108' },
+    { id: 'dir-taxi1', cat: 'auto', nameTa: '24x7 கால் டாக்ஸி & டிராவல்ஸ்', nameEn: '24x7 Call Taxi & Travels', subTa: 'கரூர், திருச்சி, கோவை ஏர்போர்ட் டிராப்', subEn: 'Karur, Trichy & CBE Airport Drop', phone: '108' },
+    // Services
+    { id: 'dir-srv1', cat: 'services', nameTa: 'எலக்ட்ரீஷியன் & பிளம்பர் சேவை', nameEn: 'Electrician & Plumber Service', subTa: 'வீட்டு வயரிங், மோட்டார் & குழாய் பழுதுபார்ப்பு', subEn: 'Home Wiring, Motor & Plumbing Repair', phone: '108' },
+    { id: 'dir-srv2', cat: 'services', nameTa: 'ஏசி, பிரிட்ஜ் & வாஷிங் மெஷின் மெக்கானிக்', nameEn: 'AC, Fridge & Washing Machine Tech', subTa: 'பள்ளப்பட்டி & சுற்றுவட்டாரம் • வீட்டு சேவை', subEn: 'Pallapatti & Nearby • Doorstep Service', phone: '108' },
+    // Shops
     { id: 'dir-med', cat: 'shops', nameTa: '24 மணி நேர மெடிக்கல் & பார்மசி', nameEn: '24x7 Town Medical & Pharmacy', subTa: 'பஸ் ஸ்டாண்ட் அருகில், 639205', subEn: 'Near Bus Stand, 639205', phone: '104' },
     { id: 'dir-mart', cat: 'shops', nameTa: 'பள்ளப்பட்டி மளிகை & அத்தியாவசியம்', nameEn: 'Pallapatti Mart & Essentials', subTa: 'கடைவீதி, பள்ளப்பட்டி', subEn: 'Bazaar Street, Pallapatti', phone: '108' },
+    // Education
+    { id: 'dir-edu1', cat: 'education', nameTa: 'பள்ளப்பட்டி மேல்நிலைப் பள்ளிகள்', nameEn: 'Pallapatti Hr. Sec. Schools', subTa: 'அரசு & உதவிபெறும் பள்ளிகள் • 639205', subEn: 'Govt & Aided Schools • 639205', phone: '14417' },
+    { id: 'dir-edu2', cat: 'education', nameTa: 'அரபிக் கல்லூரி & மதரஸாக்கள்', nameEn: 'Arabic College & Madrasas', subTa: 'மார்க்கக் கல்வி & ஹிஃப்ழ் வகுப்புகள்', subEn: 'Islamic Studies & Hifz Classes', phone: '14417' },
+    // Govt & EB
+    { id: 'dir-eb', cat: 'govt', nameTa: 'தமிழ்நாடு மின்சார வாரியம் (TANGEDCO EB)', nameEn: 'TANGEDCO EB Fault Helpline', subTa: 'மின் தடை புகார் • 24x7 மின்னகம் (94987 94987)', subEn: 'Power Cut Complaint • 24x7 Minnagam', phone: '9498794987' },
+    { id: 'dir-muni', cat: 'govt', nameTa: 'பள்ளப்பட்டி நகராட்சி அலுவலகம்', nameEn: 'Pallapatti Municipality Office', subTa: 'குடிநீர், தெருவிளக்கு & சுகாதாரப் புகார்கள் (639205)', subEn: 'Water, Streetlight & Sanitation (639205)', phone: '1913' },
+    { id: 'dir-taluk', cat: 'govt', nameTa: 'அரவக்குறிச்சி தாலுகா & அஞ்சல் அலுவலகம்', nameEn: 'Aravakurichi Taluk & Post Office', subTa: 'வருவாய் சேவை & PIN 639205 / 639207', subEn: 'Revenue Services & PIN 639205 / 639207', phone: '18002666868' },
+    // Water & Gas
+    { id: 'dir-gas', cat: 'water', nameTa: 'எல்.பி.ஜி கேஸ் கசிவு அவசரம் (1906)', nameEn: 'LPG Gas Leak Emergency (1906)', subTa: 'Indane / HP / Bharat Gas 24x7 அவசர எண்', subEn: 'Indane / HP / Bharat Gas 24x7 Helpline', phone: '1906' },
+    { id: 'dir-water1', cat: 'water', nameTa: 'RO குடிநீர் கேன் & டேங்கர் சப்ளை', nameEn: 'RO Drinking Water Can Delivery', subTa: 'வீடு & விசேஷங்களுக்கு தினசரி விநியோகம்', subEn: 'Daily Home & Function Water Supply', phone: '1913' },
+    // Assocs
     { id: 'dir-welf', cat: 'assocs', nameTa: 'பள்ளப்பட்டி ஊர் நலச் சங்கம்', nameEn: 'Pallapatti Town Welfare Association', subTa: 'சமூக & கல்வி உதவிகள் (639205)', subEn: 'Community & Education Support', phone: '100' },
     { id: 'dir-blood', cat: 'assocs', nameTa: 'இரத்ததானம் & இளைஞர் நற்பணி மன்றம்', nameEn: 'Youth Blood Donors & Welfare', subTa: 'அவசர இரத்த உதவி', subEn: 'Emergency Blood Support', phone: '108' }
   ];
@@ -333,11 +412,15 @@
     dirSearch: '',
     busFilter: 'all',
     dirFilter: 'all',
+    bloodFilter: 'all',
+    jobFilter: 'all',
     favorites: [],
     alerts: [],
     notices: [],
     customBuses: [],
     customContacts: [],
+    customMasjids: [],
+    customJobs: [],
     tasbeeh: 0,
     adminPin: '639205'
   };
@@ -369,6 +452,8 @@
         notices: state.notices,
         customBuses: state.customBuses,
         customContacts: state.customContacts,
+        customMasjids: state.customMasjids,
+        customJobs: state.customJobs,
         tasbeeh: state.tasbeeh,
         adminPin: state.adminPin
       }));
@@ -397,7 +482,14 @@
     return (state.customContacts || []).concat(DEFAULT_DIRECTORY);
   }
 
-  // Dynamic Astronomical Prayer Time Calculation for Pallapatti (10.7204 N, 77.8936 E, IST +5.5)
+  function getAllMasjids() {
+    return (state.customMasjids || []).concat(DEFAULT_MASJIDS);
+  }
+
+  function getAllJobs() {
+    return (state.customJobs || []).concat(DEFAULT_JOBS);
+  }
+
   function computeDailyPrayers(now) {
     const d = now || new Date();
     let y = d.getFullYear();
@@ -468,12 +560,7 @@
       }
     }
     return items.map(function (it) {
-      return {
-        nameTa: it.nameTa,
-        nameEn: it.nameEn,
-        time: fmt(it.mins),
-        isNext: it.key === nextKey
-      };
+      return { nameTa: it.nameTa, nameEn: it.nameEn, time: fmt(it.mins), isNext: it.key === nextKey };
     });
   }
 
@@ -527,6 +614,87 @@
     const unlocked = document.getElementById('adminUnlockedBox');
     if (locked) locked.style.display = adminUnlocked ? 'none' : 'flex';
     if (unlocked) unlocked.style.display = adminUnlocked ? 'block' : 'none';
+  }
+
+  function renderMasjidsModal() {
+    const isTa = state.lang === 'ta';
+    const cards = getAllMasjids().map(function (m) {
+      const del = m.custom
+        ? '<button class="btn-sm danger" type="button" data-action="delete-masjid" data-id="' + escapeHtml(m.id) + '" aria-label="Delete">✕</button>'
+        : '';
+      return (
+        '<div class="v8-card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+            '<div>' +
+              '<strong>🕌 ' + escapeHtml(isTa ? (m.nameTa || m.nameEn) : (m.nameEn || m.nameTa)) + '</strong>' +
+              '<div style="font-size:0.78rem;color:var(--muted);">' + escapeHtml(isTa ? (m.areaTa || m.areaEn) : (m.areaEn || m.areaTa)) + '</div>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;gap:5px;">' +
+              '<span class="v8-tag jummah">ஜும்ஆ ' + escapeHtml(m.jummah) + '</span>' +
+              del +
+            '</div>' +
+          '</div>' +
+          '<div class="v8-times-grid">' +
+            '<div class="v8-time-cell">Fajr<b>' + escapeHtml(m.fajr) + '</b></div>' +
+            '<div class="v8-time-cell">Dhuhr<b>' + escapeHtml(m.dhuhr) + '</b></div>' +
+            '<div class="v8-time-cell">Asr<b>' + escapeHtml(m.asr) + '</b></div>' +
+            '<div class="v8-time-cell">Maghrib<b>' + escapeHtml(m.maghrib) + '</b></div>' +
+            '<div class="v8-time-cell">Isha<b>' + escapeHtml(m.isha) + '</b></div>' +
+            '<div class="v8-time-cell">Jummah<b>' + escapeHtml(m.jummah) + '</b></div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    openModal(
+      t('masjidsModalTitle'),
+      '<div style="display:flex;justify-content:flex-end;margin-bottom:6px;">' +
+        '<button class="btn-sm primary" type="button" data-action="add-masjid">' + escapeHtml(t('addMasjidBtn')) + '</button>' +
+      '</div>' + cards
+    );
+  }
+
+  function renderJobsModal() {
+    const isTa = state.lang === 'ta';
+    const items = getAllJobs().filter(function (j) {
+      return state.jobFilter === 'all' || j.kind === state.jobFilter;
+    });
+    const cards = items.length ? items.map(function (j) {
+      const title = isTa ? (j.titleTa || j.titleEn) : (j.titleEn || j.titleTa);
+      const sub = isTa ? (j.subTa || j.subEn) : (j.subEn || j.subTa);
+      const tagClass = j.kind === 'rent' ? 'v8-tag rent' : 'v8-tag';
+      const tagText = j.kind === 'rent' ? t('rentTag') : t('jobTag');
+      const waText = encodeURIComponent((j.kind === 'rent' ? '🏠 ' : '💼 ') + title + ' — ' + sub + ' (' + j.phone + ')\nPallapatti One: ' + LIVE_URL);
+      const del = j.custom
+        ? '<button class="btn-sm danger" type="button" data-action="delete-job" data-id="' + escapeHtml(j.id) + '" aria-label="Delete">✕</button>'
+        : '';
+      return (
+        '<div class="v8-card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+            '<span class="' + tagClass + '">' + escapeHtml(tagText) + '</span>' +
+            del +
+          '</div>' +
+          '<div><strong>' + escapeHtml(title) + '</strong></div>' +
+          '<div style="font-size:0.8rem;color:var(--muted);margin-top:3px;">' + escapeHtml(sub) + '</div>' +
+          '<div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap;">' +
+            '<a class="dir-call" href="tel:' + escapeHtml(j.phone) + '">📞 ' + escapeHtml(t('callNow')) + '</a>' +
+            '<a class="btn-sm wa" href="https://wa.me/?text=' + waText + '" target="_blank" rel="noopener">💬 ' + escapeHtml(t('shareWa')) + '</a>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('') : '<p style="color:var(--muted);margin:10px 0;">' + escapeHtml(t('noDir')) + '</p>';
+
+    openModal(
+      t('jobsModalTitle'),
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">' +
+        '<div class="chip-row" style="margin:0;padding:0;">' +
+          '<button class="filter-chip ' + (state.jobFilter === 'all' ? 'active' : '') + '" type="button" data-action="job-filter" data-filter="all">' + escapeHtml(t('jobFilterAll')) + '</button>' +
+          '<button class="filter-chip ' + (state.jobFilter === 'job' ? 'active' : '') + '" type="button" data-action="job-filter" data-filter="job">' + escapeHtml(t('jobFilterJob')) + '</button>' +
+          '<button class="filter-chip ' + (state.jobFilter === 'rent' ? 'active' : '') + '" type="button" data-action="job-filter" data-filter="rent">' + escapeHtml(t('jobFilterRent')) + '</button>' +
+        '</div>' +
+        '<button class="btn-sm primary" type="button" data-action="add-job">' + escapeHtml(t('addJobBtn')) + '</button>' +
+      '</div>' + cards
+    );
   }
 
   function renderBusCard(b) {
@@ -607,17 +775,23 @@
 
   function renderDirectory() {
     const el = document.getElementById('directoryList');
+    const bloodBar = document.getElementById('bloodGroupBar');
+    if (bloodBar) {
+      bloodBar.classList.toggle('open', state.dirFilter === 'blood');
+    }
     if (!el) return;
     const isTa = state.lang === 'ta';
     const q = (state.dirSearch || '').trim().toLowerCase();
     const items = getAllContacts().filter(function (item) {
       if (state.dirFilter !== 'all' && item.cat !== state.dirFilter) return false;
+      if (state.dirFilter === 'blood' && state.bloodFilter !== 'all' && item.bloodGroup !== state.bloodFilter) return false;
       if (!q) return true;
       return (
         (item.nameTa || '').toLowerCase().indexOf(q) !== -1 ||
         (item.nameEn || '').toLowerCase().indexOf(q) !== -1 ||
         (item.subTa || '').toLowerCase().indexOf(q) !== -1 ||
         (item.subEn || '').toLowerCase().indexOf(q) !== -1 ||
+        (item.bloodGroup || '').toLowerCase().indexOf(q) !== -1 ||
         (item.phone || '').toLowerCase().indexOf(q) !== -1
       );
     });
@@ -627,10 +801,13 @@
           const delBtn = item.custom
             ? '<button class="btn-sm danger" type="button" data-action="delete-contact" data-id="' + escapeHtml(item.id) + '" aria-label="Delete">✕</button>'
             : '';
+          const bgBadge = item.bloodGroup
+            ? '<span class="blood-pill">' + escapeHtml(item.bloodGroup) + '</span>'
+            : '';
           return (
             '<div class="dir-item">' +
               '<div>' +
-                '<strong>' + escapeHtml(isTa ? (item.nameTa || item.nameEn) : (item.nameEn || item.nameTa)) + '</strong>' +
+                '<div>' + bgBadge + '<strong>' + escapeHtml(isTa ? (item.nameTa || item.nameEn) : (item.nameEn || item.nameTa)) + '</strong></div>' +
                 '<div style="font-size:0.82rem;color:var(--muted);">' + escapeHtml(isTa ? (item.subTa || item.subEn) : (item.subEn || item.subTa)) + '</div>' +
               '</div>' +
               '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
@@ -644,6 +821,9 @@
 
     document.querySelectorAll('[data-action="dir-filter"]').forEach(function (btn) {
       btn.classList.toggle('active', btn.getAttribute('data-filter') === state.dirFilter);
+    });
+    document.querySelectorAll('[data-action="blood-filter"]').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-group') === state.bloodFilter);
     });
   }
 
@@ -728,9 +908,19 @@
     setText('addContactBtn', t('addContact'));
     setText('dfAll', t('dfAll'));
     setText('dfEmergency', t('dfEmergency'));
+    setText('dfBlood', t('dfBlood'));
     setText('dfDoctors', t('dfDoctors'));
+    setText('dfLabs', t('dfLabs'));
+    setText('dfAuto', t('dfAuto'));
+    setText('dfServices', t('dfServices'));
     setText('dfShops', t('dfShops'));
+    setText('dfEducation', t('dfEducation'));
+    setText('dfGovt', t('dfGovt'));
+    setText('dfWater', t('dfWater'));
     setText('dfAssocs', t('dfAssocs'));
+    setText('bloodBarTitle', t('bloodBarTitle'));
+    setText('addBloodBtn', t('addBloodBtn'));
+    setText('bgAll', t('bgAll'));
 
     setText('townPageTitle', t('townPageTitle'));
     setText('townAboutText', t('townAbout'));
@@ -752,6 +942,8 @@
     setText('adminAddNoticeBtn', t('adminAddNotice'));
     setText('adminAddBusBtn', t('adminAddBus'));
     setText('adminAddContactBtn', t('adminAddContact'));
+    setText('adminAddMasjidBtn', t('adminAddMasjid'));
+    setText('adminAddJobBtn', t('adminAddJob'));
     setText('adminCsvBtn', t('adminCsv'));
     setText('adminPrintBtn', t('adminPrint'));
     setText('adminChangePinBtn', t('adminChangePin'));
@@ -773,7 +965,16 @@
       assocs: t('assocs'),
       shops: t('shops'),
       doctors: t('doctors'),
-      tools: t('tools')
+      tools: t('tools'),
+      masjids: t('masjids'),
+      blood: t('blood'),
+      auto: t('auto'),
+      services: t('services'),
+      education: t('education'),
+      govt: t('govt'),
+      jobs: t('jobs'),
+      labs: t('labs'),
+      water: t('water')
     };
     document.querySelectorAll('[data-tile]').forEach(function (tileEl) {
       const k = tileEl.getAttribute('data-tile');
@@ -896,6 +1097,7 @@
     if (!box) return;
     const q = (query || '').trim().toLowerCase();
     const isTa = state.lang === 'ta';
+
     const busMatches = getAllBuses().filter(function (b) {
       if (!q) return true;
       return (
@@ -905,7 +1107,17 @@
         (b.chipEn || '').toLowerCase().indexOf(q) !== -1 ||
         (b.time || '').toLowerCase().indexOf(q) !== -1
       );
-    }).slice(0, 4);
+    }).slice(0, 3);
+
+    const masjidMatches = getAllMasjids().filter(function (m) {
+      if (!q) return false;
+      return (
+        (m.nameTa || '').toLowerCase().indexOf(q) !== -1 ||
+        (m.nameEn || '').toLowerCase().indexOf(q) !== -1 ||
+        (m.areaTa || '').toLowerCase().indexOf(q) !== -1 ||
+        'masjid'.indexOf(q) !== -1 || 'பள்ளிவாசல்'.indexOf(q) !== -1 || 'jummah'.indexOf(q) !== -1
+      );
+    }).slice(0, 3);
 
     const dirMatches = getAllContacts().filter(function (d) {
       if (!q) return true;
@@ -914,9 +1126,20 @@
         (d.nameEn || '').toLowerCase().indexOf(q) !== -1 ||
         (d.subTa || '').toLowerCase().indexOf(q) !== -1 ||
         (d.subEn || '').toLowerCase().indexOf(q) !== -1 ||
+        (d.bloodGroup || '').toLowerCase().indexOf(q) !== -1 ||
         (d.phone || '').toLowerCase().indexOf(q) !== -1
       );
-    }).slice(0, 4);
+    }).slice(0, 5);
+
+    const jobMatches = getAllJobs().filter(function (j) {
+      if (!q) return false;
+      return (
+        (j.titleTa || '').toLowerCase().indexOf(q) !== -1 ||
+        (j.titleEn || '').toLowerCase().indexOf(q) !== -1 ||
+        (j.subTa || '').toLowerCase().indexOf(q) !== -1 ||
+        'job'.indexOf(q) !== -1 || 'rent'.indexOf(q) !== -1 || 'வேலை'.indexOf(q) !== -1 || 'வாடகை'.indexOf(q) !== -1
+      );
+    }).slice(0, 3);
 
     let out = '';
     if (busMatches.length) {
@@ -925,10 +1148,23 @@
         return '<div class="dir-item"><div><strong>' + escapeHtml(isTa ? b.titleTa : b.titleEn) + '</strong><div style="font-size:0.78rem;color:var(--muted);">' + escapeHtml(isTa ? b.subTa : b.subEn) + '</div></div><span class="bus-time-badge">' + escapeHtml(b.time) + '</span></div>';
       }).join('');
     }
+    if (masjidMatches.length) {
+      out += '<div style="font-size:0.78rem;font-weight:800;color:var(--primary);margin:10px 0 4px 0;">🕌 ' + escapeHtml(t('masjids')) + '</div>';
+      out += masjidMatches.map(function (m) {
+        return '<div class="dir-item"><div><strong>' + escapeHtml(isTa ? m.nameTa : m.nameEn) + '</strong><div style="font-size:0.78rem;color:var(--muted);">' + escapeHtml(isTa ? m.areaTa : m.areaEn) + '</div></div><span class="bus-time-badge">ஜும்ஆ ' + escapeHtml(m.jummah) + '</span></div>';
+      }).join('');
+    }
     if (dirMatches.length) {
       out += '<div style="font-size:0.78rem;font-weight:800;color:var(--primary);margin:10px 0 4px 0;">📞 ' + escapeHtml(t('navDirectory')) + '</div>';
       out += dirMatches.map(function (d) {
-        return '<div class="dir-item"><div><strong>' + escapeHtml(isTa ? (d.nameTa || d.nameEn) : (d.nameEn || d.nameTa)) + '</strong><div style="font-size:0.78rem;color:var(--muted);">' + escapeHtml(isTa ? (d.subTa || d.subEn) : (d.subEn || d.subTa)) + '</div></div><a class="dir-call" href="tel:' + escapeHtml(d.phone) + '">📞 ' + escapeHtml(t('callNow')) + '</a></div>';
+        const bg = d.bloodGroup ? '<span class="blood-pill">' + escapeHtml(d.bloodGroup) + '</span>' : '';
+        return '<div class="dir-item"><div>' + bg + '<strong>' + escapeHtml(isTa ? (d.nameTa || d.nameEn) : (d.nameEn || d.nameTa)) + '</strong><div style="font-size:0.78rem;color:var(--muted);">' + escapeHtml(isTa ? (d.subTa || d.subEn) : (d.subEn || d.subTa)) + '</div></div><a class="dir-call" href="tel:' + escapeHtml(d.phone) + '">📞 ' + escapeHtml(t('callNow')) + '</a></div>';
+      }).join('');
+    }
+    if (jobMatches.length) {
+      out += '<div style="font-size:0.78rem;font-weight:800;color:var(--primary);margin:10px 0 4px 0;">💼 ' + escapeHtml(t('jobs')) + '</div>';
+      out += jobMatches.map(function (j) {
+        return '<div class="dir-item"><div><strong>' + escapeHtml(isTa ? j.titleTa : j.titleEn) + '</strong><div style="font-size:0.78rem;color:var(--muted);">' + escapeHtml(isTa ? j.subTa : j.subEn) + '</div></div><a class="dir-call" href="tel:' + escapeHtml(j.phone) + '">📞 ' + escapeHtml(t('callNow')) + '</a></div>';
       }).join('');
     }
     if (!out) {
@@ -995,7 +1231,7 @@
         break;
       }
       case 'qr': {
-        const waText = encodeURIComponent('Pallapatti One (639205 • 639207) - Buses, SOS, Prayer Times & Directory: ' + LIVE_URL);
+        const waText = encodeURIComponent('Pallapatti One (639205 • 639207) - Buses, Masjids, Blood Donors, SOS & Directory: ' + LIVE_URL);
         openModal(
           'Pallapatti One QR (' + APP_VERSION + ')',
           buildQrSvg() +
@@ -1068,14 +1304,21 @@
       }
       case 'tile': {
         const tile = target.getAttribute('data-tile');
+        const dirCats = ['emergency', 'blood', 'doctors', 'labs', 'auto', 'services', 'shops', 'education', 'govt', 'water', 'assocs'];
         if (tile === 'buses') {
           switchTab('buses');
-        } else if (tile === 'emergency' || tile === 'assocs' || tile === 'shops' || tile === 'doctors') {
-          state.dirFilter = tile;
-          renderDirectory();
-          switchTab('directory');
         } else if (tile === 'tools') {
           switchTab('town');
+        } else if (tile === 'masjids') {
+          renderMasjidsModal();
+        } else if (tile === 'jobs') {
+          state.jobFilter = 'all';
+          renderJobsModal();
+        } else if (dirCats.indexOf(tile) !== -1) {
+          state.dirFilter = tile;
+          if (tile === 'blood') state.bloodFilter = 'all';
+          renderDirectory();
+          switchTab('directory');
         }
         break;
       }
@@ -1095,7 +1338,18 @@
       }
       case 'dir-filter': {
         state.dirFilter = target.getAttribute('data-filter') || 'all';
+        if (state.dirFilter !== 'blood') state.bloodFilter = 'all';
         renderDirectory();
+        break;
+      }
+      case 'blood-filter': {
+        state.bloodFilter = target.getAttribute('data-group') || 'all';
+        renderDirectory();
+        break;
+      }
+      case 'job-filter': {
+        state.jobFilter = target.getAttribute('data-filter') || 'all';
+        renderJobsModal();
         break;
       }
       case 'add-notice': {
@@ -1142,6 +1396,13 @@
             '<select id="contactCat" class="search-input">' +
               '<option value="shops">' + escapeHtml(t('dfShops')) + '</option>' +
               '<option value="doctors">' + escapeHtml(t('dfDoctors')) + '</option>' +
+              '<option value="labs">' + escapeHtml(t('dfLabs')) + '</option>' +
+              '<option value="blood">' + escapeHtml(t('dfBlood')) + '</option>' +
+              '<option value="auto">' + escapeHtml(t('dfAuto')) + '</option>' +
+              '<option value="services">' + escapeHtml(t('dfServices')) + '</option>' +
+              '<option value="education">' + escapeHtml(t('dfEducation')) + '</option>' +
+              '<option value="govt">' + escapeHtml(t('dfGovt')) + '</option>' +
+              '<option value="water">' + escapeHtml(t('dfWater')) + '</option>' +
               '<option value="assocs">' + escapeHtml(t('dfAssocs')) + '</option>' +
               '<option value="emergency">' + escapeHtml(t('dfEmergency')) + '</option>' +
             '</select>' +
@@ -1151,6 +1412,74 @@
             '<button class="prayer-btn" type="submit">' + (state.lang === 'ta' ? 'சேமி' : 'Save') + '</button>' +
           '</form>'
         );
+        break;
+      }
+      case 'add-blood': {
+        openModal(
+          t('addBloodBtn'),
+          '<form id="bloodForm" style="display:flex;flex-direction:column;gap:8px;">' +
+            '<select id="bloodGroupInput" class="search-input">' +
+              '<option value="O+">O+</option><option value="O-">O-</option>' +
+              '<option value="A+">A+</option><option value="A-">A-</option>' +
+              '<option value="B+">B+</option><option value="B-">B-</option>' +
+              '<option value="AB+">AB+</option><option value="AB-">AB-</option>' +
+            '</select>' +
+            '<input id="bloodDonorName" class="search-input" required placeholder="' + (state.lang === 'ta' ? 'கொடையாளர் பெயர்' : 'Donor Name') + '" />' +
+            '<input id="bloodDonorArea" class="search-input" placeholder="' + (state.lang === 'ta' ? 'பகுதி (எ.கா. மெயின் ரோடு, 639205)' : 'Area (e.g. Main Road, 639205)') + '" />' +
+            '<input id="bloodDonorPhone" class="search-input" type="tel" required placeholder="' + (state.lang === 'ta' ? 'மொபைல் எண்' : 'Mobile Number') + '" />' +
+            '<button class="prayer-btn" type="submit">' + (state.lang === 'ta' ? 'பதிவு செய்' : 'Register') + '</button>' +
+          '</form>'
+        );
+        break;
+      }
+      case 'add-masjid': {
+        openModal(
+          t('addMasjidBtn'),
+          '<form id="masjidForm" style="display:flex;flex-direction:column;gap:8px;">' +
+            '<input id="masjidName" class="search-input" required placeholder="' + (state.lang === 'ta' ? 'பள்ளிவாசல் பெயர்' : 'Masjid Name') + '" />' +
+            '<input id="masjidArea" class="search-input" placeholder="' + (state.lang === 'ta' ? 'பகுதி (எ.கா. தெற்குத் தெரு, 639205)' : 'Area') + '" />' +
+            '<input id="masjidJummah" class="search-input" required placeholder="' + (state.lang === 'ta' ? 'ஜும்ஆ நேரம் (எ.கா. 01:15 PM)' : 'Jummah Time (e.g. 01:15 PM)') + '" />' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
+              '<input id="masjidFajr" class="search-input" placeholder="Fajr (05:45 AM)" />' +
+              '<input id="masjidDhuhr" class="search-input" placeholder="Dhuhr (01:00 PM)" />' +
+              '<input id="masjidAsr" class="search-input" placeholder="Asr (04:30 PM)" />' +
+              '<input id="masjidIsha" class="search-input" placeholder="Isha (08:00 PM)" />' +
+            '</div>' +
+            '<button class="prayer-btn" type="submit">' + (state.lang === 'ta' ? 'சேமி' : 'Save') + '</button>' +
+          '</form>'
+        );
+        break;
+      }
+      case 'delete-masjid': {
+        const id = target.getAttribute('data-id');
+        state.customMasjids = (state.customMasjids || []).filter(function (m) { return m.id !== id; });
+        saveState();
+        renderMasjidsModal();
+        showToast(t('masjidDeleted'));
+        break;
+      }
+      case 'add-job': {
+        openModal(
+          t('addJobBtn'),
+          '<form id="jobForm" style="display:flex;flex-direction:column;gap:8px;">' +
+            '<select id="jobKind" class="search-input">' +
+              '<option value="job">' + escapeHtml(t('jobFilterJob')) + '</option>' +
+              '<option value="rent">' + escapeHtml(t('jobFilterRent')) + '</option>' +
+            '</select>' +
+            '<input id="jobTitle" class="search-input" required placeholder="' + (state.lang === 'ta' ? 'தலைப்பு (எ.கா. 2BHK வீடு வாடகைக்கு)' : 'Title (e.g. Shop Staff / 2BHK Rent)') + '" />' +
+            '<input id="jobSub" class="search-input" required placeholder="' + (state.lang === 'ta' ? 'விவரம் / வாடகை / சம்பளம்' : 'Details / Salary / Rent') + '" />' +
+            '<input id="jobPhone" class="search-input" type="tel" required placeholder="' + (state.lang === 'ta' ? 'தொடர்பு எண்' : 'Contact Phone') + '" />' +
+            '<button class="prayer-btn" type="submit">' + (state.lang === 'ta' ? 'பதிவிடு' : 'Post') + '</button>' +
+          '</form>'
+        );
+        break;
+      }
+      case 'delete-job': {
+        const id = target.getAttribute('data-id');
+        state.customJobs = (state.customJobs || []).filter(function (j) { return j.id !== id; });
+        saveState();
+        renderJobsModal();
+        showToast(t('jobDeleted'));
         break;
       }
       case 'delete-contact': {
@@ -1270,6 +1599,8 @@
         state.notices = [];
         state.customBuses = [];
         state.customContacts = [];
+        state.customMasjids = [];
+        state.customJobs = [];
         state.tasbeeh = 0;
         saveState();
         renderAll();
@@ -1429,6 +1760,91 @@
           renderDirectory();
           closeModal();
           showToast(t('contactAdded'));
+        }
+      } else if (e.target.id === 'bloodForm') {
+        e.preventDefault();
+        const bgEl = document.getElementById('bloodGroupInput');
+        const nEl = document.getElementById('bloodDonorName');
+        const aEl = document.getElementById('bloodDonorArea');
+        const pEl = document.getElementById('bloodDonorPhone');
+        const bg = bgEl ? bgEl.value : 'O+';
+        const nameVal = nEl ? nEl.value.trim() : '';
+        const areaVal = aEl ? aEl.value.trim() : 'பள்ளப்பட்டி • 639205';
+        const phoneVal = pEl ? pEl.value.trim() : '';
+        if (nameVal && phoneVal) {
+          state.customContacts = state.customContacts || [];
+          state.customContacts.unshift({
+            id: 'dir-blood-' + Date.now(),
+            cat: 'blood',
+            bloodGroup: bg,
+            nameTa: nameVal,
+            nameEn: nameVal,
+            subTa: areaVal || 'பள்ளப்பட்டி • 639205',
+            subEn: areaVal || 'Pallapatti • 639205',
+            phone: phoneVal,
+            custom: true
+          });
+          saveState();
+          state.dirFilter = 'blood';
+          renderDirectory();
+          closeModal();
+          showToast(t('bloodAdded'));
+        }
+      } else if (e.target.id === 'masjidForm') {
+        e.preventDefault();
+        const nEl = document.getElementById('masjidName');
+        const aEl = document.getElementById('masjidArea');
+        const jEl = document.getElementById('masjidJummah');
+        const fEl = document.getElementById('masjidFajr');
+        const dEl = document.getElementById('masjidDhuhr');
+        const asEl = document.getElementById('masjidAsr');
+        const iEl = document.getElementById('masjidIsha');
+        const nameVal = nEl ? nEl.value.trim() : '';
+        const jVal = jEl ? jEl.value.trim() : '01:15 PM';
+        if (nameVal) {
+          state.customMasjids = state.customMasjids || [];
+          state.customMasjids.unshift({
+            id: 'm-custom-' + Date.now(),
+            nameTa: nameVal,
+            nameEn: nameVal,
+            areaTa: (aEl && aEl.value.trim()) || 'பள்ளப்பட்டி • 639205',
+            areaEn: (aEl && aEl.value.trim()) || 'Pallapatti • 639205',
+            jummah: jVal,
+            fajr: (fEl && fEl.value.trim()) || '05:45 AM',
+            dhuhr: (dEl && dEl.value.trim()) || '01:00 PM',
+            asr: (asEl && asEl.value.trim()) || '04:30 PM',
+            maghrib: '06:05 PM',
+            isha: (iEl && iEl.value.trim()) || '08:00 PM',
+            custom: true
+          });
+          saveState();
+          renderMasjidsModal();
+          showToast(t('masjidAdded'));
+        }
+      } else if (e.target.id === 'jobForm') {
+        e.preventDefault();
+        const kEl = document.getElementById('jobKind');
+        const tEl = document.getElementById('jobTitle');
+        const sEl = document.getElementById('jobSub');
+        const pEl = document.getElementById('jobPhone');
+        const titleVal = tEl ? tEl.value.trim() : '';
+        const subVal = sEl ? sEl.value.trim() : '';
+        const phoneVal = pEl ? pEl.value.trim() : '';
+        if (titleVal && phoneVal) {
+          state.customJobs = state.customJobs || [];
+          state.customJobs.unshift({
+            id: 'job-custom-' + Date.now(),
+            kind: kEl ? kEl.value : 'job',
+            titleTa: titleVal,
+            titleEn: titleVal,
+            subTa: subVal || 'பள்ளப்பட்டி • 639205',
+            subEn: subVal || 'Pallapatti • 639205',
+            phone: phoneVal,
+            custom: true
+          });
+          saveState();
+          renderJobsModal();
+          showToast(t('jobAdded'));
         }
       } else if (e.target.id === 'reportForm') {
         e.preventDefault();
