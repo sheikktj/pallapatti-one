@@ -2,7 +2,7 @@
   'use strict';
 
   const APP_VERSION = 'v1.10.1 PRO';
-  const BUILD_TAG = '3D Clay v12';
+  const BUILD_TAG = '3D Clay v13';
   const STORAGE_KEY = 'pallapatti_one_v4_state';
   const LIVE_URL = 'https://sheikktj.github.io/pallapatti-one/';
   const QIBLA_DEG = 291;
@@ -155,6 +155,39 @@
       alertSet: '🔔 அமைக்கப்பட்டது',
       posterBtn: '🖼️ போஸ்டர்',
       reportBtn: '🚩 புகார்',
+      reportTopLabel: 'புகார்',
+      reportModalTitle: '🚩 புகார் / தகவல் திருத்தம்',
+      reportSubtitle: 'சேவையைத் திறந்து (▾) தேர்ந்தெடுத்து, என்ன மாறி உள்ளது என்று தெளிவாக எழுதுங்கள்.',
+      reportStep1: 'சேவையைத் தேர்ந்தெடுக்கவும்',
+      reportStep2: 'என்ன வகையான மாற்றம்?',
+      reportStep3: 'என்ன மாறி உள்ளது?',
+      reportNoSel: 'எந்தச் சேவையும் தேர்ந்தெடுக்கப்படவில்லை',
+      reportTapPick: 'கீழே உள்ள சேவைப் பட்டியலைத் திறந்து தேர்வு செய்யவும்',
+      reportShowList: 'அனைத்து சேவைகள் ▾',
+      reportHideList: 'பட்டியலை மூடு ▴',
+      reportExpandAll: 'அனைத்தையும் திற',
+      reportCollapseAll: 'அனைத்தையும் மூடு',
+      reportOtherItem: 'மற்றவை / பொதுவான தகவல்',
+      reportDetailPh: 'எ.கா: 07:00 AM பேருந்து இப்போது 07:30 AM-க்கு மாறியுள்ளது, அல்லது புதிய தொலைபேசி எண் / முகவரி...',
+      reportNewValLbl: 'சரியான புதிய தகவல் (விருப்பத்திற்குரியது)',
+      reportNewValPh: 'எ.கா: புதிய நேரம் 07:30 AM / புதிய எண் 9876543210',
+      reportContactLbl: 'உங்கள் பெயர் / மொபைல் (விருப்பத்திற்குரியது)',
+      reportContactPh: 'எ.கா: முஹம்மது • 98xxxxxxxx',
+      reportSubmitBtn: '✅ புகார் பதிவு செய்',
+      reportWaBtn: '💬 WhatsApp',
+      reportNeedService: 'முதலில் ஒரு சேவையைத் தேர்ந்தெடுக்கவும்',
+      reportNeedDetail: 'என்ன மாறி உள்ளது என்பதை எழுதுங்கள்',
+      reportSavedOk: 'புகார் பதிவு செய்யப்பட்டது',
+      reportSavedNote: 'இந்தப் புகார் உங்கள் சாதனத்தின் (அமைப்பு → புகார்கள்) பகுதியில் சேமிக்கப்பட்டுள்ளது. நிர்வாகிக்கு நேரடியாக அனுப்ப WhatsApp பொத்தானைப் பயன்படுத்தலாம்.',
+      reportNewBtn: '+ மற்றொரு புகார்',
+      reportAdminBtn: '📋 புகார்கள்',
+      reportAdminTitle: '📋 பதிவு செய்யப்பட்ட புகார்கள்',
+      reportEmpty: 'தற்போது புகார்கள் எதுவும் இல்லை.',
+      reportPending: 'புதியது',
+      reportResolved: 'தீர்க்கப்பட்டது',
+      reportMarkDone: '✓ தீர்வு',
+      reportReopen: '↺ மீண்டும் திற',
+      reportDeleted: 'புகார் நீக்கப்பட்டது',
       callNow: 'அழை',
       noBuses: 'பொருத்தமான பேருந்துகள் இல்லை.',
       noDir: 'தொடர்புகள் எதுவும் இல்லை.',
@@ -317,6 +350,39 @@
       alertSet: '🔔 Alert On',
       posterBtn: '🖼️ Poster',
       reportBtn: '🚩 Report',
+      reportTopLabel: 'Report',
+      reportModalTitle: '🚩 Report / Update Info',
+      reportSubtitle: 'Open a service below (▾), select the item, and write clearly what has changed.',
+      reportStep1: 'Select Service',
+      reportStep2: 'Type of Change',
+      reportStep3: 'What has changed?',
+      reportNoSel: 'No service selected yet',
+      reportTapPick: 'Open a service group below to pick an item',
+      reportShowList: 'All Services ▾',
+      reportHideList: 'Hide List ▴',
+      reportExpandAll: 'Expand All',
+      reportCollapseAll: 'Collapse All',
+      reportOtherItem: 'Other / General Update',
+      reportDetailPh: 'e.g. 07:00 AM bus now departs at 07:30 AM, or phone number / address has changed...',
+      reportNewValLbl: 'Correct New Value (Optional)',
+      reportNewValPh: 'e.g. New time 07:30 AM / New number 9876543210',
+      reportContactLbl: 'Your Name / Mobile (Optional)',
+      reportContactPh: 'e.g. Name • 98xxxxxxxx',
+      reportSubmitBtn: '✅ Submit Report',
+      reportWaBtn: '💬 WhatsApp',
+      reportNeedService: 'Please select a service first',
+      reportNeedDetail: 'Please write what has changed',
+      reportSavedOk: 'Report saved successfully',
+      reportSavedNote: 'Saved on this device under Settings → Reports. Tap WhatsApp below to send it directly to the town admin.',
+      reportNewBtn: '+ New Report',
+      reportAdminBtn: '📋 Reports',
+      reportAdminTitle: '📋 Submitted Reports',
+      reportEmpty: 'No reports submitted yet.',
+      reportPending: 'Pending',
+      reportResolved: 'Resolved',
+      reportMarkDone: '✓ Resolve',
+      reportReopen: '↺ Reopen',
+      reportDeleted: 'Report removed',
       callNow: 'Call',
       noBuses: 'No matching buses found.',
       noDir: 'No matching contacts found.',
@@ -561,6 +627,7 @@
     tasbeehPreset: 0,
     hijriOffset: 0,
     festFilter: 'upcoming',
+    reports: [],
     adminPin: '639205'
   };
 
@@ -570,6 +637,16 @@
   let remoteBuses = null;
   let modalHistoryPushed = false;
   let hasHomeInHistory = false;
+  let reportDraft = null;
+  const REPORT_REASONS = [
+    { key: 'time', ta: 'நேரம் மாறியுள்ளது', en: 'Timing changed' },
+    { key: 'phone', ta: 'தொலைபேசி எண் தவறு', en: 'Wrong phone number' },
+    { key: 'addr', ta: 'முகவரி / வழித்தடம் மாற்றம்', en: 'Address / route changed' },
+    { key: 'closed', ta: 'ரத்து / மூடப்பட்டுள்ளது', en: 'Cancelled / closed' },
+    { key: 'wrong', ta: 'தவறான தகவல்', en: 'Incorrect details' },
+    { key: 'new', ta: 'புதிய விவரம் சேர்க்க', en: 'Add new info' },
+    { key: 'other', ta: 'மற்றவை', en: 'Other' }
+  ];
   let compassActive = false;
   let viewHijriYear = null;
   let viewHijriMonth = null;
@@ -602,6 +679,7 @@
         tasbeeh: state.tasbeeh,
         tasbeehPreset: state.tasbeehPreset,
         hijriOffset: state.hijriOffset,
+        reports: state.reports,
         adminPin: state.adminPin
       }));
     } catch (e) {}
@@ -1140,6 +1218,12 @@
     const unlocked = document.getElementById('adminUnlockedBox');
     if (locked) locked.style.display = adminUnlocked ? 'none' : 'flex';
     if (unlocked) unlocked.style.display = adminUnlocked ? 'block' : 'none';
+    const rptBtn = document.getElementById('adminReportsBtn');
+    if (rptBtn) {
+      const cnt = (state.reports || []).filter(function (r) { return !r.resolved; }).length;
+      const tot = (state.reports || []).length;
+      rptBtn.textContent = t('reportAdminBtn') + ' (' + (cnt || tot) + ')';
+    }
   }
 
   function renderMasjidsModal() {
@@ -1221,6 +1305,311 @@
         '<button class="btn-sm primary" type="button" data-action="add-job">' + escapeHtml(t('addJobBtn')) + '</button>' +
       '</div>' + cards
     );
+  }
+
+  function getReportServicesCatalog() {
+    const isTa = state.lang === 'ta';
+    const busItems = getAllBuses().map(function (b) {
+      const label = (isTa ? (b.titleTa || b.titleEn) : (b.titleEn || b.titleTa)) + ' (' + b.time + ')';
+      return { id: b.id, label: label };
+    });
+    const masjidItems = getAllMasjids().map(function (m) {
+      return { id: m.id, label: isTa ? (m.nameTa || m.nameEn) : (m.nameEn || m.nameTa) };
+    });
+    const jobItems = getAllJobs().map(function (j) {
+      return { id: j.id, label: isTa ? (j.titleTa || j.titleEn) : (j.titleEn || j.titleTa) };
+    });
+    const dirItems = function (cat) {
+      return getAllContacts().filter(function (c) { return c.cat === cat; }).map(function (c) {
+        const prefix = c.bloodGroup ? ('[' + c.bloodGroup + '] ') : '';
+        return { id: c.id, label: prefix + (isTa ? (c.nameTa || c.nameEn) : (c.nameEn || c.nameTa)) };
+      });
+    };
+    const toolItems = isTa
+      ? [
+          { id: 'tool-qibla', label: 'கிப்லா திசைகாட்டி' },
+          { id: 'tool-hijri', label: 'இஸ்லாமிய காலண்டர் (ஹிஜ்ரி)' },
+          { id: 'tool-fest', label: 'பண்டிகை நாட்கள்' },
+          { id: 'tool-prayer', label: 'தொழுகை நேரங்கள்' },
+          { id: 'tool-tasbeeh', label: 'தஸ்பீஹ் கவுண்டர்' },
+          { id: 'tool-duas', label: 'அன்றாட துஆக்கள்' },
+          { id: 'tool-zakat', label: 'ஸகாத் கணிப்பான்' }
+        ]
+      : [
+          { id: 'tool-qibla', label: 'Qibla Compass' },
+          { id: 'tool-hijri', label: 'Islamic Calendar (Hijri)' },
+          { id: 'tool-fest', label: 'Islamic Festivals' },
+          { id: 'tool-prayer', label: 'Prayer Times' },
+          { id: 'tool-tasbeeh', label: 'Tasbeeh Counter' },
+          { id: 'tool-duas', label: 'Daily Duas' },
+          { id: 'tool-zakat', label: 'Zakat Calculator' }
+        ];
+
+    const otherItem = { id: 'other', label: t('reportOtherItem') };
+    return [
+      { key: 'buses', icon: '🚌', label: t('buses'), items: busItems.concat([otherItem]) },
+      { key: 'masjids', icon: '🕌', label: t('masjids'), items: masjidItems.concat([otherItem]) },
+      { key: 'emergency', icon: '🚨', label: t('emergency'), items: dirItems('emergency').concat([otherItem]) },
+      { key: 'blood', icon: '🩸', label: t('blood'), items: dirItems('blood').concat([otherItem]) },
+      { key: 'doctors', icon: '🩺', label: t('doctors'), items: dirItems('doctors').concat([otherItem]) },
+      { key: 'labs', icon: '🏥', label: t('labs'), items: dirItems('labs').concat([otherItem]) },
+      { key: 'auto', icon: '🛺', label: t('auto'), items: dirItems('auto').concat([otherItem]) },
+      { key: 'services', icon: '🛠️', label: t('services'), items: dirItems('services').concat([otherItem]) },
+      { key: 'shops', icon: '🏪', label: t('shops'), items: dirItems('shops').concat([otherItem]) },
+      { key: 'education', icon: '🏫', label: t('education'), items: dirItems('education').concat([otherItem]) },
+      { key: 'govt', icon: '🏛️', label: t('govt'), items: dirItems('govt').concat([otherItem]) },
+      { key: 'water', icon: '💧', label: t('water'), items: dirItems('water').concat([otherItem]) },
+      { key: 'jobs', icon: '💼', label: t('jobs'), items: jobItems.concat([otherItem]) },
+      { key: 'assocs', icon: '🤝', label: t('assocs'), items: dirItems('assocs').concat([otherItem]) },
+      { key: 'tools', icon: '🧭', label: t('tools'), items: toolItems.concat([otherItem]) }
+    ];
+  }
+
+  function initReportDraft(catKey, itemId, itemLabel) {
+    reportDraft = {
+      catKey: catKey || '',
+      itemId: itemId || '',
+      itemLabel: itemLabel || '',
+      reasonKey: 'time',
+      details: '',
+      newValue: '',
+      reporter: '',
+      drawerOpen: !itemLabel,
+      openCats: catKey ? [catKey] : []
+    };
+  }
+
+  function captureReportInputs() {
+    if (!reportDraft) return;
+    const dEl = document.getElementById('reportDetails');
+    const nEl = document.getElementById('reportNewValue');
+    const cEl = document.getElementById('reportContact');
+    if (dEl) reportDraft.details = dEl.value;
+    if (nEl) reportDraft.newValue = nEl.value;
+    if (cEl) reportDraft.reporter = cEl.value;
+  }
+
+  function buildReportWaText(r) {
+    const lines = [
+      '🚩 Pallapatti One — ' + (state.lang === 'ta' ? 'புகார் / தகவல் திருத்தம்' : 'Report / Update'),
+      'Ref: ' + (r.ref || '-'),
+      'சேவை: ' + (r.catLabel || r.catKey || '-') + (r.itemLabel ? ' → ' + r.itemLabel : ''),
+      'மாற்றம்: ' + (r.reasonLabel || '-'),
+      'விவரம்: ' + (r.details || '-')
+    ];
+    if (r.newValue) lines.push('புதிய தகவல்: ' + r.newValue);
+    if (r.reporter) lines.push('தொடர்பு: ' + r.reporter);
+    lines.push('App: ' + LIVE_URL);
+    return encodeURIComponent(lines.join('\n'));
+  }
+
+  function renderReportModal() {
+    if (!reportDraft) initReportDraft('', '', '');
+    const isTa = state.lang === 'ta';
+    const catalog = getReportServicesCatalog();
+    const selCat = catalog.find(function (c) { return c.key === reportDraft.catKey; });
+
+    const selBoxHtml = selCat && reportDraft.itemLabel
+      ? '<div class="rpt-selected-box">' +
+          '<div class="rpt-selected-info">' +
+            '<span class="rpt-selected-cat">' + escapeHtml(selCat.icon + ' ' + selCat.label) + '</span>' +
+            '<span class="rpt-selected-item">' + escapeHtml(reportDraft.itemLabel) + '</span>' +
+          '</div>' +
+          '<button class="rpt-drawer-toggle" type="button" data-action="rpt-toggle-drawer">' +
+            escapeHtml(reportDraft.drawerOpen ? t('reportHideList') : t('reportShowList')) +
+          '</button>' +
+        '</div>'
+      : '<div class="rpt-selected-box empty">' +
+          '<div class="rpt-selected-info">' +
+            '<span class="rpt-selected-cat" style="color:var(--muted);">' + escapeHtml(t('reportNoSel')) + '</span>' +
+            '<span class="rpt-selected-item" style="font-weight:700;color:var(--muted);font-size:0.75rem;">' + escapeHtml(t('reportTapPick')) + '</span>' +
+          '</div>' +
+          '<button class="rpt-drawer-toggle" type="button" data-action="rpt-toggle-drawer">' +
+            escapeHtml(reportDraft.drawerOpen ? t('reportHideList') : t('reportShowList')) +
+          '</button>' +
+        '</div>';
+
+    const allExpanded = reportDraft.openCats.length >= catalog.length;
+    const accHtml = catalog.map(function (cat) {
+      const isOpen = reportDraft.openCats.indexOf(cat.key) !== -1;
+      const isHasSel = reportDraft.catKey === cat.key && Boolean(reportDraft.itemLabel);
+      const itemBtns = cat.items.map(function (it) {
+        const isSel = isHasSel && reportDraft.itemId === it.id;
+        return (
+          '<button class="rpt-item-chip' + (isSel ? ' selected' : '') + '" type="button" ' +
+            'data-action="rpt-pick-item" data-cat="' + escapeHtml(cat.key) + '" ' +
+            'data-item-id="' + escapeHtml(it.id) + '" data-item-label="' + escapeHtml(it.label) + '">' +
+            (isSel ? '✓ ' : '') + escapeHtml(it.label) +
+          '</button>'
+        );
+      }).join('');
+      return (
+        '<div class="rpt-acc' + (isOpen ? ' open' : '') + (isHasSel ? ' has-selected' : '') + '">' +
+          '<button class="rpt-acc-head" type="button" data-action="rpt-toggle-cat" data-cat="' + escapeHtml(cat.key) + '">' +
+            '<span class="rpt-acc-title"><span>' + cat.icon + '</span><span>' + escapeHtml(cat.label) + '</span>' +
+            '<span class="rpt-acc-count">' + cat.items.length + '</span></span>' +
+            '<span class="rpt-acc-arrow" aria-hidden="true">▾</span>' +
+          '</button>' +
+          '<div class="rpt-acc-body">' + itemBtns + '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    const reasonsHtml = REPORT_REASONS.map(function (r) {
+      const lbl = isTa ? r.ta : r.en;
+      return (
+        '<button class="rpt-reason-chip' + (reportDraft.reasonKey === r.key ? ' active' : '') + '" ' +
+          'type="button" data-action="rpt-pick-reason" data-reason="' + escapeHtml(r.key) + '">' +
+          escapeHtml(lbl) +
+        '</button>'
+      );
+    }).join('');
+
+    const bodyHtml =
+      '<form id="reportForm" class="rpt-form" novalidate>' +
+        '<p class="rpt-subtitle">' + escapeHtml(t('reportSubtitle')) + '</p>' +
+
+        '<div class="rpt-step-box">' +
+          '<div class="rpt-step-head">' +
+            '<span class="rpt-step-title"><span class="rpt-step-num">1</span>' + escapeHtml(t('reportStep1')) + '</span>' +
+            (reportDraft.drawerOpen
+              ? '<button class="rpt-drawer-toggle" type="button" data-action="rpt-expand-all">' +
+                  escapeHtml(allExpanded ? t('reportCollapseAll') : t('reportExpandAll')) +
+                '</button>'
+              : '') +
+          '</div>' +
+          selBoxHtml +
+          '<div class="rpt-services-wrap' + (reportDraft.drawerOpen ? ' open' : '') + '">' + accHtml + '</div>' +
+        '</div>' +
+
+        '<div class="rpt-step-box">' +
+          '<span class="rpt-step-title"><span class="rpt-step-num">2</span>' + escapeHtml(t('reportStep2')) + '</span>' +
+          '<div class="rpt-reasons">' + reasonsHtml + '</div>' +
+        '</div>' +
+
+        '<div class="rpt-step-box">' +
+          '<span class="rpt-step-title"><span class="rpt-step-num">3</span>' + escapeHtml(t('reportStep3')) + '</span>' +
+          '<textarea id="reportDetails" class="rpt-textarea" rows="3" placeholder="' + escapeHtml(t('reportDetailPh')) + '">' + escapeHtml(reportDraft.details) + '</textarea>' +
+          '<label class="rpt-label" for="reportNewValue">' + escapeHtml(t('reportNewValLbl')) + '</label>' +
+          '<input id="reportNewValue" class="search-input" type="text" placeholder="' + escapeHtml(t('reportNewValPh')) + '" value="' + escapeHtml(reportDraft.newValue) + '" />' +
+          '<label class="rpt-label" for="reportContact">' + escapeHtml(t('reportContactLbl')) + '</label>' +
+          '<input id="reportContact" class="search-input" type="text" placeholder="' + escapeHtml(t('reportContactPh')) + '" value="' + escapeHtml(reportDraft.reporter) + '" />' +
+        '</div>' +
+
+        '<div class="rpt-actions">' +
+          '<button class="prayer-btn" type="submit">' + escapeHtml(t('reportSubmitBtn')) + '</button>' +
+          '<button class="btn-sm wa" type="button" data-action="rpt-send-wa">' + escapeHtml(t('reportWaBtn')) + '</button>' +
+        '</div>' +
+      '</form>';
+
+    const modalCardEl = document.querySelector('.modal-card');
+    const prevCardScroll = modalCardEl ? modalCardEl.scrollTop : 0;
+    const prevWrapEl = document.querySelector('.rpt-services-wrap');
+    const prevWrapScroll = prevWrapEl ? prevWrapEl.scrollTop : 0;
+
+    openModal(t('reportModalTitle'), bodyHtml);
+
+    const newCardEl = document.querySelector('.modal-card');
+    if (newCardEl && prevCardScroll) newCardEl.scrollTop = prevCardScroll;
+    const newWrapEl = document.querySelector('.rpt-services-wrap');
+    if (newWrapEl && prevWrapScroll) newWrapEl.scrollTop = prevWrapScroll;
+  }
+
+  function renderReportConfirm(rec) {
+    const waHref = 'https://wa.me/?text=' + buildReportWaText(rec);
+    const html =
+      '<div class="rpt-confirm-card">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+          '<strong>✅ ' + escapeHtml(t('reportSavedOk')) + '</strong>' +
+          '<span class="rpt-ref-badge">' + escapeHtml(rec.ref) + '</span>' +
+        '</div>' +
+        '<div class="rpt-summary-row"><strong>' + escapeHtml(t('reportStep1')) + ':</strong> ' + escapeHtml(rec.catLabel + ' → ' + rec.itemLabel) + '</div>' +
+        '<div class="rpt-summary-row"><strong>' + escapeHtml(t('reportStep2')) + ':</strong> ' + escapeHtml(rec.reasonLabel) + '</div>' +
+        '<div class="rpt-summary-row"><strong>' + escapeHtml(t('reportStep3')) + ':</strong> ' + escapeHtml(rec.details) + '</div>' +
+        (rec.newValue ? '<div class="rpt-summary-row"><strong>' + escapeHtml(t('reportNewValLbl')) + ':</strong> ' + escapeHtml(rec.newValue) + '</div>' : '') +
+        (rec.reporter ? '<div class="rpt-summary-row"><strong>' + escapeHtml(t('reportContactLbl')) + ':</strong> ' + escapeHtml(rec.reporter) + '</div>' : '') +
+        '<p style="margin:4px 0 0 0;font-size:0.76rem;color:var(--muted);">' + escapeHtml(t('reportSavedNote')) + '</p>' +
+        '<div class="rpt-actions" style="margin-top:6px;">' +
+          '<a class="btn-sm wa" href="' + waHref + '" target="_blank" rel="noopener">' + escapeHtml(t('reportWaBtn')) + '</a>' +
+          '<button class="btn-sm primary" type="button" data-action="open-report">' + escapeHtml(t('reportNewBtn')) + '</button>' +
+        '</div>' +
+      '</div>';
+    openModal(t('reportModalTitle'), html);
+  }
+
+  function renderReportsAdminModal() {
+    const list = state.reports || [];
+    if (!list.length) {
+      openModal(t('reportAdminTitle'), '<p style="color:var(--muted);margin:6px 0;">' + escapeHtml(t('reportEmpty')) + '</p>');
+      return;
+    }
+    const cards = list.map(function (r) {
+      const done = Boolean(r.resolved);
+      const waHref = 'https://wa.me/?text=' + buildReportWaText(r);
+      return (
+        '<div class="rpt-admin-card' + (done ? ' resolved' : '') + '">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+            '<span class="rpt-ref-badge">' + escapeHtml(r.ref) + '</span>' +
+            '<span class="rpt-status-pill' + (done ? ' done' : '') + '">' + escapeHtml(done ? t('reportResolved') : t('reportPending')) + '</span>' +
+          '</div>' +
+          '<div class="rpt-summary-row"><strong>' + escapeHtml((r.catLabel || '') + (r.itemLabel ? ' → ' + r.itemLabel : '')) + '</strong></div>' +
+          '<div class="rpt-summary-row" style="color:var(--primary);font-weight:700;">' + escapeHtml(r.reasonLabel || '') + '</div>' +
+          '<div class="rpt-summary-row">' + escapeHtml(r.details || '') + '</div>' +
+          (r.newValue ? '<div class="rpt-summary-row" style="font-size:0.76rem;color:var(--muted);">→ ' + escapeHtml(r.newValue) + '</div>' : '') +
+          '<div style="font-size:0.7rem;color:var(--muted);">' + escapeHtml(r.createdAt || '') + (r.reporter ? ' • ' + escapeHtml(r.reporter) : '') + '</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">' +
+            '<button class="btn-sm primary" type="button" data-action="rpt-toggle-resolve" data-id="' + escapeHtml(r.id) + '">' + escapeHtml(done ? t('reportReopen') : t('reportMarkDone')) + '</button>' +
+            '<a class="btn-sm wa" href="' + waHref + '" target="_blank" rel="noopener">💬</a>' +
+            '<button class="btn-sm danger" type="button" data-action="rpt-delete" data-id="' + escapeHtml(r.id) + '" aria-label="Delete">✕</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+    openModal(t('reportAdminTitle'), cards);
+  }
+
+  function buildValidatedReportRecord() {
+    captureReportInputs();
+    if (!reportDraft || !reportDraft.catKey || !reportDraft.itemLabel) {
+      if (reportDraft) {
+        reportDraft.drawerOpen = true;
+        renderReportModal();
+      }
+      showToast(t('reportNeedService'));
+      return null;
+    }
+    const details = (reportDraft.details || '').trim();
+    if (!details) {
+      showToast(t('reportNeedDetail'));
+      const dEl = document.getElementById('reportDetails');
+      if (dEl) dEl.focus();
+      return null;
+    }
+    const catalog = getReportServicesCatalog();
+    const cat = catalog.find(function (c) { return c.key === reportDraft.catKey; });
+    const reasonObj = REPORT_REASONS.find(function (r) { return r.key === reportDraft.reasonKey; }) || REPORT_REASONS[0];
+    const now = new Date();
+    let ts = '';
+    try {
+      ts = now.toLocaleString(state.lang === 'ta' ? 'ta-IN' : 'en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    } catch (e) {
+      ts = now.toDateString();
+    }
+    return {
+      id: 'rpt-' + Date.now(),
+      ref: 'RPT-' + String(now.getTime()).slice(-4),
+      catKey: reportDraft.catKey,
+      catLabel: cat ? (cat.icon + ' ' + cat.label) : reportDraft.catKey,
+      itemId: reportDraft.itemId,
+      itemLabel: reportDraft.itemLabel,
+      reasonKey: reasonObj.key,
+      reasonLabel: state.lang === 'ta' ? reasonObj.ta : reasonObj.en,
+      details: details,
+      newValue: (reportDraft.newValue || '').trim(),
+      reporter: (reportDraft.reporter || '').trim(),
+      createdAt: ts,
+      resolved: false
+    };
   }
 
   function renderBusCard(entry, isHighlight) {
@@ -1415,6 +1804,7 @@
     setText('appSubLabel', t('appSub') + ' • ' + APP_VERSION);
     setText('statusLabel', t('statusText'));
     setText('qrLabel', t('qr'));
+    setText('reportTopLabel', t('reportTopLabel'));
     setText('langBtn', t('langToggle'));
     setText('themeBtn', state.dark ? '☀️' : '🌙');
     setText('townTitle', t('townTitle'));
@@ -2117,21 +2507,108 @@
         );
         break;
       }
+      case 'open-report': {
+        initReportDraft('', '', '');
+        renderReportModal();
+        break;
+      }
       case 'report-bus': {
         const id = target.getAttribute('data-id');
         const bus = getAllBuses().find(function (b) { return b.id === id; });
-        const title = bus ? (state.lang === 'ta' ? bus.titleTa : bus.titleEn) : 'Bus';
-        openModal(
-          t('reportBtn') + ' — ' + title,
-          '<form id="reportForm" style="display:flex;flex-direction:column;gap:8px;">' +
-            '<select id="reportReason" class="search-input">' +
-              '<option>' + (state.lang === 'ta' ? 'நேரம் மாறியுள்ளது' : 'Timing changed') + '</option>' +
-              '<option>' + (state.lang === 'ta' ? 'பேருந்து ரத்து செய்யப்பட்டது' : 'Bus cancelled today') + '</option>' +
-              '<option>' + (state.lang === 'ta' ? 'தாமதமாக வருகிறது' : 'Running delayed') + '</option>' +
-            '</select>' +
-            '<button class="prayer-btn" type="submit">' + (state.lang === 'ta' ? 'அனுப்பு' : 'Submit') + '</button>' +
-          '</form>'
-        );
+        const isTa = state.lang === 'ta';
+        const busLabel = bus
+          ? (isTa ? (bus.titleTa || bus.titleEn) : (bus.titleEn || bus.titleTa)) + ' (' + bus.time + ')'
+          : t('reportOtherItem');
+        initReportDraft('buses', id || 'other', busLabel);
+        renderReportModal();
+        break;
+      }
+      case 'rpt-toggle-drawer': {
+        captureReportInputs();
+        if (!reportDraft) initReportDraft('', '', '');
+        reportDraft.drawerOpen = !reportDraft.drawerOpen;
+        renderReportModal();
+        break;
+      }
+      case 'rpt-toggle-cat': {
+        captureReportInputs();
+        const cat = target.getAttribute('data-cat');
+        if (!reportDraft) initReportDraft('', '', '');
+        const idx = reportDraft.openCats.indexOf(cat);
+        if (idx !== -1) {
+          reportDraft.openCats.splice(idx, 1);
+        } else {
+          reportDraft.openCats = [cat];
+        }
+        renderReportModal();
+        if (reportDraft.openCats.length) {
+          setTimeout(function () {
+            const opened = document.querySelector('.rpt-acc.open');
+            if (opened && typeof opened.scrollIntoView === 'function') {
+              opened.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            }
+          }, 20);
+        }
+        break;
+      }
+      case 'rpt-expand-all': {
+        captureReportInputs();
+        if (!reportDraft) initReportDraft('', '', '');
+        const catalog = getReportServicesCatalog();
+        if (reportDraft.openCats.length >= catalog.length) {
+          reportDraft.openCats = [];
+        } else {
+          reportDraft.openCats = catalog.map(function (c) { return c.key; });
+        }
+        renderReportModal();
+        break;
+      }
+      case 'rpt-pick-item': {
+        captureReportInputs();
+        if (!reportDraft) initReportDraft('', '', '');
+        reportDraft.catKey = target.getAttribute('data-cat') || '';
+        reportDraft.itemId = target.getAttribute('data-item-id') || '';
+        reportDraft.itemLabel = target.getAttribute('data-item-label') || '';
+        reportDraft.drawerOpen = false;
+        renderReportModal();
+        break;
+      }
+      case 'rpt-pick-reason': {
+        captureReportInputs();
+        if (!reportDraft) initReportDraft('', '', '');
+        reportDraft.reasonKey = target.getAttribute('data-reason') || 'time';
+        renderReportModal();
+        break;
+      }
+      case 'rpt-send-wa': {
+        const rec = buildValidatedReportRecord();
+        if (!rec) break;
+        const waUrl = 'https://wa.me/?text=' + buildReportWaText(rec);
+        window.open(waUrl, '_blank', 'noopener');
+        break;
+      }
+      case 'view-reports': {
+        renderReportsAdminModal();
+        break;
+      }
+      case 'rpt-toggle-resolve': {
+        const id = target.getAttribute('data-id');
+        state.reports = (state.reports || []).map(function (r) {
+          if (r.id === id) return Object.assign({}, r, { resolved: !r.resolved });
+          return r;
+        });
+        saveState();
+        renderAdminState();
+        renderReportsAdminModal();
+        break;
+      }
+      case 'rpt-delete': {
+        const id = target.getAttribute('data-id');
+        state.reports = (state.reports || []).filter(function (r) { return r.id !== id; });
+        saveState();
+        renderAdminState();
+        renderReportsAdminModal();
+        showToast(t('reportDeleted'));
         break;
       }
       case 'tasbeeh-inc': {
@@ -2228,6 +2705,7 @@
         state.customContacts = [];
         state.customMasjids = [];
         state.customJobs = [];
+        state.reports = [];
         state.tasbeeh = 0;
         saveState();
         renderAll();
@@ -2475,8 +2953,14 @@
         }
       } else if (e.target.id === 'reportForm') {
         e.preventDefault();
-        closeModal();
-        showToast(state.lang === 'ta' ? 'புகார் பதிவு செய்யப்பட்டது' : 'Report submitted');
+        const rec = buildValidatedReportRecord();
+        if (!rec) return;
+        state.reports = state.reports || [];
+        state.reports.unshift(rec);
+        saveState();
+        renderAdminState();
+        renderReportConfirm(rec);
+        showToast(t('reportSavedOk'));
       }
     });
 
