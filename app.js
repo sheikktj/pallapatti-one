@@ -58,10 +58,13 @@
       adminClearCache: '♻️ Cache அழி',
       adminReset: '🗑️ தரவு மீட்டமை',
       navHome: 'முகப்பு',
-      navBuses: 'பேருந்துகள்',
+      navBuses: 'பேருந்து',
       navDirectory: 'பட்டியல்',
       navTown: 'ஊர்',
-      navAdmin: 'நிர்வாகம்',
+      navAdmin: 'அமைப்பு',
+      dockRibbon: 'உடனடி தேடல்',
+      quickSearchTitle: '🔎 உடனடி தேடல் (பேருந்து, கடை, மருத்துவர்)',
+      quickSearchHint: 'கரூர், வேலூர், 108, மருத்துவமனை எனத் தட்டச்சு செய்யவும்...',
       langToggle: 'EN',
       close: 'மூடு',
       save: '☆ சேமி',
@@ -137,7 +140,10 @@
       navBuses: 'Buses',
       navDirectory: 'Directory',
       navTown: 'Town',
-      navAdmin: 'Admin',
+      navAdmin: 'Settings',
+      dockRibbon: 'Quick Search',
+      quickSearchTitle: '🔎 Quick Search (Buses, Shops, Doctors)',
+      quickSearchHint: 'Type Karur, Vellore, 108, hospital...',
       langToggle: 'தமிழ்',
       close: 'Close',
       save: '☆ Save',
@@ -543,6 +549,7 @@
     setText('adminPrintBtn', t('adminPrint'));
     setText('adminClearCacheBtn', t('adminClearCache'));
     setText('adminResetBtn', t('adminReset'));
+    setText('dockRibbonLabel', t('dockRibbon'));
 
     const searchInput = document.getElementById('searchInput');
     if (searchInput) searchInput.placeholder = t('searchPlaceholder');
@@ -618,6 +625,52 @@
       '<path fill="#0f5132" d="M1,1h7v7h-7zM2,2v5h5v-5zM3,3h3v3h-3zM13,1h7v7h-7zM14,2v5h5v-5zM15,3h3v3h-3zM1,13h7v7h-7zM2,14v5h5v-5zM3,15h3v3h-3zM9,2h2v2h-2zM9,6h2v3h-2zM2,9h3v2h-3zM7,9h5v2h-5zM14,9h2v2h-2zM18,9h2v3h-2zM10,12h3v2h-3zM15,12h2v3h-2zM10,16h2v4h-2zM13,15h3v2h-3zM17,15h3v2h-3zM14,18h6v2h-6z"/>' +
       '</svg>'
     );
+  }
+
+  function renderQuickSearchResults(query) {
+    const box = document.getElementById('quickSearchResults');
+    if (!box) return;
+    const q = (query || '').trim().toLowerCase();
+    const isTa = state.lang === 'ta';
+    const busMatches = getAllBuses().filter(function (b) {
+      if (!q) return true;
+      return (
+        (b.titleTa || '').toLowerCase().indexOf(q) !== -1 ||
+        (b.titleEn || '').toLowerCase().indexOf(q) !== -1 ||
+        (b.chipTa || '').toLowerCase().indexOf(q) !== -1 ||
+        (b.chipEn || '').toLowerCase().indexOf(q) !== -1 ||
+        (b.time || '').toLowerCase().indexOf(q) !== -1
+      );
+    }).slice(0, 4);
+
+    const dirMatches = DIRECTORY.filter(function (d) {
+      if (!q) return true;
+      return (
+        (d.nameTa || '').toLowerCase().indexOf(q) !== -1 ||
+        (d.nameEn || '').toLowerCase().indexOf(q) !== -1 ||
+        (d.subTa || '').toLowerCase().indexOf(q) !== -1 ||
+        (d.subEn || '').toLowerCase().indexOf(q) !== -1 ||
+        (d.phone || '').toLowerCase().indexOf(q) !== -1
+      );
+    }).slice(0, 4);
+
+    let out = '';
+    if (busMatches.length) {
+      out += '<div style="font-size:0.78rem;font-weight:800;color:var(--primary);margin:8px 0 4px 0;">🚌 ' + escapeHtml(t('buses')) + '</div>';
+      out += busMatches.map(function (b) {
+        return '<div class="dir-item"><div><strong>' + escapeHtml(isTa ? b.titleTa : b.titleEn) + '</strong><div style="font-size:0.78rem;color:var(--muted);">' + escapeHtml(isTa ? b.subTa : b.subEn) + '</div></div><span class="bus-time-badge">' + escapeHtml(b.time) + '</span></div>';
+      }).join('');
+    }
+    if (dirMatches.length) {
+      out += '<div style="font-size:0.78rem;font-weight:800;color:var(--primary);margin:10px 0 4px 0;">📞 ' + escapeHtml(t('navDirectory')) + '</div>';
+      out += dirMatches.map(function (d) {
+        return '<div class="dir-item"><div><strong>' + escapeHtml(isTa ? d.nameTa : d.nameEn) + '</strong><div style="font-size:0.78rem;color:var(--muted);">' + escapeHtml(isTa ? d.subTa : d.subEn) + '</div></div><a class="dir-call" href="tel:' + escapeHtml(d.phone) + '">📞 ' + escapeHtml(t('callNow')) + '</a></div>';
+      }).join('');
+    }
+    if (!out) {
+      out = '<p style="color:var(--muted);margin:10px 0;">' + escapeHtml(t('noBuses')) + '</p>';
+    }
+    box.innerHTML = out;
   }
 
   function handleAction(action, target) {
@@ -904,6 +957,19 @@
         showToast(t('resetDone'));
         break;
       }
+      case 'quick-search': {
+        openModal(
+          t('quickSearchTitle'),
+          '<input id="quickSearchInput" class="search-input" type="search" placeholder="' + escapeHtml(t('quickSearchHint')) + '" autofocus />' +
+          '<div id="quickSearchResults" style="margin-top:8px;"></div>'
+        );
+        renderQuickSearchResults('');
+        setTimeout(function () {
+          const inp = document.getElementById('quickSearchInput');
+          if (inp) inp.focus();
+        }, 60);
+        break;
+      }
       case 'close-modal': {
         closeModal();
         break;
@@ -945,6 +1011,8 @@
       } else if (e.target.id === 'busSearchInput') {
         state.busSearch = e.target.value;
         renderBuses();
+      } else if (e.target.id === 'quickSearchInput') {
+        renderQuickSearchResults(e.target.value);
       }
     });
 

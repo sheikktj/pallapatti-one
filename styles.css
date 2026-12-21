@@ -43,7 +43,7 @@ html {
 
 body {
   margin: 0;
-  padding: 0 0 88px 0;
+  padding: 0 0 132px 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
   background: var(--bg);
   color: var(--text);
@@ -592,40 +592,157 @@ button, input, textarea, select {
   transform: rotate(-69deg);
 }
 
-/* Bottom Navigation */
-.bottom-nav {
+/* Bottom Navigation (Curved Floating Dark Dock - Photo 2 Style) */
+.bottom-dock-wrap {
   position: fixed;
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(calc(100% - 16px), 480px);
+  z-index: 45;
+  pointer-events: none;
+}
+
+.dock-ai-ribbon {
+  position: relative;
+  display: block;
+  margin-left: auto;
+  margin-right: 4px;
+  margin-bottom: -14px;
+  width: 66%;
+  height: 58px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 1;
+  transition: transform 0.14s ease;
+}
+
+.dock-ai-ribbon:active {
+  transform: translateY(2px);
+}
+
+.dock-ai-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 -4px 10px rgba(11, 27, 30, 0.18));
+}
+
+.dock-ai-content {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  padding: 10px 16px 24px 24px;
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.bottom-nav {
+  position: relative;
+  background: #0b1b1e;
+  border-radius: 0 0 24px 24px;
+  padding: 4px 10px 9px 10px;
+  box-shadow: 0 12px 28px rgba(5, 16, 18, 0.42);
+  pointer-events: auto;
+  z-index: 2;
+}
+
+.dock-wave-svg {
+  position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
-  z-index: 45;
+  bottom: calc(100% - 1px);
+  width: 100%;
+  height: 28px;
+  display: block;
+  pointer-events: none;
+}
+
+.dock-new-badge {
+  position: absolute;
+  top: -10px;
+  left: 70%;
+  transform: translateX(-50%);
+  background: #eab308;
+  color: #ffffff;
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.dock-items {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  padding: 6px 4px;
-  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: 4px;
+  position: relative;
+  z-index: 3;
 }
 
 .nav-btn {
   border: none;
   background: transparent;
-  color: var(--muted);
+  color: rgba(235, 246, 247, 0.85);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 3px;
-  font-size: 0.72rem;
+  font-size: 0.64rem;
   font-weight: 700;
   cursor: pointer;
-  padding: 5px 2px;
-  border-radius: 10px;
+  padding: 2px 0;
+  transition: color 0.18s ease, transform 0.12s ease;
+}
+
+.nav-btn:active {
+  transform: scale(0.94);
+}
+
+.nav-icon-wrap {
+  width: 48px;
+  height: 44px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: #eaf5f6;
+  transition: background 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
 }
 
 .nav-btn.active {
-  color: var(--primary-2);
-  background: var(--surface-soft);
+  color: #79cfd8;
+}
+
+.nav-btn.active .nav-icon-wrap {
+  background: #52a4ad;
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(82, 164, 173, 0.42);
+}
+
+.nav-label {
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 /* Modal */
@@ -669,7 +786,7 @@ button, input, textarea, select {
 .toast-box {
   position: fixed;
   left: 50%;
-  bottom: 82px;
+  bottom: 122px;
   transform: translateX(-50%) translateY(18px);
   background: #10241b;
   color: #ffffff;
@@ -693,7 +810,7 @@ button, input, textarea, select {
 
 /* A4 Print */
 @media print {
-  .app-header, .status-strip, .sos-bar, .search-input, .grid-6, .bottom-nav, .modal-backdrop, .toast-box, .bus-meta, .chip-row {
+  .app-header, .status-strip, .sos-bar, .search-input, .grid-6, .bottom-dock-wrap, .bottom-nav, .modal-backdrop, .toast-box, .bus-meta, .chip-row {
     display: none !important;
   }
   body {

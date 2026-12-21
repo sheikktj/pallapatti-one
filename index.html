@@ -210,26 +210,89 @@
     </div>
   </main>
 
-  <nav class="bottom-nav" aria-label="Main Navigation">
-    <button class="nav-btn active" data-tab="home" type="button">
-      <span aria-hidden="true">🏠</span><span class="nav-label">முகப்பு</span>
-    </button>
-    <button class="nav-btn" data-tab="buses" type="button">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 12h16M7 17v3M17 17v3M8 7h8"/>
+  <div class="bottom-dock-wrap">
+    <!-- Peeking Teal Curved Quick-Search Banner (Matches Photo 2) -->
+    <button class="dock-ai-ribbon" type="button" data-action="quick-search" aria-label="Quick Search">
+      <svg class="dock-ai-svg" viewBox="0 0 260 58" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,58 C48,4 166,-4 256,36 L260,58 Z" fill="#52a4ad" />
       </svg>
-      <span class="nav-label">பேருந்துகள்</span>
+      <span class="dock-ai-content">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="7" width="16" height="11" rx="5"/>
+          <path d="M9 12v1.5M15 12v1.5M12 7V4M9.5 4h5M2 12h2M20 12h2"/>
+        </svg>
+        <span id="dockRibbonLabel">உடனடி தேடல்</span>
+      </span>
     </button>
-    <button class="nav-btn" data-tab="directory" type="button">
-      <span aria-hidden="true">📞</span><span class="nav-label">பட்டியல்</span>
-    </button>
-    <button class="nav-btn" data-tab="town" type="button">
-      <span aria-hidden="true">🌐</span><span class="nav-label">ஊர்</span>
-    </button>
-    <button class="nav-btn" data-tab="admin" type="button">
-      <span aria-hidden="true">👤</span><span class="nav-label">நிர்வாகம்</span>
-    </button>
-  </nav>
+
+    <nav class="bottom-nav" aria-label="Main Navigation">
+      <!-- Wavy Top Curve SVG -->
+      <svg class="dock-wave-svg" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,28 L0,14 C58,-2 126,0 196,15 C262,28 338,26 400,10 L400,28 Z" fill="#0b1b1e" />
+      </svg>
+
+      <!-- Golden NEW Badge floating on the curve over 4th tab -->
+      <span class="dock-new-badge" id="dockNewBadge">NEW</span>
+
+      <div class="dock-items">
+        <button class="nav-btn active" data-tab="home" type="button">
+          <span class="nav-icon-wrap">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <circle cx="10.2" cy="13.2" r="0.8" fill="currentColor" stroke="none"/>
+              <circle cx="13.8" cy="13.2" r="0.8" fill="currentColor" stroke="none"/>
+              <circle cx="10.2" cy="16.4" r="0.8" fill="currentColor" stroke="none"/>
+              <circle cx="13.8" cy="16.4" r="0.8" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span class="nav-label">முகப்பு</span>
+        </button>
+
+        <button class="nav-btn" data-tab="buses" type="button">
+          <span class="nav-icon-wrap">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="14" rx="3"/>
+              <path d="M4 11h16M8 4V2.5M16 4V2.5M7.5 18v2.5M16.5 18v2.5"/>
+              <circle cx="8.5" cy="14.5" r="0.9" fill="currentColor" stroke="none"/>
+              <circle cx="15.5" cy="14.5" r="0.9" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span class="nav-label">பேருந்து</span>
+        </button>
+
+        <button class="nav-btn" data-tab="directory" type="button">
+          <span class="nav-icon-wrap">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="7" y="7" width="13" height="13" rx="3"/>
+              <path d="M16 7V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1"/>
+              <path d="M13.5 10.5v6M10.5 13.5h6"/>
+            </svg>
+          </span>
+          <span class="nav-label">பட்டியல்</span>
+        </button>
+
+        <button class="nav-btn" data-tab="town" type="button">
+          <span class="nav-icon-wrap">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5"/>
+              <path d="M16 16l4.5 4.5"/>
+            </svg>
+          </span>
+          <span class="nav-label">ஊர்</span>
+        </button>
+
+        <button class="nav-btn" data-tab="admin" type="button">
+          <span class="nav-icon-wrap">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </span>
+          <span class="nav-label">அமைப்பு</span>
+        </button>
+      </div>
+    </nav>
+  </div>
 
   <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
