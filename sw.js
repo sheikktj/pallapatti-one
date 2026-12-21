@@ -1,9 +1,10 @@
-const CACHE_NAME = 'pallapatti-one-v1.10.1-pro-3d-v9';
+const CACHE_NAME = 'pallapatti-one-v1.10.1-pro-3d-v10';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './buses.json',
   './manifest.webmanifest'
 ];
 

@@ -1,0 +1,105 @@
+{
+  "version": "v1.10.1 PRO",
+  "updatedAt": "2026-12-21",
+  "buses": [
+    {
+      "id": "bus-karur-ret",
+      "type": "return",
+      "chipTa": "கரூர் → பள்ளப்பட்டி • அரவக்குறிச்சி வழி",
+      "chipEn": "Karur → Pallapatti • Via Aravakurichi",
+      "titleTa": "கரூர் → பள்ளப்பட்டி",
+      "titleEn": "Karur → Pallapatti",
+      "subTa": "திரும்பும் பேருந்து • அரவக்குறிச்சி வழி",
+      "subEn": "Return Bus • Via Aravakurichi",
+      "time": "08:30 PM"
+    },
+    {
+      "id": "bus-vellore",
+      "type": "out",
+      "chipTa": "பள்ளப்பட்டி → வேலூர் • திருப்பத்தூர் வழி",
+      "chipEn": "Pallapatti → Vellore • Via Tirupattur",
+      "titleTa": "பள்ளப்பட்டி → வேலூர்",
+      "titleEn": "Pallapatti → Vellore",
+      "subTa": "இரவு விரைவுப் பேருந்து",
+      "subEn": "Night Express Service",
+      "time": "09:00 PM"
+    },
+    {
+      "id": "bus-chennai",
+      "type": "out",
+      "chipTa": "பள்ளப்பட்டி → சென்னை • கிளாம்பாக்கம்",
+      "chipEn": "Pallapatti → Chennai • Kilambakkam",
+      "titleTa": "பள்ளப்பட்டி → சென்னை",
+      "titleEn": "Pallapatti → Chennai",
+      "subTa": "சேலம், விழுப்புரம் வழி",
+      "subEn": "Via Salem & Villupuram",
+      "time": "09:30 PM"
+    },
+    {
+      "id": "bus-cbe",
+      "type": "out",
+      "chipTa": "பள்ளப்பட்டி → கோயம்புத்தூர் • காங்கேயம் வழி",
+      "chipEn": "Pallapatti → Coimbatore • Via Kangeyam",
+      "titleTa": "பள்ளப்பட்டி → கோயம்புத்தூர்",
+      "titleEn": "Pallapatti → Coimbatore",
+      "subTa": "காலை நேரடிப் பேருந்து",
+      "subEn": "Morning Direct Bus",
+      "time": "06:15 AM"
+    },
+    {
+      "id": "bus-madurai",
+      "type": "out",
+      "chipTa": "பள்ளப்பட்டி → மதுரை • திண்டுக்கல் வழி",
+      "chipEn": "Pallapatti → Madurai • Via Dindigul",
+      "titleTa": "பள்ளப்பட்டி → மதுரை",
+      "titleEn": "Pallapatti → Madurai",
+      "subTa": "அரவக்குறிச்சி, திண்டுக்கல் வழி",
+      "subEn": "Via Aravakurichi & Dindigul",
+      "time": "07:00 AM"
+    },
+    {
+      "id": "bus-dindigul",
+      "type": "out",
+      "chipTa": "பள்ளப்பட்டி → திண்டுக்கல் • வேடசந்தூர் வழி",
+      "chipEn": "Pallapatti → Dindigul • Via Vedasandur",
+      "titleTa": "பள்ளப்பட்டி → திண்டுக்கல்",
+      "titleEn": "Pallapatti → Dindigul",
+      "subTa": "தினசரி காலை சேவை",
+      "subEn": "Daily Morning Service",
+      "time": "08:15 AM"
+    },
+    {
+      "id": "bus-erode",
+      "type": "out",
+      "chipTa": "பள்ளப்பட்டி → ஈரோடு • காங்கேயம் வழி",
+      "chipEn": "Pallapatti → Erode • Via Kangeyam",
+      "titleTa": "பள்ளப்பட்டி → ஈரோடு",
+      "titleEn": "Pallapatti → Erode",
+      "subTa": "காங்கேயம், வெள்ளகோவில் வழி",
+      "subEn": "Via Kangeyam & Vellakovil",
+      "time": "10:00 AM"
+    },
+    {
+      "id": "bus-aravakurichi",
+      "type": "out",
+      "chipTa": "பள்ளப்பட்டி → அரவக்குறிச்சி • உள்ளூர் சேவை",
+      "chipEn": "Pallapatti → Aravakurichi • Local Shuttle",
+      "titleTa": "பள்ளப்பட்டி → அரவக்குறிச்சி",
+      "titleEn": "Pallapatti → Aravakurichi",
+      "subTa": "ஒவ்வொரு 20 நிமிடமும் நகரப் பேருந்து",
+      "subEn": "Town Bus Every 20 Mins",
+      "time": "06:00 AM"
+    },
+    {
+      "id": "bus-trichy-ret",
+      "type": "return",
+      "chipTa": "திருச்சி → பள்ளப்பட்டி • கரூர் வழி",
+      "chipEn": "Trichy → Pallapatti • Via Karur",
+      "titleTa": "திருச்சி → பள்ளப்பட்டி",
+      "titleEn": "Trichy → Pallapatti",
+      "subTa": "திரும்பும் பேருந்து",
+      "subEn": "Return Bus",
+      "time": "05:45 PM"
+    }
+  ]
+}

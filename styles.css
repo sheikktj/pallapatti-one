@@ -1525,6 +1525,35 @@ body.dark .fest-item.upcoming-next {
   font-weight: 900;
 }
 
+
+/* v10: Live Bus Auto-Sort & Countdown */
+.bus-item.next-bus {
+  border-color: rgba(94, 194, 182, 0.72);
+  background: linear-gradient(145deg, rgba(142, 225, 215, 0.20), rgba(255, 255, 255, 0.75));
+}
+
+body.dark .bus-item.next-bus {
+  background: linear-gradient(145deg, rgba(98, 197, 186, 0.20), rgba(37, 43, 68, 0.92));
+}
+
+.bus-cd-pill {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 900;
+  background: var(--clay-mint);
+  color: #ffffff;
+  vertical-align: middle;
+}
+
+.bus-cd-pill.tomorrow {
+  background: var(--clay-soft);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
 /* A4 Print */
 @media print {
   .app-header, .status-strip, .sos-bar, .clay-search-wrap, .search-input, .grid-6, .bottom-dock-wrap, .bottom-nav, .modal-backdrop, .toast-box, .bus-meta, .chip-row {

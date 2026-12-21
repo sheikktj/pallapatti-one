@@ -2,7 +2,7 @@
   'use strict';
 
   const APP_VERSION = 'v1.10.1 PRO';
-  const BUILD_TAG = '3D Clay v9';
+  const BUILD_TAG = '3D Clay v10';
   const STORAGE_KEY = 'pallapatti_one_v4_state';
   const LIVE_URL = 'https://sheikktj.github.io/pallapatti-one/';
   const QIBLA_DEG = 291;
@@ -141,6 +141,10 @@
       zNetPrefix: 'நிகர சொத்து: ',
       zDueTitle: 'செலுத்த வேண்டிய ஸகாத் (2.5%)',
       tasbeehDone: 'மாஷா அல்லாஹ்! இலக்கு முடிந்தது',
+      inHoursMins: 'இன்னும் {h} மணி {m} நிமிடம்',
+      inMins: 'இன்னும் {m} நிமிடம்',
+      departingNow: 'இப்போது புறப்படுகிறது',
+      tomorrowBus: 'நாளை',
       quickSearchTitle: '🔎 உடனடி தேடல் (பேருந்து, பள்ளிவாசல், தொடர்பு)',
       quickSearchHint: 'கரூர், O+, ஆட்டோ, EB, பள்ளிவாசல் எனத் தட்டச்சு செய்யவும்...',
       langToggle: 'EN',
@@ -299,6 +303,10 @@
       zNetPrefix: 'Net Wealth: ',
       zDueTitle: 'Zakat Payable (2.5%)',
       tasbeehDone: 'MashaAllah! Target reached',
+      inHoursMins: 'In {h}h {m}m',
+      inMins: 'In {m}m',
+      departingNow: 'Departing now',
+      tomorrowBus: 'Tomorrow',
       quickSearchTitle: '🔎 Quick Search (Buses, Masjids, Directory)',
       quickSearchHint: 'Type Karur, O+, Auto, EB, Masjid...',
       langToggle: 'தமிழ்',
@@ -558,6 +566,7 @@
 
   let state = loadState();
   let adminUnlocked = false;
+  let remoteBuses = null;
   let compassActive = false;
   let viewHijriYear = null;
   let viewHijriMonth = null;
@@ -610,7 +619,44 @@
   }
 
   function getAllBuses() {
-    return (state.customBuses || []).concat(DEFAULT_BUSES);
+    const base = Array.isArray(remoteBuses) && remoteBuses.length ? remoteBuses : DEFAULT_BUSES;
+    return (state.customBuses || []).concat(base);
+  }
+
+  function parseBusTimeToMinutes(timeStr) {
+    if (!timeStr) return 9999;
+    const m = String(timeStr).trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (!m) return 9999;
+    let h = parseInt(m[1], 10) % 12;
+    const min = parseInt(m[2], 10);
+    if (m[3].toUpperCase() === 'PM') h += 12;
+    return h * 60 + min;
+  }
+
+  function getSortedBusesWithCountdown(now) {
+    const d = now || new Date();
+    const nowMins = d.getHours() * 60 + d.getMinutes();
+    return getAllBuses().map(function (b) {
+      const busMins = parseBusTimeToMinutes(b.time);
+      const isTomorrow = busMins < nowMins;
+      const diffMins = isTomorrow ? (1440 - nowMins + busMins) : (busMins - nowMins);
+      let cdText = '';
+      if (diffMins === 0) {
+        cdText = t('departingNow');
+      } else if (isTomorrow) {
+        cdText = t('tomorrowBus');
+      } else if (diffMins >= 60) {
+        const hrs = Math.floor(diffMins / 60);
+        const rem = diffMins % 60;
+        cdText = t('inHoursMins').replace('{h}', String(hrs)).replace('{m}', String(rem));
+      } else {
+        cdText = t('inMins').replace('{m}', String(diffMins));
+      }
+      return { bus: b, isTomorrow: isTomorrow, diffMins: diffMins, cdText: cdText };
+    }).sort(function (a, b) {
+      if (a.isTomorrow !== b.isTomorrow) return a.isTomorrow ? 1 : -1;
+      return a.diffMins - b.diffMins;
+    });
   }
 
   function getAllContacts() {
@@ -1082,20 +1128,24 @@
     );
   }
 
-  function renderBusCard(b) {
+  function renderBusCard(entry, isHighlight) {
+    const b = entry.bus || entry;
     const isTa = state.lang === 'ta';
     const isFav = state.favorites.indexOf(b.id) !== -1;
     const isAlert = state.alerts.indexOf(b.id) !== -1;
     const chip = isTa ? (b.chipTa || b.chipEn) : (b.chipEn || b.chipTa);
     const title = isTa ? (b.titleTa || b.titleEn) : (b.titleEn || b.titleTa);
     const sub = isTa ? (b.subTa || b.subEn) : (b.subEn || b.subTa);
+    const cdHtml = entry.cdText
+      ? '<span class="bus-cd-pill' + (entry.isTomorrow ? ' tomorrow' : '') + '">' + escapeHtml(entry.cdText) + '</span>'
+      : '';
 
     return (
-      '<div class="bus-item" data-bus-id="' + escapeHtml(b.id) + '">' +
+      '<div class="bus-item' + (isHighlight ? ' next-bus' : '') + '" data-bus-id="' + escapeHtml(b.id) + '">' +
         '<span class="bus-route-chip">' + escapeHtml(chip) + '</span>' +
         '<div class="bus-row">' +
           '<div>' +
-            '<strong>' + escapeHtml(title) + '</strong>' +
+            '<strong>' + escapeHtml(title) + '</strong>' + cdHtml +
             '<div style="font-size:0.82rem;color:var(--muted);">' + escapeHtml(sub) + '</div>' +
           '</div>' +
           '<span class="bus-time-badge">' + escapeHtml(b.time) + '</span>' +
@@ -1111,12 +1161,13 @@
   }
 
   function renderBuses() {
-    const allBuses = getAllBuses();
+    const sorted = getSortedBusesWithCountdown(new Date());
 
     const homeEl = document.getElementById('homeBusList');
     if (homeEl) {
       const q = state.search.trim().toLowerCase();
-      const matched = allBuses.filter(function (b) {
+      const matched = sorted.filter(function (entry) {
+        const b = entry.bus;
         if (!q) return true;
         return (
           (b.titleTa || '').toLowerCase().indexOf(q) !== -1 ||
@@ -1128,14 +1179,15 @@
       });
       const shown = q ? matched : matched.slice(0, 3);
       homeEl.innerHTML = shown.length
-        ? shown.map(renderBusCard).join('')
+        ? shown.map(function (entry, i) { return renderBusCard(entry, i === 0 && !entry.isTomorrow); }).join('')
         : '<p style="color:var(--muted);margin:8px 0;">' + escapeHtml(t('noBuses')) + '</p>';
     }
 
     const fullEl = document.getElementById('fullBusList');
     if (fullEl) {
       const q2 = state.busSearch.trim().toLowerCase();
-      const filtered = allBuses.filter(function (b) {
+      const filtered = sorted.filter(function (entry) {
+        const b = entry.bus;
         if (state.busFilter === 'out' && b.type !== 'out') return false;
         if (state.busFilter === 'return' && b.type !== 'return') return false;
         if (state.busFilter === 'fav' && state.favorites.indexOf(b.id) === -1) return false;
@@ -1149,7 +1201,7 @@
         );
       });
       fullEl.innerHTML = filtered.length
-        ? filtered.map(renderBusCard).join('')
+        ? filtered.map(function (entry, i) { return renderBusCard(entry, i === 0 && !entry.isTomorrow); }).join('')
         : '<p style="color:var(--muted);margin:8px 0;">' + escapeHtml(t('noBuses')) + '</p>';
     }
 
@@ -2334,10 +2386,29 @@
     });
   }
 
+  function syncRemoteBuses() {
+    if (typeof fetch !== 'function' || window.location.protocol.indexOf('http') !== 0) return;
+    fetch('./buses.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        if (data && Array.isArray(data.buses) && data.buses.length) {
+          remoteBuses = data.buses;
+          renderBuses();
+        }
+      })
+      .catch(function () {});
+  }
+
   function init() {
     bindEvents();
     renderAll();
     switchTab('home');
+    syncRemoteBuses();
+
+    setInterval(function () {
+      renderBuses();
+      renderPrayers();
+    }, 60000);
 
     if ('serviceWorker' in navigator && window.location.protocol.indexOf('http') === 0) {
       navigator.serviceWorker.register('./sw.js').catch(function () {});
