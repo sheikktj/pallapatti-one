@@ -2,7 +2,7 @@
   'use strict';
 
   const APP_VERSION = 'v1.10.1 PRO';
-  const BUILD_TAG = '3D Clay v10';
+  const BUILD_TAG = '3D Clay v11';
   const STORAGE_KEY = 'pallapatti_one_v4_state';
   const LIVE_URL = 'https://sheikktj.github.io/pallapatti-one/';
   const QIBLA_DEG = 291;
@@ -566,7 +566,10 @@
 
   let state = loadState();
   let adminUnlocked = false;
+  const VALID_TABS = ['home', 'buses', 'directory', 'town', 'admin'];
   let remoteBuses = null;
+  let modalHistoryPushed = false;
+  let hasHomeInHistory = false;
   let compassActive = false;
   let viewHijriYear = null;
   let viewHijriMonth = null;
@@ -1006,9 +1009,36 @@
     }, 2400);
   }
 
+  function getTabFromHash() {
+    const h = String(window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
+    return VALID_TABS.indexOf(h) !== -1 ? h : 'home';
+  }
+
+  function safePushState(obj, hash) {
+    try {
+      if (window.history && typeof window.history.pushState === 'function') {
+        window.history.pushState(obj, '', hash || window.location.hash || '#home');
+      }
+    } catch (e) {}
+  }
+
+  function safeReplaceState(obj, hash) {
+    try {
+      if (window.history && typeof window.history.replaceState === 'function') {
+        window.history.replaceState(obj, '', hash || window.location.hash || '#home');
+      }
+    } catch (e) {}
+  }
+
+  function hideModalDom() {
+    const backdrop = document.getElementById('modalBackdrop');
+    if (backdrop) backdrop.classList.remove('open');
+  }
+
   function openModal(title, bodyHtml) {
     const backdrop = document.getElementById('modalBackdrop');
     if (!backdrop) return;
+    const wasOpen = backdrop.classList.contains('open');
     const titleEl = document.getElementById('modalTitle');
     const bodyEl = document.getElementById('modalBody');
     const closeEl = document.getElementById('modalCloseBtn');
@@ -1016,18 +1046,39 @@
     if (bodyEl) bodyEl.innerHTML = bodyHtml;
     if (closeEl) closeEl.textContent = t('close');
     backdrop.classList.add('open');
+
+    if (!wasOpen && !modalHistoryPushed) {
+      modalHistoryPushed = true;
+      safePushState({ tab: state.tab, modal: true }, '#' + state.tab);
+    }
   }
 
-  function closeModal() {
+  function closeModal(fromPopState) {
     const backdrop = document.getElementById('modalBackdrop');
-    if (backdrop) backdrop.classList.remove('open');
+    const wasOpen = Boolean(backdrop && backdrop.classList.contains('open'));
+    hideModalDom();
+
+    if (fromPopState) {
+      modalHistoryPushed = false;
+      return;
+    }
+
+    if (wasOpen && modalHistoryPushed) {
+      modalHistoryPushed = false;
+      try {
+        if (window.history && window.history.state && window.history.state.modal) {
+          window.history.back();
+        }
+      } catch (e) {}
+    } else {
+      modalHistoryPushed = false;
+    }
   }
 
-  function switchTab(tabName) {
-    const valid = ['home', 'buses', 'directory', 'town', 'admin'];
-    state.tab = valid.indexOf(tabName) !== -1 ? tabName : 'home';
+  function applyTabUI(tabName) {
+    state.tab = VALID_TABS.indexOf(tabName) !== -1 ? tabName : 'home';
 
-    valid.forEach(function (name) {
+    VALID_TABS.forEach(function (name) {
       const panel = document.getElementById('view-' + name);
       if (panel) panel.classList.toggle('active', name === state.tab);
     });
@@ -1038,6 +1089,50 @@
 
     if (state.tab === 'admin') renderAdminState();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function switchTab(tabName, opts) {
+    const nextTab = VALID_TABS.indexOf(tabName) !== -1 ? tabName : 'home';
+    const fromHistory = Boolean(opts && opts.fromHistory);
+    const prevTab = state.tab;
+
+    if (fromHistory) {
+      applyTabUI(nextTab);
+      return;
+    }
+
+    if (modalHistoryPushed) {
+      modalHistoryPushed = false;
+      hideModalDom();
+    }
+
+    if (nextTab === prevTab) {
+      applyTabUI(nextTab);
+      return;
+    }
+
+    if (nextTab === 'home') {
+      if (hasHomeInHistory && window.history && window.history.state && window.history.state.tab !== 'home') {
+        hasHomeInHistory = false;
+        try {
+          window.history.back();
+          return;
+        } catch (e) {}
+      }
+      hasHomeInHistory = false;
+      applyTabUI('home');
+      safeReplaceState({ tab: 'home', modal: false }, '#home');
+      return;
+    }
+
+    if (prevTab === 'home' && !hasHomeInHistory) {
+      hasHomeInHistory = true;
+      applyTabUI(nextTab);
+      safePushState({ tab: nextTab, modal: false }, '#' + nextTab);
+    } else {
+      applyTabUI(nextTab);
+      safeReplaceState({ tab: nextTab, modal: false }, '#' + nextTab);
+    }
   }
 
   function renderAdminState() {
@@ -1662,7 +1757,7 @@
         break;
       }
       case 'refresh': {
-        const cleanUrl = window.location.href.split('?')[0];
+        const cleanUrl = window.location.href.split('#')[0].split('?')[0];
         window.location.href = cleanUrl + '?v=' + Date.now();
         break;
       }
@@ -1685,7 +1780,7 @@
         }
         Promise.all(tasks).finally(function () {
           setTimeout(function () {
-            const cleanUrl = window.location.href.split('?')[0];
+            const cleanUrl = window.location.href.split('#')[0].split('?')[0];
             window.location.href = cleanUrl + '?v=' + Date.now();
           }, 500);
         });
@@ -2384,6 +2479,32 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') closeModal();
     });
+
+    window.addEventListener('popstate', function (e) {
+      const st = e.state;
+      const backdrop = document.getElementById('modalBackdrop');
+      const modalCurrentlyOpen = Boolean(backdrop && backdrop.classList.contains('open'));
+
+      if (modalCurrentlyOpen || modalHistoryPushed) {
+        closeModal(true);
+      }
+
+      if (st && st.modal) {
+        const fwdTab = (st.tab && VALID_TABS.indexOf(st.tab) !== -1) ? st.tab : state.tab;
+        safeReplaceState({ tab: fwdTab, modal: false }, '#' + fwdTab);
+        applyTabUI(fwdTab);
+        return;
+      }
+
+      const targetTab = (st && VALID_TABS.indexOf(st.tab) !== -1)
+        ? st.tab
+        : getTabFromHash();
+
+      if (targetTab === 'home') {
+        hasHomeInHistory = false;
+      }
+      applyTabUI(targetTab);
+    });
   }
 
   function syncRemoteBuses() {
@@ -2402,7 +2523,11 @@
   function init() {
     bindEvents();
     renderAll();
-    switchTab('home');
+    const initialTab = getTabFromHash();
+    hasHomeInHistory = false;
+    modalHistoryPushed = false;
+    safeReplaceState({ tab: initialTab, modal: false }, '#' + initialTab);
+    applyTabUI(initialTab);
     syncRemoteBuses();
 
     setInterval(function () {
