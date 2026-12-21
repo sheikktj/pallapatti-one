@@ -1,0 +1,19 @@
+{
+  "name": "Pallapatti One v1.10.1 PRO",
+  "short_name": "Pallapatti One",
+  "description": "Pallapatti Town Portal - Buses, Emergency SOS, Directory, Prayer Times & Qibla Tools (PIN 639205 / 639207)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f5132",
+  "theme_color": "#0f5132",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b4128'/%3E%3Cstop offset='100%25' stop-color='%23198754'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='40' fill='url(%23g)'/%3E%3Crect x='14' y='14' width='164' height='164' rx='30' fill='none' stroke='%23e5b832' stroke-width='6'/%3E%3Ctext x='96' y='118' font-size='78' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-weight='800'%3EP1%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
