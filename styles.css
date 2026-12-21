@@ -375,6 +375,9 @@ pointer-events: none;
 display: grid;
 place-items: center;
 }
+body.dark .clay-search-icon {
+color: #c8b8ff;
+}
 .search-input {
 width: 100%;
 padding: 13px 16px;
@@ -421,11 +424,11 @@ border: 1.5px solid var(--border);
 background: var(--clay-white);
 color: var(--text);
 border-radius: 26px;
-padding: 14px 8px 13px 8px;
+padding: 14px 6px 12px 6px;
 display: flex;
 flex-direction: column;
 align-items: center;
-justify-content: center;
+justify-content: flex-start;
 gap: 8px;
 cursor: pointer;
 box-shadow: var(--clay-shadow);
@@ -433,6 +436,13 @@ font-weight: 800;
 font-size: 0.8rem;
 text-align: center;
 transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.tile-text {
+min-height: 2.35em;
+display: flex;
+align-items: center;
+justify-content: center;
+line-height: 1.2;
 }
 .tile:active {
 transform: scale(0.95) translateY(2px);
@@ -882,6 +892,135 @@ inset 2px 3px 5px rgba(255, 255, 255, 0.22);
 .toast-box.show {
 opacity: 1;
 transform: translateX(-50%) translateY(0);
+}
+.sec-title {
+display: inline-flex;
+align-items: center;
+gap: 9px;
+}
+.mini-clay-icon {
+width: 30px;
+height: 30px;
+border-radius: 11px;
+display: inline-grid;
+place-items: center;
+flex-shrink: 0;
+color: #ffffff;
+box-shadow:
+3px 5px 10px rgba(105, 120, 172, 0.26),
+inset 2px 2px 5px rgba(255, 255, 255, 0.56),
+inset -2px -3px 6px rgba(45, 58, 108, 0.24);
+}
+.mini-clay-icon.blue { background: var(--clay-blue); }
+.mini-clay-icon.mint { background: var(--clay-mint); }
+.mini-clay-icon.pink { background: var(--clay-pink); }
+.mini-clay-icon.lav { background: var(--clay-lavender); }
+.mini-clay-icon.yellow { background: var(--clay-yellow); color: #463309; }
+.tool-card {
+background: var(--clay-soft);
+border: 1.5px solid var(--border);
+border-radius: 22px;
+padding: 15px 14px;
+box-shadow: var(--clay-shadow-sm);
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 6px;
+}
+.compass-ring {
+width: 126px;
+height: 126px;
+border-radius: 50%;
+border: 5px solid #84a9f4;
+margin: 6px auto;
+display: grid;
+place-items: center;
+position: relative;
+background: var(--clay-white);
+box-shadow: var(--clay-shadow-sm);
+}
+.compass-dial {
+position: relative;
+width: 100%;
+height: 100%;
+transition: transform 0.25s ease-out;
+}
+.compass-n {
+position: absolute;
+top: 5px;
+left: 50%;
+transform: translateX(-50%);
+font-size: 0.66rem;
+font-weight: 900;
+color: #ec7994;
+}
+.compass-kaaba {
+position: absolute;
+inset: 0;
+display: flex;
+align-items: flex-start;
+justify-content: center;
+padding-top: 14px;
+transform: rotate(291deg);
+}
+.compass-pointer {
+width: 0;
+height: 0;
+border-left: 8px solid transparent;
+border-right: 8px solid transparent;
+border-bottom: 34px solid #58bfb3;
+filter: drop-shadow(0 3px 4px rgba(45, 134, 124, 0.35));
+}
+.compass-center {
+position: absolute;
+top: 50%;
+left: 50%;
+width: 16px;
+height: 16px;
+transform: translate(-50%, -50%);
+border-radius: 50%;
+background: var(--clay-yellow);
+border: 2px solid #ffffff;
+box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+.compass-ring.aligned {
+border-color: #5ec2b6;
+box-shadow: 0 0 0 5px rgba(94, 194, 182, 0.28), var(--clay-shadow-sm);
+}
+.dir-item.next-prayer {
+border-color: rgba(94, 194, 182, 0.65);
+background: linear-gradient(145deg, rgba(142, 225, 215, 0.22), rgba(152, 185, 251, 0.16));
+}
+.next-tag {
+display: inline-block;
+margin-left: 6px;
+padding: 2px 8px;
+border-radius: 999px;
+font-size: 0.68rem;
+font-weight: 900;
+background: var(--clay-mint);
+color: #ffffff;
+}
+.btn-sm.wa {
+background: linear-gradient(145deg, #62d896, #32b66d);
+color: #ffffff;
+border-color: rgba(255, 255, 255, 0.45);
+text-decoration: none;
+}
+.lock-box {
+padding: 14px;
+border-radius: 20px;
+background: var(--clay-soft);
+border: 1.5px solid var(--border);
+box-shadow: var(--clay-shadow-sm);
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+.pin-row {
+display: flex;
+gap: 8px;
+align-items: center;
 }
 @media print {
 .app-header, .status-strip, .sos-bar, .clay-search-wrap, .search-input, .grid-6, .bottom-dock-wrap, .bottom-nav, .modal-backdrop, .toast-box, .bus-meta, .chip-row {

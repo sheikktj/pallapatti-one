@@ -73,7 +73,7 @@
 </header>
 <main class="container">
 <section class="status-strip">
-<div class="status-dot" id="statusLabel">3D Clay v6 • பள்ளப்பட்டி ஒன் v1.10.1 PRO நேரலை</div>
+<div class="status-dot" id="statusLabel">3D Clay v7 • பள்ளப்பட்டி ஒன் v1.10.1 PRO நேரலை</div>
 <div class="pill-actions">
 <button id="qrBtn" class="pill-btn" type="button" data-action="qr">
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -201,12 +201,12 @@
 </section>
 <section class="card">
 <div class="card-head">
-<h3 id="noticeTitle">📋 முகப்பு அறிவிப்பு பலகை</h3>
+<h3 class="sec-title"><span class="mini-clay-icon lav" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="4" width="14" height="16" rx="3"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></span><span id="noticeTitle">முகப்பு அறிவிப்பு பலகை</span></h3>
 <button id="addNoticeBtn" class="btn-sm primary" type="button" data-action="add-notice">+ சேர்</button>
 </div>
 <div class="notice-box">
 <div>
-<strong id="appVersionLabel">3D Clay v6 • v1.10.1 PRO</strong>
+<strong id="appVersionLabel">3D Clay v7 • v1.10.1 PRO</strong>
 <p id="noticeDefaultText" style="margin:4px 0 0 0;font-size:0.86rem;color:var(--muted);"></p>
 </div>
 <span class="pin-badge">639205</span>
@@ -215,7 +215,7 @@
 </section>
 <section class="card" id="homeBusesCard">
 <div class="card-head">
-<h3 id="todayBusesTitle">🚌 இன்றைய பேருந்துகள்</h3>
+<h3 class="sec-title"><span class="mini-clay-icon yellow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="4" width="16" height="14" rx="3"/><path d="M4 11h16M8 18v2M16 18v2"/></svg></span><span id="todayBusesTitle">இன்றைய பேருந்துகள்</span></h3>
 <button id="viewAllBusesBtn" class="btn-sm" type="button" data-action="view-all-buses">அனைத்தும் →</button>
 </div>
 <div id="homeBusList"></div>
@@ -224,7 +224,7 @@
 <div id="view-buses" class="view-panel">
 <section class="card">
 <div class="card-head">
-<h3 id="busesPageTitle">🚌 பேருந்து நேரங்கள்</h3>
+<h3 class="sec-title"><span class="mini-clay-icon yellow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="4" width="16" height="14" rx="3"/><path d="M4 11h16M8 18v2M16 18v2"/></svg></span><span id="busesPageTitle">பேருந்து நேரங்கள்</span></h3>
 <div style="display:flex;gap:6px;flex-wrap:wrap;">
 <button class="btn-sm" type="button" data-action="export-csv" id="exportCsvBtn">📥 CSV</button>
 <button class="btn-sm primary" type="button" data-action="add-bus" id="addBusBtn">+ பேருந்து</button>
@@ -243,7 +243,16 @@
 <div id="view-directory" class="view-panel">
 <section class="card">
 <div class="card-head">
-<h3 id="dirPageTitle">📞 ஊர் தொடர்புப் பட்டியல்</h3>
+<h3 class="sec-title"><span class="mini-clay-icon mint" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><span id="dirPageTitle">ஊர் தொடர்புப் பட்டியல்</span></h3>
+<button class="btn-sm primary" type="button" data-action="add-contact" id="addContactBtn">+ தொடர்பு</button>
+</div>
+<div class="clay-search-wrap" style="margin-bottom:10px;">
+<span class="clay-search-icon" aria-hidden="true">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/>
+</svg>
+</span>
+<input id="dirSearchInput" class="search-input" type="search" placeholder="மருத்துவர், கடை, சங்கம் தேடுங்கள்..." />
 </div>
 <div class="chip-row" id="dirFilterRow">
 <button class="filter-chip active" type="button" data-action="dir-filter" data-filter="all" id="dfAll">அனைத்தும்</button>
@@ -258,22 +267,29 @@
 <div id="view-town" class="view-panel">
 <section class="card">
 <div class="card-head">
-<h3 id="townPageTitle">🌐 பள்ளப்பட்டி &amp; கருவிகள்</h3>
+<h3 class="sec-title"><span class="mini-clay-icon mint" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span id="townPageTitle">பள்ளப்பட்டி &amp; கருவிகள்</span></h3>
 <span class="pin-badge">639205 • 639207</span>
 </div>
-<p id="townAboutText" style="margin:0 0 10px 0;font-size:0.88rem;color:var(--muted);"></p>
+<p id="townAboutText" style="margin:0 0 12px 0;font-size:0.88rem;color:var(--muted);"></p>
 <div class="tool-grid">
-<div class="card" style="box-shadow:none;background:var(--surface-soft);">
-<h4 id="qiblaTitle" style="margin:0 0 6px 0;text-align:center;">🧭 கிப்லா திசை (Qibla)</h4>
-<div class="compass-ring">
-<div class="compass-needle" aria-hidden="true">🧭</div>
+<div class="tool-card">
+<h4 id="qiblaTitle" style="margin:0;text-align:center;">🧭 கிப்லா திசை (Qibla)</h4>
+<div class="compass-ring" id="qiblaRing">
+<div class="compass-dial" id="qiblaDial">
+<span class="compass-n">N</span>
+<div class="compass-kaaba">
+<div class="compass-pointer"></div>
 </div>
-<p id="qiblaInfo" style="margin:0;text-align:center;font-size:0.82rem;color:var(--muted);">291° WNW • பள்ளப்பட்டி</p>
 </div>
-<div class="card" style="box-shadow:none;background:var(--surface-soft);">
-<h4 id="tasbeehTitle" style="margin:0 0 4px 0;text-align:center;">📿 தஸ்பீஹ் கவுண்டர்</h4>
+<div class="compass-center"></div>
+</div>
+<p id="qiblaInfo" style="margin:0;text-align:center;font-size:0.8rem;font-weight:700;color:var(--muted);">291° WNW • பள்ளப்பட்டி (கரூர்)</p>
+<button class="btn-sm primary" type="button" data-action="enable-compass" id="compassBtn">🧭 நேரடி திசைகாட்டி</button>
+</div>
+<div class="tool-card">
+<h4 id="tasbeehTitle" style="margin:0;text-align:center;">📿 தஸ்பீஹ் கவுண்டர்</h4>
 <div id="tasbeehCount" class="tasbeeh-num">0</div>
-<div style="display:flex;justify-content:center;gap:8px;">
+<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
 <button class="btn-sm primary" type="button" data-action="tasbeeh-inc" id="tasbeehIncBtn">+1 எண்ணு</button>
 <button class="btn-sm" type="button" data-action="tasbeeh-reset" id="tasbeehResetBtn">மீட்டமை</button>
 </div>
@@ -282,7 +298,8 @@
 </section>
 <section class="card">
 <div class="card-head">
-<h3 id="prayerCardTitle">🕌 இன்றைய தொழுகை நேரங்கள்</h3>
+<h3 class="sec-title"><span class="mini-clay-icon blue" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span id="prayerCardTitle">இன்றைய தொழுகை நேரங்கள்</span></h3>
+<span class="pin-badge" id="prayerDateBadge">பள்ளப்பட்டி</span>
 </div>
 <div id="prayerList"></div>
 </section>
@@ -290,17 +307,30 @@
 <div id="view-admin" class="view-panel">
 <section class="card">
 <div class="card-head">
-<h3 id="adminPageTitle">👤 நிர்வாகம் &amp; அமைப்புகள்</h3>
+<h3 class="sec-title"><span class="mini-clay-icon blue" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span id="adminPageTitle">நிர்வாகம் &amp; அமைப்புகள்</span></h3>
 <span class="pin-badge" id="adminVersionBadge">v1.10.1 PRO</span>
 </div>
+<div id="adminLockedBox" class="lock-box">
+<strong id="adminLockTitle">🔒 நிர்வாக PIN பூட்டு</strong>
+<p id="adminLockHint" style="margin:0;font-size:0.84rem;color:var(--muted);">நிர்வாகக் கருவிகளைத் திறக்க 6 இலக்க PIN-ஐ உள்ளிடவும் (இயல்பு PIN: 639205).</p>
+<form id="adminPinForm" class="pin-row">
+<input id="adminPinInput" class="search-input" type="password" inputmode="numeric" maxlength="6" placeholder="PIN (639205)" required />
+<button class="prayer-btn" type="submit" id="adminUnlockBtn">திற</button>
+</form>
+</div>
+<div id="adminUnlockedBox" style="display:none;">
 <p id="adminDesc" style="margin:0 0 12px 0;font-size:0.86rem;color:var(--muted);"></p>
 <div style="display:flex;flex-wrap:wrap;gap:8px;">
 <button class="btn-sm primary" type="button" data-action="add-notice" id="adminAddNoticeBtn">+ அறிவிப்பு சேர்</button>
 <button class="btn-sm primary" type="button" data-action="add-bus" id="adminAddBusBtn">+ பேருந்து சேர்</button>
+<button class="btn-sm primary" type="button" data-action="add-contact" id="adminAddContactBtn">+ தொடர்பு சேர்</button>
 <button class="btn-sm" type="button" data-action="export-csv" id="adminCsvBtn">📥 பேருந்து CSV</button>
 <button class="btn-sm" type="button" data-action="print-a4" id="adminPrintBtn">🖨️ A4 அச்சு</button>
+<button class="btn-sm" type="button" data-action="change-pin" id="adminChangePinBtn">🔑 PIN மாற்று</button>
+<button class="btn-sm" type="button" data-action="lock-admin" id="adminLockBtn">🔒 பூட்டு</button>
 <button class="btn-sm" type="button" data-action="clear-cache" id="adminClearCacheBtn">♻️ Cache அழி</button>
 <button class="btn-sm danger" type="button" data-action="reset-data" id="adminResetBtn">🗑️ தரவு மீட்டமை</button>
+</div>
 </div>
 </section>
 </div>

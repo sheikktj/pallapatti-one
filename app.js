@@ -2,8 +2,11 @@
   'use strict';
 
   const APP_VERSION = 'v1.10.1 PRO';
-  const BUILD_TAG = '3D Clay v6';
+  const BUILD_TAG = '3D Clay v7';
   const STORAGE_KEY = 'pallapatti_one_v4_state';
+  const LIVE_URL = 'https://sheikktj.github.io/pallapatti-one/';
+  const QIBLA_DEG = 291;
+  const REAL_QR_PATH = 'M4,4h7v1h-7zM16,4h4v1h-4zM22,4h2v1h-2zM26,4h7v1h-7zM4,5h1v1h-1zM10,5h1v1h-1zM12,5h3v1h-3zM16,5h2v1h-2zM19,5h1v1h-1zM23,5h2v1h-2zM26,5h1v1h-1zM32,5h1v1h-1zM4,6h1v1h-1zM6,6h3v1h-3zM10,6h1v1h-1zM14,6h3v1h-3zM22,6h1v1h-1zM26,6h1v1h-1zM28,6h3v1h-3zM32,6h1v1h-1zM4,7h1v1h-1zM6,7h3v1h-3zM10,7h1v1h-1zM13,7h2v1h-2zM16,7h1v1h-1zM19,7h2v1h-2zM23,7h2v1h-2zM26,7h1v1h-1zM28,7h3v1h-3zM32,7h1v1h-1zM4,8h1v1h-1zM6,8h3v1h-3zM10,8h1v1h-1zM12,8h2v1h-2zM17,8h3v1h-3zM21,8h3v1h-3zM26,8h1v1h-1zM28,8h3v1h-3zM32,8h1v1h-1zM4,9h1v1h-1zM10,9h1v1h-1zM15,9h5v1h-5zM22,9h2v1h-2zM26,9h1v1h-1zM32,9h1v1h-1zM4,10h7v1h-7zM12,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM18,10h1v1h-1zM20,10h1v1h-1zM22,10h1v1h-1zM24,10h1v1h-1zM26,10h7v1h-7zM13,11h1v1h-1zM15,11h7v1h-7zM23,11h1v1h-1zM4,12h1v1h-1zM6,12h1v1h-1zM8,12h1v1h-1zM10,12h1v1h-1zM13,12h1v1h-1zM16,12h2v1h-2zM21,12h1v1h-1zM23,12h2v1h-2zM28,12h1v1h-1zM31,12h1v1h-1zM7,13h1v1h-1zM9,13h1v1h-1zM12,13h1v1h-1zM15,13h2v1h-2zM20,13h1v1h-1zM24,13h3v1h-3zM29,13h1v1h-1zM32,13h1v1h-1zM4,14h4v1h-4zM9,14h2v1h-2zM12,14h1v1h-1zM14,14h2v1h-2zM17,14h1v1h-1zM22,14h1v1h-1zM24,14h1v1h-1zM27,14h2v1h-2zM30,14h3v1h-3zM4,15h1v1h-1zM9,15h1v1h-1zM11,15h1v1h-1zM15,15h1v1h-1zM17,15h3v1h-3zM21,15h4v1h-4zM26,15h3v1h-3zM31,15h1v1h-1zM4,16h4v1h-4zM9,16h3v1h-3zM13,16h1v1h-1zM15,16h1v1h-1zM17,16h1v1h-1zM20,16h2v1h-2zM25,16h2v1h-2zM29,16h1v1h-1zM31,16h2v1h-2zM4,17h1v1h-1zM11,17h1v1h-1zM15,17h2v1h-2zM20,17h1v1h-1zM24,17h3v1h-3zM29,17h1v1h-1zM32,17h1v1h-1zM4,18h1v1h-1zM6,18h2v1h-2zM9,18h3v1h-3zM14,18h4v1h-4zM20,18h2v1h-2zM27,18h3v1h-3zM31,18h2v1h-2zM4,19h3v1h-3zM9,19h1v1h-1zM11,19h2v1h-2zM15,19h3v1h-3zM19,19h1v1h-1zM21,19h3v1h-3zM26,19h1v1h-1zM29,19h1v1h-1zM31,19h1v1h-1zM4,20h1v1h-1zM6,20h5v1h-5zM13,20h2v1h-2zM17,20h1v1h-1zM21,20h6v1h-6zM29,20h1v1h-1zM31,20h2v1h-2zM5,21h4v1h-4zM14,21h1v1h-1zM16,21h2v1h-2zM20,21h1v1h-1zM24,21h1v1h-1zM26,21h1v1h-1zM29,21h2v1h-2zM32,21h1v1h-1zM4,22h1v1h-1zM7,22h4v1h-4zM13,22h1v1h-1zM16,22h1v1h-1zM21,22h1v1h-1zM25,22h2v1h-2zM28,22h1v1h-1zM31,22h2v1h-2zM5,23h2v1h-2zM9,23h1v1h-1zM11,23h1v1h-1zM16,23h4v1h-4zM21,23h2v1h-2zM24,23h2v1h-2zM27,23h3v1h-3zM31,23h1v1h-1zM4,24h1v1h-1zM6,24h2v1h-2zM9,24h5v1h-5zM16,24h3v1h-3zM20,24h2v1h-2zM24,24h5v1h-5zM12,25h1v1h-1zM20,25h5v1h-5zM28,25h1v1h-1zM30,25h3v1h-3zM4,26h7v1h-7zM15,26h1v1h-1zM17,26h1v1h-1zM20,26h1v1h-1zM22,26h3v1h-3zM26,26h1v1h-1zM28,26h2v1h-2zM31,26h2v1h-2zM4,27h1v1h-1zM10,27h1v1h-1zM13,27h1v1h-1zM16,27h6v1h-6zM24,27h1v1h-1zM28,27h2v1h-2zM31,27h2v1h-2zM4,28h1v1h-1zM6,28h3v1h-3zM10,28h1v1h-1zM12,28h1v1h-1zM14,28h1v1h-1zM18,28h4v1h-4zM24,28h5v1h-5zM4,29h1v1h-1zM6,29h3v1h-3zM10,29h1v1h-1zM14,29h2v1h-2zM20,29h2v1h-2zM23,29h2v1h-2zM27,29h2v1h-2zM30,29h3v1h-3zM4,30h1v1h-1zM6,30h3v1h-3zM10,30h1v1h-1zM12,30h1v1h-1zM14,30h2v1h-2zM17,30h2v1h-2zM20,30h1v1h-1zM22,30h2v1h-2zM27,30h3v1h-3zM32,30h1v1h-1zM4,31h1v1h-1zM10,31h1v1h-1zM14,31h2v1h-2zM19,31h8v1h-8zM28,31h1v1h-1zM31,31h1v1h-1zM4,32h7v1h-7zM12,32h1v1h-1zM15,32h2v1h-2zM19,32h3v1h-3zM24,32h1v1h-1zM28,32h2v1h-2zM31,32h2v1h-2z';
 
   const I18N = {
     ta: {
@@ -16,47 +19,64 @@
       prayer: '🕌 தொழுகை',
       sosTitle: '🚨 அவசர SOS & நேரடி GPS',
       searchPlaceholder: 'தேடுங்கள் (பேருந்துகள், மருத்துவமனை, கடைகள்)...',
-      busSearchPlaceholder: 'வழித்தடம் தேடுங்கள் (கரூர், வேலூர், சென்னை)...',
+      busSearchPlaceholder: 'வழித்தடம் தேடுங்கள் (கரூர், மதுரை, சென்னை)...',
+      dirSearchPlaceholder: 'மருத்துவர், கடை, சங்கம் தேடுங்கள்...',
       buses: 'பேருந்துகள்',
       emergency: 'அவசரம்',
       assocs: 'சங்கங்கள்',
       shops: 'கடைகள்',
       doctors: 'மருத்துவர்கள்',
       tools: 'கிப்லா / கருவிகள்',
-      noticeTitle: '📋 முகப்பு அறிவிப்பு பலகை',
+      noticeTitle: 'முகப்பு அறிவிப்பு பலகை',
       addNotice: '+ சேர்',
-      noticeBody: 'கிப்லா, தஸ்பீஹ், பேருந்து ★/🔔, QR, A4 அச்சு, CSV & PIN சேர்க்கப்பட்டுள்ளன',
-      todayBuses: '🚌 இன்றைய பேருந்துகள்',
+      noticeBody: '3D Clay UI, நேரடி கிப்லா, தினசரி தொழுகை, Scan QR, தொடர்புகள் & PIN பூட்டு',
+      todayBuses: 'இன்றைய பேருந்துகள்',
       viewAll: 'அனைத்தும் →',
-      busesPageTitle: '🚌 பேருந்து நேரங்கள்',
+      busesPageTitle: 'பேருந்து நேரங்கள்',
       exportCsv: '📥 CSV',
       addBus: '+ பேருந்து',
       bfAll: 'அனைத்தும்',
       bfOut: 'பள்ளப்பட்டியிலிருந்து',
       bfRet: 'திரும்பும் பேருந்து',
       bfFav: '★ சேமித்தவை',
-      dirPageTitle: '📞 ஊர் தொடர்புப் பட்டியல்',
+      dirPageTitle: 'ஊர் தொடர்புப் பட்டியல்',
+      addContact: '+ தொடர்பு',
       dfAll: 'அனைத்தும்',
       dfEmergency: '🚨 அவசரம்',
       dfDoctors: '🩺 மருத்துவர்கள்',
       dfShops: '🏪 கடைகள்',
       dfAssocs: '🤝 சங்கங்கள்',
-      townPageTitle: '🌐 பள்ளப்பட்டி & கருவிகள்',
-      townAbout: 'பள்ளப்பட்டி (கரூர் மாவட்டம், தமிழ்நாடு) — அஞ்சல் குறியீடு 639205 & 639207. பேருந்துகள், அவசர உதவிகள், மருத்துவமனைகள் மற்றும் உள்ளூர் அறிவிப்புகள் ஒரே செயலியில்.',
+      townPageTitle: 'பள்ளப்பட்டி & கருவிகள்',
+      townAbout: 'பள்ளப்பட்டி (கரூர் மாவட்டம், தமிழ்நாடு) — அஞ்சல் குறியீடு 639205 & 639207. பேருந்துகள், அவசர உதவிகள், மருத்துவமனைகள், தினசரி தொழுகை நேரங்கள் மற்றும் உள்ளூர் அறிவிப்புகள் ஒரே செயலியில்.',
       qiblaTitle: '🧭 கிப்லா திசை (Qibla)',
       qiblaInfo: '291° WNW • பள்ளப்பட்டி (கரூர்)',
+      compassBtn: '🧭 நேரடி திசைகாட்டி',
+      compassActive: '🧭 திசைகாட்டி இயங்குகிறது',
+      compassAligned: '✓ கிப்லா திசை சரியாக உள்ளது (291°)',
+      compassNoSensor: 'இந்த சாதனத்தில் Compass சென்சார் இல்லை. 291° WNW திசையைப் பார்க்கவும்.',
       tasbeehTitle: '📿 தஸ்பீஹ் கவுண்டர்',
       tasbeehInc: '+1 எண்ணு',
       tasbeehReset: 'மீட்டமை',
-      prayerCardTitle: '🕌 இன்றைய தொழுகை நேரங்கள்',
-      adminPageTitle: '👤 நிர்வாகம் & அமைப்புகள்',
-      adminDesc: 'இங்கிருந்து புதிய அறிவிப்புகள், பேருந்து நேரங்கள் சேர்க்கலாம், CSV பதிவிறக்கம் செய்யலாம் மற்றும் Cache அழிக்கலாம்.',
+      prayerCardTitle: 'இன்றைய தொழுகை நேரங்கள்',
+      nextPrayerTag: 'அடுத்து',
+      adminPageTitle: 'நிர்வாகம் & அமைப்புகள்',
+      adminLockTitle: '🔒 நிர்வாக PIN பூட்டு',
+      adminLockHint: 'நிர்வாகக் கருவிகளைத் திறக்க PIN-ஐ உள்ளிடவும் (இயல்பு PIN: 639205).',
+      adminUnlock: 'திற',
+      adminWrongPin: 'தவறான PIN! இயல்பு PIN: 639205',
+      adminUnlockedMsg: 'நிர்வாகப் பகுதி திறக்கப்பட்டது',
+      adminLockedMsg: 'நிர்வாகப் பகுதி பூட்டப்பட்டது',
+      adminDesc: 'இங்கிருந்து புதிய அறிவிப்புகள், பேருந்து நேரங்கள், ஊர் தொடர்புகள் சேர்க்கலாம், CSV பதிவிறக்கம் மற்றும் PIN மாற்றம் செய்யலாம்.',
       adminAddNotice: '+ அறிவிப்பு சேர்',
       adminAddBus: '+ பேருந்து சேர்',
+      adminAddContact: '+ தொடர்பு சேர்',
       adminCsv: '📥 பேருந்து CSV',
       adminPrint: '🖨️ A4 அச்சு',
+      adminChangePin: '🔑 PIN மாற்று',
+      adminLockBtn: '🔒 பூட்டு',
       adminClearCache: '♻️ Cache அழி',
       adminReset: '🗑️ தரவு மீட்டமை',
+      pinChanged: 'புதிய PIN சேமிக்கப்பட்டது',
       navHome: 'முகப்பு',
       navBuses: 'பேருந்து',
       navDirectory: 'பட்டியல்',
@@ -64,7 +84,7 @@
       navAdmin: 'அமைப்பு',
       dockRibbon: 'உடனடி தேடல்',
       quickSearchTitle: '🔎 உடனடி தேடல் (பேருந்து, கடை, மருத்துவர்)',
-      quickSearchHint: 'கரூர், வேலூர், 108, மருத்துவமனை எனத் தட்டச்சு செய்யவும்...',
+      quickSearchHint: 'கரூர், மதுரை, 108, மருத்துவமனை எனத் தட்டச்சு செய்யவும்...',
       langToggle: 'EN',
       close: 'மூடு',
       save: '☆ சேமி',
@@ -77,11 +97,14 @@
       noBuses: 'பொருத்தமான பேருந்துகள் இல்லை.',
       noDir: 'தொடர்புகள் எதுவும் இல்லை.',
       copyLink: 'இணைப்பை நகலெடு',
+      shareWa: 'WhatsApp பகிர்',
       copied: 'இணைப்பு நகலெடுக்கப்பட்டது',
       cacheCleared: 'Cache அழிக்கப்பட்டது! புதுப்பிக்கப்படுகிறது...',
       noticeAdded: 'அறிவிப்பு சேர்க்கப்பட்டது',
       noticeDeleted: 'அறிவிப்பு நீக்கப்பட்டது',
       busAdded: 'புதிய பேருந்து சேர்க்கப்பட்டது',
+      contactAdded: 'புதிய தொடர்பு சேர்க்கப்பட்டது',
+      contactDeleted: 'தொடர்பு நீக்கப்பட்டது',
       csvReady: 'CSV கோப்பு பதிவிறக்கப்பட்டது',
       resetDone: 'அனைத்து தரவும் மீட்டமைக்கப்பட்டது'
     },
@@ -95,47 +118,64 @@
       prayer: '🕌 Prayer',
       sosTitle: '🚨 Emergency SOS & Live GPS',
       searchPlaceholder: 'Search buses, shops, doctors, associations...',
-      busSearchPlaceholder: 'Search routes (Karur, Vellore, Chennai)...',
+      busSearchPlaceholder: 'Search routes (Karur, Madurai, Chennai)...',
+      dirSearchPlaceholder: 'Search doctors, shops, associations...',
       buses: 'Buses',
       emergency: 'Emergency',
       assocs: 'Assocs',
       shops: 'Shops',
       doctors: 'Doctors',
       tools: 'Qibla / Tools',
-      noticeTitle: '📋 Dashboard Notice Board',
+      noticeTitle: 'Dashboard Notice Board',
       addNotice: '+ Add',
-      noticeBody: 'Qibla, Tasbeeh, Bus ★/🔔, QR, A4 Print, CSV & PIN added',
-      todayBuses: "🚌 Today's Buses",
+      noticeBody: '3D Clay UI, Live Qibla, Daily Prayer Times, Real QR, Contacts & Admin PIN',
+      todayBuses: "Today's Buses",
       viewAll: 'All →',
-      busesPageTitle: '🚌 Bus Timings',
+      busesPageTitle: 'Bus Timings',
       exportCsv: '📥 CSV',
       addBus: '+ Add Bus',
       bfAll: 'All',
       bfOut: 'From Pallapatti',
       bfRet: 'Return Bus',
       bfFav: '★ Saved',
-      dirPageTitle: '📞 Town Directory',
+      dirPageTitle: 'Town Directory',
+      addContact: '+ Contact',
       dfAll: 'All',
       dfEmergency: '🚨 Emergency',
       dfDoctors: '🩺 Doctors',
       dfShops: '🏪 Shops',
       dfAssocs: '🤝 Assocs',
-      townPageTitle: '🌐 Pallapatti & Tools',
-      townAbout: 'Pallapatti (Karur District, Tamil Nadu) — PIN 639205 & 639207. Buses, emergency SOS, hospitals, shops and local announcements in one app.',
+      townPageTitle: 'Pallapatti & Tools',
+      townAbout: 'Pallapatti (Karur District, Tamil Nadu) — PIN 639205 & 639207. Buses, emergency SOS, hospitals, daily prayer times, and local announcements in one app.',
       qiblaTitle: '🧭 Qibla Direction',
       qiblaInfo: '291° WNW • Pallapatti (Karur)',
+      compassBtn: '🧭 Enable Live Compass',
+      compassActive: '🧭 Live Compass Active',
+      compassAligned: '✓ Aligned to Qibla (291° WNW)',
+      compassNoSensor: 'Compass sensor unavailable on this device. Face 291° WNW.',
       tasbeehTitle: '📿 Tasbeeh Counter',
       tasbeehInc: '+1 Count',
       tasbeehReset: 'Reset',
-      prayerCardTitle: "🕌 Today's Prayer Times",
-      adminPageTitle: '👤 Admin & Settings',
-      adminDesc: 'Add local notices or bus schedules, export CSV data, print A4 sheets, or clear cached files.',
+      prayerCardTitle: "Today's Prayer Times",
+      nextPrayerTag: 'Next',
+      adminPageTitle: 'Admin & Settings',
+      adminLockTitle: '🔒 Admin PIN Lock',
+      adminLockHint: 'Enter Admin PIN to unlock controls (Default PIN: 639205).',
+      adminUnlock: 'Unlock',
+      adminWrongPin: 'Incorrect PIN! Default PIN: 639205',
+      adminUnlockedMsg: 'Admin unlocked',
+      adminLockedMsg: 'Admin locked',
+      adminDesc: 'Add notices, bus timings, or local contacts, export CSV, print A4 sheets, or change Admin PIN.',
       adminAddNotice: '+ Add Notice',
       adminAddBus: '+ Add Bus',
+      adminAddContact: '+ Add Contact',
       adminCsv: '📥 Export CSV',
       adminPrint: '🖨️ A4 Print',
+      adminChangePin: '🔑 Change PIN',
+      adminLockBtn: '🔒 Lock',
       adminClearCache: '♻️ Clear Cache',
       adminReset: '🗑️ Reset Data',
+      pinChanged: 'New PIN saved',
       navHome: 'Home',
       navBuses: 'Buses',
       navDirectory: 'Directory',
@@ -143,7 +183,7 @@
       navAdmin: 'Settings',
       dockRibbon: 'Quick Search',
       quickSearchTitle: '🔎 Quick Search (Buses, Shops, Doctors)',
-      quickSearchHint: 'Type Karur, Vellore, 108, hospital...',
+      quickSearchHint: 'Type Karur, Madurai, 108, hospital...',
       langToggle: 'தமிழ்',
       close: 'Close',
       save: '☆ Save',
@@ -156,11 +196,14 @@
       noBuses: 'No matching buses found.',
       noDir: 'No matching contacts found.',
       copyLink: 'Copy Link',
+      shareWa: 'WhatsApp',
       copied: 'Link copied to clipboard',
       cacheCleared: 'Cache cleared! Reloading...',
       noticeAdded: 'Notice added',
       noticeDeleted: 'Notice removed',
       busAdded: 'Bus added successfully',
+      contactAdded: 'Contact added successfully',
+      contactDeleted: 'Contact removed',
       csvReady: 'CSV exported',
       resetDone: 'All local data reset'
     }
@@ -170,8 +213,8 @@
     {
       id: 'bus-karur-ret',
       type: 'return',
-      chipTa: 'கரூர் → பள்ளப்பட்டி • கரூர் மாவட்டம்',
-      chipEn: 'Karur → Pallapatti • Karur Dist',
+      chipTa: 'கரூர் → பள்ளப்பட்டி • அரவக்குறிச்சி வழி',
+      chipEn: 'Karur → Pallapatti • Via Aravakurichi',
       titleTa: 'கரூர் → பள்ளப்பட்டி',
       titleEn: 'Karur → Pallapatti',
       subTa: 'திரும்பும் பேருந்து • அரவக்குறிச்சி வழி',
@@ -192,7 +235,7 @@
     {
       id: 'bus-chennai',
       type: 'out',
-      chipTa: 'பள்ளப்பட்டி → சென்னை • கோயம்பேடு / கிளாம்பாக்கம்',
+      chipTa: 'பள்ளப்பட்டி → சென்னை • கிளாம்பாக்கம்',
       chipEn: 'Pallapatti → Chennai • Kilambakkam',
       titleTa: 'பள்ளப்பட்டி → சென்னை',
       titleEn: 'Pallapatti → Chennai',
@@ -212,6 +255,50 @@
       time: '06:15 AM'
     },
     {
+      id: 'bus-madurai',
+      type: 'out',
+      chipTa: 'பள்ளப்பட்டி → மதுரை • திண்டுக்கல் வழி',
+      chipEn: 'Pallapatti → Madurai • Via Dindigul',
+      titleTa: 'பள்ளப்பட்டி → மதுரை',
+      titleEn: 'Pallapatti → Madurai',
+      subTa: 'அரவக்குறிச்சி, திண்டுக்கல் வழி',
+      subEn: 'Via Aravakurichi & Dindigul',
+      time: '07:00 AM'
+    },
+    {
+      id: 'bus-dindigul',
+      type: 'out',
+      chipTa: 'பள்ளப்பட்டி → திண்டுக்கல் • வேடசந்தூர் வழி',
+      chipEn: 'Pallapatti → Dindigul • Via Vedasandur',
+      titleTa: 'பள்ளப்பட்டி → திண்டுக்கல்',
+      titleEn: 'Pallapatti → Dindigul',
+      subTa: 'தினசரி காலை சேவை',
+      subEn: 'Daily Morning Service',
+      time: '08:15 AM'
+    },
+    {
+      id: 'bus-erode',
+      type: 'out',
+      chipTa: 'பள்ளப்பட்டி → ஈரோடு • காங்கேயம் வழி',
+      chipEn: 'Pallapatti → Erode • Via Kangeyam',
+      titleTa: 'பள்ளப்பட்டி → ஈரோடு',
+      titleEn: 'Pallapatti → Erode',
+      subTa: 'காங்கேயம், வெள்ளகோவில் வழி',
+      subEn: 'Via Kangeyam & Vellakovil',
+      time: '10:00 AM'
+    },
+    {
+      id: 'bus-aravakurichi',
+      type: 'out',
+      chipTa: 'பள்ளப்பட்டி → அரவக்குறிச்சி • உள்ளூர் சேவை',
+      chipEn: 'Pallapatti → Aravakurichi • Local Shuttle',
+      titleTa: 'பள்ளப்பட்டி → அரவக்குறிச்சி',
+      titleEn: 'Pallapatti → Aravakurichi',
+      subTa: 'ஒவ்வொரு 20 நிமிடமும் நகரப் பேருந்து',
+      subEn: 'Town Bus Every 20 Mins',
+      time: '06:00 AM'
+    },
+    {
       id: 'bus-trichy-ret',
       type: 'return',
       chipTa: 'திருச்சி → பள்ளப்பட்டி • கரூர் வழி',
@@ -224,24 +311,16 @@
     }
   ];
 
-  const DIRECTORY = [
-    { cat: 'emergency', nameTa: 'அவசர ஆம்புலன்ஸ் (108)', nameEn: 'Emergency Ambulance (108)', subTa: '24 மணி நேர அவசர உதவி', subEn: '24x7 Medical Emergency', phone: '108' },
-    { cat: 'emergency', nameTa: 'காவல்துறை உதவி (100)', nameEn: 'Police Helpline (100)', subTa: 'அரவக்குறிச்சி / பள்ளப்பட்டி சரகம்', subEn: 'Aravakurichi / Pallapatti Range', phone: '100' },
-    { cat: 'emergency', nameTa: 'தீயணைப்பு & மீட்பு (101)', nameEn: 'Fire & Rescue (101)', subTa: 'அவசர தீயணைப்பு சேவை', subEn: 'Emergency Fire Service', phone: '101' },
-    { cat: 'doctors', nameTa: 'பள்ளப்பட்டி அரசு மருத்துவமனை', nameEn: 'Pallapatti Govt Hospital', subTa: 'பொது மருத்துவம் & அவசர சிகிச்சை (639205)', subEn: 'General & Emergency Care (639205)', phone: '104' },
-    { cat: 'doctors', nameTa: 'குழந்தைகள் & பொது நல மருத்துவமனை', nameEn: 'Town Family & Child Clinic', subTa: 'மெயின் ரோடு, பள்ளப்பட்டி', subEn: 'Main Road, Pallapatti', phone: '104' },
-    { cat: 'shops', nameTa: '24 மணி நேர மெடிக்கல் & பார்மசி', nameEn: '24x7 Town Medical & Pharmacy', subTa: 'பஸ் ஸ்டாண்ட் அருகில், 639205', subEn: 'Near Bus Stand, 639205', phone: '104' },
-    { cat: 'shops', nameTa: 'பள்ளப்பட்டி மளிகை & அத்தியாவசியம்', nameEn: 'Pallapatti Mart & Essentials', subTa: 'கடைவீதி, பள்ளப்பட்டி', subEn: 'Bazaar Street, Pallapatti', phone: '108' },
-    { cat: 'assocs', nameTa: 'பள்ளப்பட்டி ஊர் நலச் சங்கம்', nameEn: 'Pallapatti Town Welfare Association', subTa: 'சமூக & கல்வி உதவிகள் (639205)', subEn: 'Community & Education Support', phone: '100' },
-    { cat: 'assocs', nameTa: 'இரத்ததானம் & இளைஞர் நற்பணி மன்றம்', nameEn: 'Youth Blood Donors & Welfare', subTa: 'அவசர இரத்த உதவி', subEn: 'Emergency Blood Support', phone: '108' }
-  ];
-
-  const PRAYER_TIMES = [
-    { nameTa: 'ஃபஜ்ர் (Fajr)', nameEn: 'Fajr', time: '05:12 AM' },
-    { nameTa: 'லுஹர் (Dhuhr)', nameEn: 'Dhuhr', time: '12:24 PM' },
-    { nameTa: 'அஸர் (Asr)', nameEn: 'Asr', time: '03:45 PM' },
-    { nameTa: 'மஃக்ரிப் (Maghrib)', nameEn: 'Maghrib', time: '06:06 PM' },
-    { nameTa: 'இஷா (Isha)', nameEn: 'Isha', time: '07:22 PM' }
+  const DEFAULT_DIRECTORY = [
+    { id: 'dir-108', cat: 'emergency', nameTa: 'அவசர ஆம்புலன்ஸ் (108)', nameEn: 'Emergency Ambulance (108)', subTa: '24 மணி நேர அவசர உதவி', subEn: '24x7 Medical Emergency', phone: '108' },
+    { id: 'dir-100', cat: 'emergency', nameTa: 'காவல்துறை உதவி (100)', nameEn: 'Police Helpline (100)', subTa: 'அரவக்குறிச்சி / பள்ளப்பட்டி சரகம்', subEn: 'Aravakurichi / Pallapatti Range', phone: '100' },
+    { id: 'dir-101', cat: 'emergency', nameTa: 'தீயணைப்பு & மீட்பு (101)', nameEn: 'Fire & Rescue (101)', subTa: 'அவசர தீயணைப்பு சேவை', subEn: 'Emergency Fire Service', phone: '101' },
+    { id: 'dir-gh', cat: 'doctors', nameTa: 'பள்ளப்பட்டி அரசு மருத்துவமனை', nameEn: 'Pallapatti Govt Hospital', subTa: 'பொது மருத்துவம் & அவசர சிகிச்சை (639205)', subEn: 'General & Emergency Care (639205)', phone: '104' },
+    { id: 'dir-clinic', cat: 'doctors', nameTa: 'குழந்தைகள் & பொது நல மருத்துவமனை', nameEn: 'Town Family & Child Clinic', subTa: 'மெயின் ரோடு, பள்ளப்பட்டி', subEn: 'Main Road, Pallapatti', phone: '104' },
+    { id: 'dir-med', cat: 'shops', nameTa: '24 மணி நேர மெடிக்கல் & பார்மசி', nameEn: '24x7 Town Medical & Pharmacy', subTa: 'பஸ் ஸ்டாண்ட் அருகில், 639205', subEn: 'Near Bus Stand, 639205', phone: '104' },
+    { id: 'dir-mart', cat: 'shops', nameTa: 'பள்ளப்பட்டி மளிகை & அத்தியாவசியம்', nameEn: 'Pallapatti Mart & Essentials', subTa: 'கடைவீதி, பள்ளப்பட்டி', subEn: 'Bazaar Street, Pallapatti', phone: '108' },
+    { id: 'dir-welf', cat: 'assocs', nameTa: 'பள்ளப்பட்டி ஊர் நலச் சங்கம்', nameEn: 'Pallapatti Town Welfare Association', subTa: 'சமூக & கல்வி உதவிகள் (639205)', subEn: 'Community & Education Support', phone: '100' },
+    { id: 'dir-blood', cat: 'assocs', nameTa: 'இரத்ததானம் & இளைஞர் நற்பணி மன்றம்', nameEn: 'Youth Blood Donors & Welfare', subTa: 'அவசர இரத்த உதவி', subEn: 'Emergency Blood Support', phone: '108' }
   ];
 
   const defaultState = {
@@ -251,16 +330,21 @@
     tab: 'home',
     search: '',
     busSearch: '',
+    dirSearch: '',
     busFilter: 'all',
     dirFilter: 'all',
     favorites: [],
     alerts: [],
     notices: [],
     customBuses: [],
-    tasbeeh: 0
+    customContacts: [],
+    tasbeeh: 0,
+    adminPin: '639205'
   };
 
   let state = loadState();
+  let adminUnlocked = false;
+  let compassActive = false;
   let toastTimer = null;
 
   function loadState() {
@@ -284,11 +368,11 @@
         alerts: state.alerts,
         notices: state.notices,
         customBuses: state.customBuses,
-        tasbeeh: state.tasbeeh
+        customContacts: state.customContacts,
+        tasbeeh: state.tasbeeh,
+        adminPin: state.adminPin
       }));
-    } catch (e) {
-      // Safe no-op in restricted storage environments
-    }
+    } catch (e) {}
   }
 
   function t(key) {
@@ -307,6 +391,90 @@
 
   function getAllBuses() {
     return (state.customBuses || []).concat(DEFAULT_BUSES);
+  }
+
+  function getAllContacts() {
+    return (state.customContacts || []).concat(DEFAULT_DIRECTORY);
+  }
+
+  // Dynamic Astronomical Prayer Time Calculation for Pallapatti (10.7204 N, 77.8936 E, IST +5.5)
+  function computeDailyPrayers(now) {
+    const d = now || new Date();
+    let y = d.getFullYear();
+    let m = d.getMonth() + 1;
+    const day = d.getDate();
+    if (m <= 2) { y -= 1; m += 12; }
+    const A = Math.floor(y / 100);
+    const B = 2 - A + Math.floor(A / 4);
+    const jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + B - 1524.5;
+    const D = jd - 2451545.0;
+    const rad = Math.PI / 180;
+    const deg = 180 / Math.PI;
+    const lat = 10.7204;
+    const lng = 77.8936;
+    const tz = 5.5;
+
+    const g = ((357.529 + 0.98560028 * D) % 360 + 360) % 360;
+    const q = ((280.459 + 0.98564736 * D) % 360 + 360) % 360;
+    const L = ((q + 1.915 * Math.sin(g * rad) + 0.020 * Math.sin(2 * g * rad)) % 360 + 360) % 360;
+    const e = 23.439 - 0.00000036 * D;
+    let RA = (Math.atan2(Math.cos(e * rad) * Math.sin(L * rad), Math.cos(L * rad)) * deg) / 15;
+    RA = ((RA % 24) + 24) % 24;
+    const decl = Math.asin(Math.sin(e * rad) * Math.sin(L * rad)) * deg;
+    let eqt = q / 15 - RA;
+    if (eqt > 12) eqt -= 24;
+    if (eqt < -12) eqt += 24;
+
+    const noon = 12 + tz - lng / 15 - eqt;
+    const sunAngle = function (angle) {
+      let v = (-Math.sin(angle * rad) - Math.sin(lat * rad) * Math.sin(decl * rad)) /
+              (Math.cos(lat * rad) * Math.cos(decl * rad));
+      v = Math.max(-1, Math.min(1, v));
+      return (Math.acos(v) * deg) / 15;
+    };
+    const asrDelta = function () {
+      const alt = Math.atan(1 / (1 + Math.tan(Math.abs(lat - decl) * rad))) * deg;
+      let v = (Math.sin(alt * rad) - Math.sin(lat * rad) * Math.sin(decl * rad)) /
+              (Math.cos(lat * rad) * Math.cos(decl * rad));
+      v = Math.max(-1, Math.min(1, v));
+      return (Math.acos(v) * deg) / 15;
+    };
+    const toMins = function (h) {
+      return Math.round((((h % 24) + 24) % 24) * 60) % 1440;
+    };
+    const fmt = function (mins) {
+      const hh24 = Math.floor(mins / 60) % 24;
+      const mm = mins % 60;
+      const ampm = hh24 < 12 ? 'AM' : 'PM';
+      const hh12 = hh24 % 12 === 0 ? 12 : hh24 % 12;
+      return (hh12 < 10 ? '0' : '') + hh12 + ':' + (mm < 10 ? '0' : '') + mm + ' ' + ampm;
+    };
+
+    const items = [
+      { key: 'fajr', nameTa: 'ஃபஜ்ர் (Fajr)', nameEn: 'Fajr', mins: toMins(noon - sunAngle(18)) },
+      { key: 'sunrise', nameTa: 'சூரிய உதயம் (Sunrise)', nameEn: 'Sunrise', mins: toMins(noon - sunAngle(0.833)), infoOnly: true },
+      { key: 'dhuhr', nameTa: 'லுஹர் (Dhuhr)', nameEn: 'Dhuhr', mins: toMins(noon + 2 / 60) },
+      { key: 'asr', nameTa: 'அஸர் (Asr)', nameEn: 'Asr', mins: toMins(noon + asrDelta()) },
+      { key: 'maghrib', nameTa: 'மஃக்ரிப் (Maghrib)', nameEn: 'Maghrib', mins: toMins(noon + sunAngle(0.833)) },
+      { key: 'isha', nameTa: 'இஷா (Isha)', nameEn: 'Isha', mins: toMins(noon + sunAngle(18)) }
+    ];
+
+    const nowMins = d.getHours() * 60 + d.getMinutes();
+    let nextKey = 'fajr';
+    for (let i = 0; i < items.length; i++) {
+      if (!items[i].infoOnly && items[i].mins > nowMins) {
+        nextKey = items[i].key;
+        break;
+      }
+    }
+    return items.map(function (it) {
+      return {
+        nameTa: it.nameTa,
+        nameEn: it.nameEn,
+        time: fmt(it.mins),
+        isNext: it.key === nextKey
+      };
+    });
   }
 
   function showToast(msg) {
@@ -350,7 +518,15 @@
       btn.classList.toggle('active', btn.getAttribute('data-tab') === state.tab);
     });
 
+    if (state.tab === 'admin') renderAdminState();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderAdminState() {
+    const locked = document.getElementById('adminLockedBox');
+    const unlocked = document.getElementById('adminUnlockedBox');
+    if (locked) locked.style.display = adminUnlocked ? 'none' : 'flex';
+    if (unlocked) unlocked.style.display = adminUnlocked ? 'block' : 'none';
   }
 
   function renderBusCard(b) {
@@ -384,7 +560,6 @@
   function renderBuses() {
     const allBuses = getAllBuses();
 
-    // Home list (filtered by global home search, max 3 unless searching)
     const homeEl = document.getElementById('homeBusList');
     if (homeEl) {
       const q = state.search.trim().toLowerCase();
@@ -404,7 +579,6 @@
         : '<p style="color:var(--muted);margin:8px 0;">' + escapeHtml(t('noBuses')) + '</p>';
     }
 
-    // Full bus page list
     const fullEl = document.getElementById('fullBusList');
     if (fullEl) {
       const q2 = state.busSearch.trim().toLowerCase();
@@ -435,19 +609,34 @@
     const el = document.getElementById('directoryList');
     if (!el) return;
     const isTa = state.lang === 'ta';
-    const items = DIRECTORY.filter(function (item) {
-      return state.dirFilter === 'all' || item.cat === state.dirFilter;
+    const q = (state.dirSearch || '').trim().toLowerCase();
+    const items = getAllContacts().filter(function (item) {
+      if (state.dirFilter !== 'all' && item.cat !== state.dirFilter) return false;
+      if (!q) return true;
+      return (
+        (item.nameTa || '').toLowerCase().indexOf(q) !== -1 ||
+        (item.nameEn || '').toLowerCase().indexOf(q) !== -1 ||
+        (item.subTa || '').toLowerCase().indexOf(q) !== -1 ||
+        (item.subEn || '').toLowerCase().indexOf(q) !== -1 ||
+        (item.phone || '').toLowerCase().indexOf(q) !== -1
+      );
     });
 
     el.innerHTML = items.length
       ? items.map(function (item) {
+          const delBtn = item.custom
+            ? '<button class="btn-sm danger" type="button" data-action="delete-contact" data-id="' + escapeHtml(item.id) + '" aria-label="Delete">✕</button>'
+            : '';
           return (
             '<div class="dir-item">' +
               '<div>' +
-                '<strong>' + escapeHtml(isTa ? item.nameTa : item.nameEn) + '</strong>' +
-                '<div style="font-size:0.82rem;color:var(--muted);">' + escapeHtml(isTa ? item.subTa : item.subEn) + '</div>' +
+                '<strong>' + escapeHtml(isTa ? (item.nameTa || item.nameEn) : (item.nameEn || item.nameTa)) + '</strong>' +
+                '<div style="font-size:0.82rem;color:var(--muted);">' + escapeHtml(isTa ? (item.subTa || item.subEn) : (item.subEn || item.subTa)) + '</div>' +
               '</div>' +
-              '<a class="dir-call" href="tel:' + escapeHtml(item.phone) + '">📞 ' + escapeHtml(t('callNow')) + '</a>' +
+              '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
+                '<a class="dir-call" href="tel:' + escapeHtml(item.phone) + '">📞 ' + escapeHtml(t('callNow')) + '</a>' +
+                delBtn +
+              '</div>' +
             '</div>'
           );
         }).join('')
@@ -476,12 +665,24 @@
 
   function renderPrayers() {
     const el = document.getElementById('prayerList');
+    const dateBadge = document.getElementById('prayerDateBadge');
+    const now = new Date();
+    if (dateBadge) {
+      try {
+        dateBadge.textContent = now.toLocaleDateString(state.lang === 'ta' ? 'ta-IN' : 'en-IN', { day: 'numeric', month: 'short' });
+      } catch (e) {
+        dateBadge.textContent = '639205';
+      }
+    }
     if (!el) return;
     const isTa = state.lang === 'ta';
-    el.innerHTML = PRAYER_TIMES.map(function (p) {
+    const prayers = computeDailyPrayers(now);
+    el.innerHTML = prayers.map(function (p) {
       return (
-        '<div class="dir-item">' +
-          '<strong>' + escapeHtml(isTa ? p.nameTa : p.nameEn) + '</strong>' +
+        '<div class="dir-item' + (p.isNext ? ' next-prayer' : '') + '">' +
+          '<div><strong>' + escapeHtml(isTa ? p.nameTa : p.nameEn) + '</strong>' +
+          (p.isNext ? '<span class="next-tag">' + escapeHtml(t('nextPrayerTag')) + '</span>' : '') +
+          '</div>' +
           '<span class="bus-time-badge">' + escapeHtml(p.time) + '</span>' +
         '</div>'
       );
@@ -524,6 +725,7 @@
     setText('bfFav', t('bfFav'));
 
     setText('dirPageTitle', t('dirPageTitle'));
+    setText('addContactBtn', t('addContact'));
     setText('dfAll', t('dfAll'));
     setText('dfEmergency', t('dfEmergency'));
     setText('dfDoctors', t('dfDoctors'));
@@ -533,7 +735,8 @@
     setText('townPageTitle', t('townPageTitle'));
     setText('townAboutText', t('townAbout'));
     setText('qiblaTitle', t('qiblaTitle'));
-    setText('qiblaInfo', t('qiblaInfo'));
+    if (!compassActive) setText('qiblaInfo', t('qiblaInfo'));
+    setText('compassBtn', compassActive ? t('compassActive') : t('compassBtn'));
     setText('tasbeehTitle', t('tasbeehTitle'));
     setText('tasbeehCount', String(state.tasbeeh || 0));
     setText('tasbeehIncBtn', t('tasbeehInc'));
@@ -542,11 +745,17 @@
 
     setText('adminPageTitle', t('adminPageTitle'));
     setText('adminVersionBadge', APP_VERSION);
+    setText('adminLockTitle', t('adminLockTitle'));
+    setText('adminLockHint', t('adminLockHint'));
+    setText('adminUnlockBtn', t('adminUnlock'));
     setText('adminDesc', t('adminDesc'));
     setText('adminAddNoticeBtn', t('adminAddNotice'));
     setText('adminAddBusBtn', t('adminAddBus'));
+    setText('adminAddContactBtn', t('adminAddContact'));
     setText('adminCsvBtn', t('adminCsv'));
     setText('adminPrintBtn', t('adminPrint'));
+    setText('adminChangePinBtn', t('adminChangePin'));
+    setText('adminLockBtn', t('adminLockBtn'));
     setText('adminClearCacheBtn', t('adminClearCache'));
     setText('adminResetBtn', t('adminReset'));
     setText('dockRibbonLabel', t('dockRibbon'));
@@ -555,6 +764,8 @@
     if (searchInput) searchInput.placeholder = t('searchPlaceholder');
     const busSearchInput = document.getElementById('busSearchInput');
     if (busSearchInput) busSearchInput.placeholder = t('busSearchPlaceholder');
+    const dirSearchInput = document.getElementById('dirSearchInput');
+    if (dirSearchInput) dirSearchInput.placeholder = t('dirSearchPlaceholder');
 
     const tileLabels = {
       buses: t('buses'),
@@ -587,6 +798,59 @@
     renderBuses();
     renderDirectory();
     renderPrayers();
+    renderAdminState();
+  }
+
+  function startCompassListener() {
+    const onOrient = function (ev) {
+      let heading = null;
+      if (typeof ev.webkitCompassHeading === 'number') {
+        heading = ev.webkitCompassHeading;
+      } else if (typeof ev.alpha === 'number') {
+        heading = (360 - ev.alpha) % 360;
+      }
+      if (heading === null || isNaN(heading)) return;
+      const dial = document.getElementById('qiblaDial');
+      const ring = document.getElementById('qiblaRing');
+      const info = document.getElementById('qiblaInfo');
+      if (dial) dial.style.transform = 'rotate(' + (-heading).toFixed(1) + 'deg)';
+      const diff = Math.abs((((heading - QIBLA_DEG) % 360) + 540) % 360 - 180);
+      const aligned = diff <= 10;
+      if (ring) ring.classList.toggle('aligned', aligned);
+      if (info) {
+        info.textContent = aligned
+          ? t('compassAligned')
+          : Math.round(heading) + '° → Qibla ' + QIBLA_DEG + '° WNW';
+      }
+    };
+    if ('ondeviceorientationabsolute' in window) {
+      window.addEventListener('deviceorientationabsolute', onOrient, true);
+    } else if ('ondeviceorientation' in window) {
+      window.addEventListener('deviceorientation', onOrient, true);
+    } else {
+      showToast(t('compassNoSensor'));
+      return;
+    }
+    compassActive = true;
+    const btn = document.getElementById('compassBtn');
+    if (btn) btn.textContent = t('compassActive');
+    showToast(t('compassActive'));
+  }
+
+  function enableLiveCompass() {
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      DeviceOrientationEvent.requestPermission().then(function (res) {
+        if (res === 'granted') {
+          startCompassListener();
+        } else {
+          showToast(t('compassNoSensor'));
+        }
+      }).catch(function () {
+        showToast(t('compassNoSensor'));
+      });
+    } else {
+      startCompassListener();
+    }
   }
 
   function exportBusesCsv() {
@@ -620,9 +884,9 @@
 
   function buildQrSvg() {
     return (
-      '<svg width="150" height="150" viewBox="0 0 21 21" style="display:block;margin:8px auto;background:#fff;padding:8px;border-radius:12px;border:1px solid #d5e2db;" aria-label="QR Code">' +
-      '<rect width="21" height="21" fill="#ffffff"/>' +
-      '<path fill="#0f5132" d="M1,1h7v7h-7zM2,2v5h5v-5zM3,3h3v3h-3zM13,1h7v7h-7zM14,2v5h5v-5zM15,3h3v3h-3zM1,13h7v7h-7zM2,14v5h5v-5zM3,15h3v3h-3zM9,2h2v2h-2zM9,6h2v3h-2zM2,9h3v2h-3zM7,9h5v2h-5zM14,9h2v2h-2zM18,9h2v3h-2zM10,12h3v2h-3zM15,12h2v3h-2zM10,16h2v4h-2zM13,15h3v2h-3zM17,15h3v2h-3zM14,18h6v2h-6z"/>' +
+      '<svg width="196" height="196" viewBox="0 0 37 37" shape-rendering="crispEdges" style="display:block;margin:8px auto;background:#ffffff;border-radius:16px;box-shadow:0 6px 18px rgba(90,104,155,0.22);" aria-label="Pallapatti One Scannable QR Code">' +
+        '<rect width="37" height="37" fill="#ffffff"/>' +
+        '<path fill="#1b2238" d="' + REAL_QR_PATH + '"/>' +
       '</svg>'
     );
   }
@@ -643,7 +907,7 @@
       );
     }).slice(0, 4);
 
-    const dirMatches = DIRECTORY.filter(function (d) {
+    const dirMatches = getAllContacts().filter(function (d) {
       if (!q) return true;
       return (
         (d.nameTa || '').toLowerCase().indexOf(q) !== -1 ||
@@ -664,7 +928,7 @@
     if (dirMatches.length) {
       out += '<div style="font-size:0.78rem;font-weight:800;color:var(--primary);margin:10px 0 4px 0;">📞 ' + escapeHtml(t('navDirectory')) + '</div>';
       out += dirMatches.map(function (d) {
-        return '<div class="dir-item"><div><strong>' + escapeHtml(isTa ? d.nameTa : d.nameEn) + '</strong><div style="font-size:0.78rem;color:var(--muted);">' + escapeHtml(isTa ? d.subTa : d.subEn) + '</div></div><a class="dir-call" href="tel:' + escapeHtml(d.phone) + '">📞 ' + escapeHtml(t('callNow')) + '</a></div>';
+        return '<div class="dir-item"><div><strong>' + escapeHtml(isTa ? (d.nameTa || d.nameEn) : (d.nameEn || d.nameTa)) + '</strong><div style="font-size:0.78rem;color:var(--muted);">' + escapeHtml(isTa ? (d.subTa || d.subEn) : (d.subEn || d.subTa)) + '</div></div><a class="dir-call" href="tel:' + escapeHtml(d.phone) + '">📞 ' + escapeHtml(t('callNow')) + '</a></div>';
       }).join('');
     }
     if (!out) {
@@ -731,37 +995,42 @@
         break;
       }
       case 'qr': {
-        const shareUrl = window.location.href.split('?')[0];
+        const waText = encodeURIComponent('Pallapatti One (639205 • 639207) - Buses, SOS, Prayer Times & Directory: ' + LIVE_URL);
         openModal(
           'Pallapatti One QR (' + APP_VERSION + ')',
           buildQrSvg() +
           '<p style="text-align:center;margin:6px 0;font-size:0.86rem;"><strong>PIN: 639205 • 639207</strong></p>' +
-          '<p style="text-align:center;word-break:break-all;font-size:0.78rem;color:var(--muted);">' + escapeHtml(shareUrl) + '</p>' +
-          '<div style="display:flex;justify-content:center;gap:8px;margin-top:10px;">' +
+          '<p style="text-align:center;word-break:break-all;font-size:0.78rem;color:var(--muted);">' + escapeHtml(LIVE_URL) + '</p>' +
+          '<div style="display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap;">' +
             '<button class="btn-sm primary" type="button" data-action="copy-url">📋 ' + escapeHtml(t('copyLink')) + '</button>' +
+            '<a class="btn-sm wa" href="https://wa.me/?text=' + waText + '" target="_blank" rel="noopener">💬 ' + escapeHtml(t('shareWa')) + '</a>' +
           '</div>'
         );
         break;
       }
       case 'copy-url': {
-        const url = window.location.href.split('?')[0];
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).then(function () {
+          navigator.clipboard.writeText(LIVE_URL).then(function () {
             showToast(t('copied'));
           }).catch(function () {
-            showToast(url);
+            showToast(LIVE_URL);
           });
         } else {
-          showToast(url);
+          showToast(LIVE_URL);
         }
         break;
       }
       case 'prayer': {
         const isTa = state.lang === 'ta';
-        const listHtml = PRAYER_TIMES.map(function (p) {
-          return '<div class="dir-item"><strong>' + escapeHtml(isTa ? p.nameTa : p.nameEn) + '</strong><span class="bus-time-badge">' + escapeHtml(p.time) + '</span></div>';
+        const prayers = computeDailyPrayers(new Date());
+        const listHtml = prayers.map(function (p) {
+          return '<div class="dir-item' + (p.isNext ? ' next-prayer' : '') + '"><div><strong>' + escapeHtml(isTa ? p.nameTa : p.nameEn) + '</strong>' + (p.isNext ? '<span class="next-tag">' + escapeHtml(t('nextPrayerTag')) + '</span>' : '') + '</div><span class="bus-time-badge">' + escapeHtml(p.time) + '</span></div>';
         }).join('');
-        openModal(t('prayerCardTitle'), listHtml);
+        openModal('🕌 ' + t('prayerCardTitle'), listHtml);
+        break;
+      }
+      case 'enable-compass': {
+        enableLiveCompass();
         break;
       }
       case 'gps': {
@@ -774,10 +1043,15 @@
           function (pos) {
             const lat = pos.coords.latitude.toFixed(5);
             const lng = pos.coords.longitude.toFixed(5);
+            const mapLink = 'https://maps.google.com/?q=' + lat + ',' + lng;
+            const waSos = encodeURIComponent('🚨 SOS Emergency Location (Pallapatti One): ' + mapLink);
             openModal(
               '📍 Live GPS',
               '<p>Latitude: <strong>' + lat + '</strong><br>Longitude: <strong>' + lng + '</strong></p>' +
-              '<a class="dir-call" style="display:inline-block;margin-top:6px;" href="https://maps.google.com/?q=' + lat + ',' + lng + '" target="_blank" rel="noopener">Google Maps</a>'
+              '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">' +
+                '<a class="dir-call" href="' + mapLink + '" target="_blank" rel="noopener">🗺️ Google Maps</a>' +
+                '<a class="btn-sm wa" href="https://wa.me/?text=' + waSos + '" target="_blank" rel="noopener">💬 SOS WhatsApp</a>' +
+              '</div>'
             );
           },
           function () {
@@ -850,7 +1124,7 @@
           t('adminAddBus'),
           '<form id="busForm" style="display:flex;flex-direction:column;gap:8px;">' +
             '<input id="busFrom" class="search-input" required placeholder="' + (state.lang === 'ta' ? 'புறப்படும் ஊர் (எ.கா. பள்ளப்பட்டி)' : 'From (e.g. Pallapatti)') + '" />' +
-            '<input id="busTo" class="search-input" required placeholder="' + (state.lang === 'ta' ? 'சேரும் ஊர் (எ.கா. மதுரை)' : 'To (e.g. Madurai)') + '" />' +
+            '<input id="busTo" class="search-input" required placeholder="' + (state.lang === 'ta' ? 'சேரும் ஊர் (எ.கா. சேலம்)' : 'To (e.g. Salem)') + '" />' +
             '<input id="busTime" class="search-input" required placeholder="' + (state.lang === 'ta' ? 'நேரம் (எ.கா. 07:30 AM)' : 'Time (e.g. 07:30 AM)') + '" />' +
             '<select id="busType" class="search-input">' +
               '<option value="out">' + escapeHtml(t('bfOut')) + '</option>' +
@@ -859,6 +1133,48 @@
             '<button class="prayer-btn" type="submit">' + (state.lang === 'ta' ? 'சேமி' : 'Save') + '</button>' +
           '</form>'
         );
+        break;
+      }
+      case 'add-contact': {
+        openModal(
+          t('adminAddContact'),
+          '<form id="contactForm" style="display:flex;flex-direction:column;gap:8px;">' +
+            '<select id="contactCat" class="search-input">' +
+              '<option value="shops">' + escapeHtml(t('dfShops')) + '</option>' +
+              '<option value="doctors">' + escapeHtml(t('dfDoctors')) + '</option>' +
+              '<option value="assocs">' + escapeHtml(t('dfAssocs')) + '</option>' +
+              '<option value="emergency">' + escapeHtml(t('dfEmergency')) + '</option>' +
+            '</select>' +
+            '<input id="contactName" class="search-input" required placeholder="' + (state.lang === 'ta' ? 'பெயர் (எ.கா. நூர் மெடிக்கல்)' : 'Name (e.g. Noor Medical)') + '" />' +
+            '<input id="contactSub" class="search-input" placeholder="' + (state.lang === 'ta' ? 'முகவரி / விவரம் (எ.கா. கடைவீதி, 639205)' : 'Address / Details') + '" />' +
+            '<input id="contactPhone" class="search-input" type="tel" required placeholder="' + (state.lang === 'ta' ? 'தொலைபேசி எண் (எ.கா. 9876543210)' : 'Phone number') + '" />' +
+            '<button class="prayer-btn" type="submit">' + (state.lang === 'ta' ? 'சேமி' : 'Save') + '</button>' +
+          '</form>'
+        );
+        break;
+      }
+      case 'delete-contact': {
+        const id = target.getAttribute('data-id');
+        state.customContacts = (state.customContacts || []).filter(function (c) { return c.id !== id; });
+        saveState();
+        renderDirectory();
+        showToast(t('contactDeleted'));
+        break;
+      }
+      case 'change-pin': {
+        openModal(
+          t('adminChangePin'),
+          '<form id="changePinForm" style="display:flex;flex-direction:column;gap:8px;">' +
+            '<input id="newPinInput" class="search-input" type="password" inputmode="numeric" minlength="4" maxlength="6" required placeholder="' + (state.lang === 'ta' ? 'புதிய 4-6 இலக்க PIN' : 'New 4-6 digit PIN') + '" />' +
+            '<button class="prayer-btn" type="submit">' + (state.lang === 'ta' ? 'சேமி' : 'Save') + '</button>' +
+          '</form>'
+        );
+        break;
+      }
+      case 'lock-admin': {
+        adminUnlocked = false;
+        renderAdminState();
+        showToast(t('adminLockedMsg'));
         break;
       }
       case 'fav-bus': {
@@ -896,6 +1212,7 @@
         if (!bus) break;
         const title = state.lang === 'ta' ? bus.titleTa : bus.titleEn;
         const sub = state.lang === 'ta' ? bus.subTa : bus.subEn;
+        const waMsg = encodeURIComponent('🚌 ' + title + ' (' + sub + ') — ⏰ ' + bus.time + '\nPallapatti One: ' + LIVE_URL);
         openModal(
           t('posterBtn'),
           '<div style="background:linear-gradient(145deg,#8ab0f8,#688de6);color:#fff;padding:18px;border-radius:22px;text-align:center;box-shadow:inset 4px 4px 10px rgba(255,255,255,0.45),inset -4px -6px 12px rgba(56,82,163,0.35),0 12px 24px rgba(104,141,230,0.35);">' +
@@ -904,8 +1221,9 @@
             '<div style="font-size:0.86rem;opacity:0.95;">' + escapeHtml(sub) + '</div>' +
             '<div style="margin:10px auto 0 auto;display:inline-block;background:linear-gradient(145deg,#fde082,#f2bf49);color:#3b2d0a;box-shadow:inset 2px 2px 5px rgba(255,255,255,0.65),0 5px 12px rgba(0,0,0,0.16);font-weight:800;padding:6px 14px;border-radius:999px;">⏰ ' + escapeHtml(bus.time) + '</div>' +
           '</div>' +
-          '<div style="display:flex;justify-content:center;gap:8px;margin-top:10px;">' +
+          '<div style="display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap;">' +
             '<button class="btn-sm primary" type="button" data-action="print-a4">🖨️ A4 Print</button>' +
+            '<a class="btn-sm wa" href="https://wa.me/?text=' + waMsg + '" target="_blank" rel="noopener">💬 ' + escapeHtml(t('shareWa')) + '</a>' +
           '</div>'
         );
         break;
@@ -951,6 +1269,7 @@
         state.alerts = [];
         state.notices = [];
         state.customBuses = [];
+        state.customContacts = [];
         state.tasbeeh = 0;
         saveState();
         renderAll();
@@ -1011,6 +1330,9 @@
       } else if (e.target.id === 'busSearchInput') {
         state.busSearch = e.target.value;
         renderBuses();
+      } else if (e.target.id === 'dirSearchInput') {
+        state.dirSearch = e.target.value;
+        renderDirectory();
       } else if (e.target.id === 'quickSearchInput') {
         renderQuickSearchResults(e.target.value);
       }
@@ -1018,7 +1340,29 @@
 
     document.addEventListener('submit', function (e) {
       if (!e.target) return;
-      if (e.target.id === 'noticeForm') {
+      if (e.target.id === 'adminPinForm') {
+        e.preventDefault();
+        const pinEl = document.getElementById('adminPinInput');
+        const entered = pinEl ? pinEl.value.trim() : '';
+        if (entered === (state.adminPin || '639205')) {
+          adminUnlocked = true;
+          if (pinEl) pinEl.value = '';
+          renderAdminState();
+          showToast(t('adminUnlockedMsg'));
+        } else {
+          showToast(t('adminWrongPin'));
+        }
+      } else if (e.target.id === 'changePinForm') {
+        e.preventDefault();
+        const np = document.getElementById('newPinInput');
+        const val = np ? np.value.trim() : '';
+        if (val.length >= 4) {
+          state.adminPin = val;
+          saveState();
+          closeModal();
+          showToast(t('pinChanged'));
+        }
+      } else if (e.target.id === 'noticeForm') {
         e.preventDefault();
         const titleEl = document.getElementById('noticeInputTitle');
         const bodyEl = document.getElementById('noticeInputBody');
@@ -1058,6 +1402,33 @@
           renderBuses();
           closeModal();
           showToast(t('busAdded'));
+        }
+      } else if (e.target.id === 'contactForm') {
+        e.preventDefault();
+        const catEl = document.getElementById('contactCat');
+        const nameEl = document.getElementById('contactName');
+        const subEl = document.getElementById('contactSub');
+        const phoneEl = document.getElementById('contactPhone');
+        const catVal = catEl ? catEl.value : 'shops';
+        const nameVal = nameEl ? nameEl.value.trim() : '';
+        const subVal = subEl ? subEl.value.trim() : 'பள்ளப்பட்டி • 639205';
+        const phoneVal = phoneEl ? phoneEl.value.trim() : '';
+        if (nameVal && phoneVal) {
+          state.customContacts = state.customContacts || [];
+          state.customContacts.unshift({
+            id: 'dir-custom-' + Date.now(),
+            cat: catVal,
+            nameTa: nameVal,
+            nameEn: nameVal,
+            subTa: subVal || 'பள்ளப்பட்டி • 639205',
+            subEn: subVal || 'Pallapatti • 639205',
+            phone: phoneVal,
+            custom: true
+          });
+          saveState();
+          renderDirectory();
+          closeModal();
+          showToast(t('contactAdded'));
         }
       } else if (e.target.id === 'reportForm') {
         e.preventDefault();

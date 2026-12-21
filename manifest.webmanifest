@@ -1,7 +1,7 @@
 {
   "name": "Pallapatti One v1.10.1 PRO",
   "short_name": "Pallapatti One",
-  "description": "Pallapatti Town Portal - Buses, Emergency SOS, Directory, Prayer Times & Qibla Tools (PIN 639205 / 639207)",
+  "description": "Pallapatti Town Portal - 3D Clay v7: Buses, Emergency SOS, Directory, Live Qibla & Daily Prayer Times (639205 / 639207)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
