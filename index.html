@@ -51,10 +51,6 @@
         <stop offset="55%" stop-color="#81a5f2"/>
         <stop offset="100%" stop-color="#5d80d6"/>
       </linearGradient>
-      <linearGradient id="dockClayRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#9cbdfd"/>
-        <stop offset="100%" stop-color="#769ae9"/>
-      </linearGradient>
       <linearGradient id="cSky" x1="15%" y1="10%" x2="85%" y2="95%">
         <stop offset="0%" stop-color="#b5e7ff"/>
         <stop offset="55%" stop-color="#76c5f7"/>
@@ -85,7 +81,7 @@
   <main class="container">
     <!-- Status Strip (Visible on all views) -->
     <section class="status-strip">
-      <div class="status-dot" id="statusLabel">3D Clay v8 • பள்ளப்பட்டி ஒன் v1.10.1 PRO நேரலை</div>
+      <div class="status-dot" id="statusLabel">3D Clay v9 • பள்ளப்பட்டி ஒன் v1.10.1 PRO நேரலை</div>
       <div class="pill-actions">
         <button id="qrBtn" class="pill-btn" type="button" data-action="qr">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -376,7 +372,7 @@
         </div>
         <div class="notice-box">
           <div>
-            <strong id="appVersionLabel">3D Clay v8 • v1.10.1 PRO</strong>
+            <strong id="appVersionLabel">3D Clay v9 • v1.10.1 PRO</strong>
             <p id="noticeDefaultText" style="margin:4px 0 0 0;font-size:0.86rem;color:var(--muted);"></p>
           </div>
           <span class="pin-badge">639205</span>
@@ -465,12 +461,65 @@
 
     <!-- TOWN & TOOLS VIEW -->
     <div id="view-town" class="view-panel">
+      <!-- 1. Islamic / Hijri Calendar Card -->
+      <section class="card">
+        <div class="card-head">
+          <h3 class="sec-title"><span class="mini-clay-icon lav" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="4" width="18" height="18" rx="4"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span id="hijriCardTitle">இஸ்லாமிய காலண்டர் (ஹிஜ்ரி)</span></h3>
+          <span class="pin-badge">639205 • 639207</span>
+        </div>
+
+        <div class="hijri-banner">
+          <div>
+            <div class="hijri-today-title" id="hijriTodayText">11 ரஜப் 1448 ஹிஜ்ரி</div>
+            <div class="hijri-today-sub" id="gregTodayText">21 டிசம்பர் 2026</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+            <span id="piraiLabel" style="font-size:0.68rem;font-weight:800;opacity:0.92;">பிறை சரிசெய்தல்</span>
+            <div class="pirai-group" role="group" aria-label="Hijri Day Adjustment">
+              <button class="pirai-btn" type="button" data-action="hijri-offset" data-offset="-1">-1</button>
+              <button class="pirai-btn active" type="button" data-action="hijri-offset" data-offset="0">0</button>
+              <button class="pirai-btn" type="button" data-action="hijri-offset" data-offset="1">+1</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cal-nav">
+          <button class="btn-sm" type="button" data-action="cal-prev" aria-label="Previous Month">◀</button>
+          <div class="cal-month-title" id="calMonthLabel">ரஜப் 1448</div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-sm" type="button" data-action="cal-today" id="calTodayBtn">இன்று</button>
+            <button class="btn-sm" type="button" data-action="cal-next" aria-label="Next Month">▶</button>
+          </div>
+        </div>
+
+        <div class="cal-weekdays" id="calWeekdays"></div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">
+          <span><i class="cal-dot" style="background:#7195ea;"></i><span id="legToday">இன்று</span></span>
+          <span><i class="cal-dot" style="background:#5ec2b6;"></i><span id="legFri">ஜும்ஆ</span></span>
+          <span><i class="cal-dot" style="background:#f3c14b;"></i><span id="legFest">முக்கிய நாள்</span></span>
+        </div>
+      </section>
+
+      <!-- 2. Islamic Festivals & Important Days Card -->
+      <section class="card">
+        <div class="card-head">
+          <h3 class="sec-title"><span class="mini-clay-icon yellow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span><span id="festCardTitle">இஸ்லாமிய பண்டிகை &amp; முக்கிய நாட்கள்</span></h3>
+          <div class="chip-row" style="margin:0;padding:0;">
+            <button class="filter-chip active" type="button" data-action="fest-filter" data-filter="upcoming" id="ffUpcoming">வரவிருப்பவை</button>
+            <button class="filter-chip" type="button" data-action="fest-filter" data-filter="all" id="ffAll">அனைத்தும்</button>
+          </div>
+        </div>
+        <div id="festivalsList"></div>
+        <p id="festNoteText" style="margin:10px 0 0 0;font-size:0.76rem;color:var(--muted);text-align:center;">* பிறை தெரிவதைப் பொறுத்து தேதிகள் ±1 நாள் மாறுபடலாம்.</p>
+      </section>
+
+      <!-- 3. Qibla Direction & Enhanced Tasbeeh Card -->
       <section class="card">
         <div class="card-head">
           <h3 class="sec-title"><span class="mini-clay-icon mint" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span id="townPageTitle">பள்ளப்பட்டி &amp; கருவிகள்</span></h3>
-          <span class="pin-badge">639205 • 639207</span>
         </div>
-        <p id="townAboutText" style="margin:0 0 12px 0;font-size:0.88rem;color:var(--muted);"></p>
+        <p id="townAboutText" style="margin:0 0 12px 0;font-size:0.86rem;color:var(--muted);"></p>
         <div class="tool-grid">
           <div class="tool-card">
             <h4 id="qiblaTitle" style="margin:0;text-align:center;">🧭 கிப்லா திசை (Qibla)</h4>
@@ -489,7 +538,15 @@
 
           <div class="tool-card">
             <h4 id="tasbeehTitle" style="margin:0;text-align:center;">📿 தஸ்பீஹ் கவுண்டர்</h4>
+            <div class="tasbeeh-presets" id="tasbeehPresets">
+              <button class="preset-chip active" type="button" data-action="tasbeeh-preset" data-preset="0">சுப்ஹானல்லாஹ் (33)</button>
+              <button class="preset-chip" type="button" data-action="tasbeeh-preset" data-preset="1">அல்ஹம்துலில்லாஹ் (33)</button>
+              <button class="preset-chip" type="button" data-action="tasbeeh-preset" data-preset="2">அல்லாஹு அக்பர் (34)</button>
+              <button class="preset-chip" type="button" data-action="tasbeeh-preset" data-preset="3">இஸ்திஃபார் (100)</button>
+            </div>
             <div id="tasbeehCount" class="tasbeeh-num">0</div>
+            <div id="tasbeehTargetLabel" style="font-size:0.76rem;font-weight:800;color:var(--muted);">0 / 33</div>
+            <div class="tasbeeh-prog-bar"><div class="tasbeeh-prog-fill" id="tasbeehProgFill"></div></div>
             <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
               <button class="btn-sm primary" type="button" data-action="tasbeeh-inc" id="tasbeehIncBtn">+1 எண்ணு</button>
               <button class="btn-sm" type="button" data-action="tasbeeh-reset" id="tasbeehResetBtn">மீட்டமை</button>
@@ -498,12 +555,57 @@
         </div>
       </section>
 
+      <!-- 4. Daily Prayer Times Card + Masjid Jamaat Shortcut -->
       <section class="card">
         <div class="card-head">
           <h3 class="sec-title"><span class="mini-clay-icon blue" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span id="prayerCardTitle">இன்றைய தொழுகை நேரங்கள்</span></h3>
-          <span class="pin-badge" id="prayerDateBadge">பள்ளப்பட்டி</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button class="btn-sm" type="button" data-action="open-masjids" id="openMasjidsBtn">🕌 ஜமாஅத்</button>
+            <span class="pin-badge" id="prayerDateBadge">பள்ளப்பட்டி</span>
+          </div>
         </div>
         <div id="prayerList"></div>
+      </section>
+
+      <!-- 5. Daily Duas Card (Extra Islamic Feature) -->
+      <section class="card">
+        <div class="card-head">
+          <h3 class="sec-title"><span class="mini-clay-icon pink" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span id="duasCardTitle">அன்றாட துஆக்கள்</span></h3>
+        </div>
+        <div id="duasList"></div>
+      </section>
+
+      <!-- 6. Zakat Calculator Card (Extra Islamic Tool) -->
+      <section class="card">
+        <div class="card-head">
+          <h3 class="sec-title"><span class="mini-clay-icon mint" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h8"/></svg></span><span id="zakatCardTitle">ஸகாத் கணிப்பான் (2.5%)</span></h3>
+          <button class="btn-sm" type="button" data-action="zakat-reset" id="zakatResetBtn">மீட்டமை</button>
+        </div>
+        <div class="zakat-grid">
+          <div class="zakat-field">
+            <label for="zCash" id="zCashLbl">ரொக்கம் &amp; வங்கி இருப்பு (₹)</label>
+            <input id="zCash" class="search-input" type="number" min="0" inputmode="decimal" placeholder="0" />
+          </div>
+          <div class="zakat-field">
+            <label for="zGold" id="zGoldLbl">தங்கம் / வெள்ளி மதிப்பு (₹)</label>
+            <input id="zGold" class="search-input" type="number" min="0" inputmode="decimal" placeholder="0" />
+          </div>
+          <div class="zakat-field">
+            <label for="zStock" id="zStockLbl">வியாபார சரக்கு / முதலீடு (₹)</label>
+            <input id="zStock" class="search-input" type="number" min="0" inputmode="decimal" placeholder="0" />
+          </div>
+          <div class="zakat-field">
+            <label for="zDebt" id="zDebtLbl">கழிக்க வேண்டிய கடன்கள் (₹)</label>
+            <input id="zDebt" class="search-input" type="number" min="0" inputmode="decimal" placeholder="0" />
+          </div>
+        </div>
+        <div class="zakat-result">
+          <div>
+            <div id="zNetLabel" style="font-size:0.78rem;font-weight:700;opacity:0.94;">நிகர சொத்து: ₹0</div>
+            <div id="zDueTitle" style="font-size:0.92rem;font-weight:900;">செலுத்த வேண்டிய ஸகாத் (2.5%)</div>
+          </div>
+          <div class="zakat-amount" id="zDueAmount">₹0</div>
+        </div>
       </section>
     </div>
 
@@ -545,29 +647,7 @@
   </main>
 
   <div class="bottom-dock-wrap">
-    <!-- Peeking Teal Curved Quick-Search Banner (Matches Photo 2) -->
-    <button class="dock-ai-ribbon" type="button" data-action="quick-search" aria-label="Quick Search">
-      <svg class="dock-ai-svg" viewBox="0 0 260 58" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0,58 C48,4 166,-4 256,36 L260,58 Z" fill="url(#dockClayRibbon)" />
-      </svg>
-      <span class="dock-ai-content">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="4" y="7" width="16" height="11" rx="5"/>
-          <path d="M9 12v1.5M15 12v1.5M12 7V4M9.5 4h5M2 12h2M20 12h2"/>
-        </svg>
-        <span id="dockRibbonLabel">உடனடி தேடல்</span>
-      </span>
-    </button>
-
     <nav class="bottom-nav" aria-label="Main Navigation">
-      <!-- Wavy Top Curve SVG -->
-      <svg class="dock-wave-svg" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0,28 L0,14 C58,-2 126,0 196,15 C262,28 338,26 400,10 L400,28 Z" fill="var(--dock-bg)" />
-      </svg>
-
-      <!-- Golden NEW Badge floating on the curve over 4th tab -->
-      <button class="dock-new-badge" id="dockNewBadge" type="button" data-action="quick-search">NEW</button>
-
       <div class="dock-items">
         <button class="nav-btn active" data-tab="home" type="button">
           <span class="nav-icon-wrap">

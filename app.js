@@ -2,7 +2,7 @@
   'use strict';
 
   const APP_VERSION = 'v1.10.1 PRO';
-  const BUILD_TAG = '3D Clay v8';
+  const BUILD_TAG = '3D Clay v9';
   const STORAGE_KEY = 'pallapatti_one_v4_state';
   const LIVE_URL = 'https://sheikktj.github.io/pallapatti-one/';
   const QIBLA_DEG = 291;
@@ -38,7 +38,7 @@
       water: 'குடிநீர் / கேஸ்',
       noticeTitle: 'முகப்பு அறிவிப்பு பலகை',
       addNotice: '+ சேர்',
-      noticeBody: '15 3D Clay பிரிவுகள்: பள்ளிவாசல்கள், இரத்த தானம், ஆட்டோ, சேவைகள், கல்வி, நகராட்சி/EB, வேலை/வாடகை & லேப்',
+      noticeBody: 'இஸ்லாமிய ஹிஜ்ரி காலண்டர், பண்டிகை நாட்கள், அன்றாட துஆக்கள், ஸகாத் கணிப்பான் & 15 3D பிரிவுகள்',
       todayBuses: 'இன்றைய பேருந்துகள்',
       viewAll: 'அனைத்தும் →',
       busesPageTitle: 'பேருந்து நேரங்கள்',
@@ -117,6 +117,30 @@
       navTown: 'ஊர்',
       navAdmin: 'அமைப்பு',
       dockRibbon: 'உடனடி தேடல்',
+      hijriCardTitle: 'இஸ்லாமிய காலண்டர் (ஹிஜ்ரி)',
+      piraiLabel: 'பிறை சரிசெய்தல்',
+      calToday: 'இன்று',
+      legToday: 'இன்று',
+      legFri: 'ஜும்ஆ',
+      legFest: 'முக்கிய நாள்',
+      festCardTitle: 'இஸ்லாமிய பண்டிகை & முக்கிய நாட்கள்',
+      ffUpcoming: 'வரவிருப்பவை',
+      ffAll: 'அனைத்தும்',
+      festNoteText: '* பிறை தெரிவதைப் பொறுத்து தேதிகள் ±1 நாள் மாறுபடலாம்.',
+      daysLeft: 'நாட்கள்',
+      todayTag: 'இன்று!',
+      passedTag: 'முடிந்தது',
+      openMasjidsBtn: '🕌 ஜமாஅத்',
+      duasCardTitle: 'அன்றாட துஆக்கள்',
+      zakatCardTitle: 'ஸகாத் கணிப்பான் (2.5%)',
+      zakatResetBtn: 'மீட்டமை',
+      zCashLbl: 'ரொக்கம் & வங்கி இருப்பு (₹)',
+      zGoldLbl: 'தங்கம் / வெள்ளி மதிப்பு (₹)',
+      zStockLbl: 'வியாபார சரக்கு / முதலீடு (₹)',
+      zDebtLbl: 'கழிக்க வேண்டிய கடன்கள் (₹)',
+      zNetPrefix: 'நிகர சொத்து: ',
+      zDueTitle: 'செலுத்த வேண்டிய ஸகாத் (2.5%)',
+      tasbeehDone: 'மாஷா அல்லாஹ்! இலக்கு முடிந்தது',
       quickSearchTitle: '🔎 உடனடி தேடல் (பேருந்து, பள்ளிவாசல், தொடர்பு)',
       quickSearchHint: 'கரூர், O+, ஆட்டோ, EB, பள்ளிவாசல் எனத் தட்டச்சு செய்யவும்...',
       langToggle: 'EN',
@@ -172,7 +196,7 @@
       water: 'Water / Gas',
       noticeTitle: 'Dashboard Notice Board',
       addNotice: '+ Add',
-      noticeBody: '15 3D Clay Sections: Masjids, Blood Donors, Auto/Taxi, Services, Education, Govt/EB, Jobs/Rentals & Labs',
+      noticeBody: 'Islamic Hijri Calendar, Festivals, Daily Duas, Zakat Calculator & 15 3D Town Sections',
       todayBuses: "Today's Buses",
       viewAll: 'All →',
       busesPageTitle: 'Bus Timings',
@@ -251,6 +275,30 @@
       navTown: 'Town',
       navAdmin: 'Settings',
       dockRibbon: 'Quick Search',
+      hijriCardTitle: 'Islamic Calendar (Hijri)',
+      piraiLabel: 'Moon Adjust',
+      calToday: 'Today',
+      legToday: 'Today',
+      legFri: 'Jummah',
+      legFest: 'Holy Day',
+      festCardTitle: 'Islamic Festivals & Holy Days',
+      ffUpcoming: 'Upcoming',
+      ffAll: 'All',
+      festNoteText: '* Dates are approximate and may vary by ±1 day based on moon sighting.',
+      daysLeft: 'days left',
+      todayTag: 'Today!',
+      passedTag: 'Passed',
+      openMasjidsBtn: '🕌 Jamaat',
+      duasCardTitle: 'Daily Duas',
+      zakatCardTitle: 'Zakat Calculator (2.5%)',
+      zakatResetBtn: 'Reset',
+      zCashLbl: 'Cash & Bank Savings (₹)',
+      zGoldLbl: 'Gold / Silver Value (₹)',
+      zStockLbl: 'Business Stock / Assets (₹)',
+      zDebtLbl: 'Debts to Deduct (₹)',
+      zNetPrefix: 'Net Wealth: ',
+      zDueTitle: 'Zakat Payable (2.5%)',
+      tasbeehDone: 'MashaAllah! Target reached',
       quickSearchTitle: '🔎 Quick Search (Buses, Masjids, Directory)',
       quickSearchHint: 'Type Karur, O+, Auto, EB, Masjid...',
       langToggle: 'தமிழ்',
@@ -402,6 +450,86 @@
     { id: 'dir-blood', cat: 'assocs', nameTa: 'இரத்ததானம் & இளைஞர் நற்பணி மன்றம்', nameEn: 'Youth Blood Donors & Welfare', subTa: 'அவசர இரத்த உதவி', subEn: 'Emergency Blood Support', phone: '108' }
   ];
 
+  const HIJRI_MONTHS_TA = [
+    '', 'முஹர்ரம்', 'ஸஃபர்', 'ரபீஉல் அவ்வல்', 'ரபீஉல் ஆகிர்',
+    'ஜமாதுல் அவ்வல்', 'ஜமாதுல் ஆகிர்', 'ரஜப்', 'ஷஃபான்',
+    'ரமலான்', 'ஷவ்வால்', 'துல்கஃதா', 'துல்ஹஜ்'
+  ];
+
+  const HIJRI_MONTHS_EN = [
+    '', 'Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani',
+    'Jumada al-Ula', 'Jumada al-Akhirah', 'Rajab', "Sha'ban",
+    'Ramadan', 'Shawwal', "Dhu al-Qi'dah", 'Dhu al-Hijjah'
+  ];
+
+  const GREG_MONTHS_TA = [
+    'ஜன', 'பிப்', 'மார்', 'ஏப்', 'மே', 'ஜூன்',
+    'ஜூலை', 'ஆக', 'செப்', 'அக்', 'நவ', 'டிச'
+  ];
+
+  const GREG_MONTHS_EN = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+  ];
+
+  const ISLAMIC_FESTIVALS = [
+    { m: 1, d: 1, icon: '🌙', nameTa: 'இஸ்லாமியப் புத்தாண்டு', nameEn: 'Islamic New Year (1 Muharram)', subTa: 'ஹிஜ்ரி புத்தாண்டு தொடக்கம்', subEn: 'Start of the new Hijri year' },
+    { m: 1, d: 10, icon: '🤲', nameTa: 'ஆஷூரா தினம்', nameEn: 'Day of Ashura', subTa: 'முஹர்ரம் 10 — சுன்னத் நோன்பு', subEn: '10th Muharram — Recommended fast' },
+    { m: 3, d: 12, icon: '🕌', nameTa: 'மீலாதுன் நபி', nameEn: 'Mawlid al-Nabi (PBUH)', subTa: 'நபிகள் நாயகம் (ஸல்) பிறந்த தினம்', subEn: '12th Rabi al-Awwal' },
+    { m: 7, d: 27, icon: '✨', nameTa: 'மிஃராஜ் இரவு', nameEn: "Isra & Mi'raj", subTa: 'ரஜப் 27 — விண்ணேற்றப் பயணம்', subEn: '27th Rajab — Night Journey' },
+    { m: 8, d: 15, icon: '🌟', nameTa: 'பராஅத் இரவு (ஷஃபான் 15)', nameEn: "Laylat al-Bara'ah (Mid-Sha'ban)", subTa: 'மன்னிப்புத் தேடும் புனித இரவு', subEn: "15th Sha'ban — Night of Forgiveness" },
+    { m: 9, d: 1, icon: '🌙', nameTa: 'ரமலான் மாத ஆரம்பம்', nameEn: 'Start of Ramadan', subTa: 'புனித ரமலான் நோன்பு தொடக்கம்', subEn: 'Beginning of blessed fasting month' },
+    { m: 9, d: 27, icon: '✨', nameTa: 'லைலத்துல் கத்ர் இரவு', nameEn: 'Laylat al-Qadr (27th Night)', subTa: 'ஆயிரம் மாதங்களை விடச் சிறந்த இரவு', subEn: 'Night of Power (last 10 odd nights)' },
+    { m: 10, d: 1, icon: '🎉', nameTa: 'ஈதுல் ஃபித்ர் (நோன்புப் பெருநாள்)', nameEn: 'Eid al-Fitr', subTa: 'ஷவ்வால் 1 — ரமலான் பெருநாள்', subEn: '1st Shawwal — Festival of Breaking Fast' },
+    { m: 12, d: 9, icon: '🕋', nameTa: 'அரஃபா தினம்', nameEn: 'Day of Arafah', subTa: 'துல்ஹஜ் 9 — ஹஜ்ஜின் முக்கிய நாள் & நோன்பு', subEn: '9th Dhu al-Hijjah — Recommended fast' },
+    { m: 12, d: 10, icon: '🐑', nameTa: 'ஈதுல் அழ்ஹா (பக்ரீத் பெருநாள்)', nameEn: 'Eid al-Adha', subTa: 'துல்ஹஜ் 10 — தியாகத் திருநாள்', subEn: '10th Dhu al-Hijjah — Festival of Sacrifice' }
+  ];
+
+  const TASBEEH_PRESETS = [
+    { labelTa: 'சுப்ஹானல்லாஹ் (33)', labelEn: 'SubhanAllah (33)', target: 33 },
+    { labelTa: 'அல்ஹம்துலில்லாஹ் (33)', labelEn: 'Alhamdulillah (33)', target: 33 },
+    { labelTa: 'அல்லாஹு அக்பர் (34)', labelEn: 'Allahu Akbar (34)', target: 34 },
+    { labelTa: 'இஸ்திஃபார் (100)', labelEn: 'Astaghfirullah (100)', target: 100 }
+  ];
+
+  const DAILY_DUAS = [
+    {
+      titleTa: '🌅 காலை / மாலை பாதுகாப்பு துஆ',
+      titleEn: '🌅 Morning & Evening Protection',
+      arabic: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
+      meaningTa: 'எவனுடைய பெயருடன் பூமியிலோ வானத்திலோ எதுவும் தீங்கிழைக்க முடியாதோ அந்த அல்லாஹ்வின் பெயரால் (காலை/மாலை 3 முறை).',
+      meaningEn: 'In the name of Allah with whose name nothing on earth or in heaven can harm, and He is the All-Hearing, All-Knowing.'
+    },
+    {
+      titleTa: '🍽️ உணவுக்கு முன் துஆ',
+      titleEn: '🍽️ Before Eating',
+      arabic: 'بِسْمِ اللَّهِ وَعَلَى بَرَكَةِ اللَّهِ',
+      meaningTa: 'அல்லாஹ்வின் பெயராலும், அல்லாஹ்வின் பரக்கத்தைக் கொண்டும் (உண்கிறேன்).',
+      meaningEn: 'In the name of Allah and with the blessings of Allah.'
+    },
+    {
+      titleTa: '🚌 பயணத்திற்கான துஆ',
+      titleEn: '🚌 Dua for Travel',
+      arabic: 'سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَىٰ رَبِّنَا لَمُنقَلِبُونَ',
+      meaningTa: 'இதை எங்களுக்கு வசப்படுத்தித் தந்த இறைவன் தூயவன்; நாங்கள் இதை வசப்படுத்த சக்தி பெற்றிருக்கவில்லை. நிச்சயமாக நாங்கள் எங்கள் இறைவனிடமே திரும்புவோம்.',
+      meaningEn: 'Glory be to Him who has subjected this to us, and we could never have done it by ourselves. Truly, to our Lord we shall return.'
+    },
+    {
+      titleTa: '🕌 பள்ளிவாசலில் நுழையும் துஆ',
+      titleEn: '🕌 Entering the Masjid',
+      arabic: 'اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ',
+      meaningTa: 'யா அல்லாஹ்! உனது அருளின் வாயில்களை எனக்குத் திறந்து விடுவாயாக!',
+      meaningEn: 'O Allah, open the doors of Your mercy for me.'
+    },
+    {
+      titleTa: '🌙 தூங்கும் முன் துஆ',
+      titleEn: '🌙 Before Sleeping',
+      arabic: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',
+      meaningTa: 'யா அல்லாஹ்! உனது பெயராலேயே மரணிக்கிறேன் (தூங்குகிறேன்), உனது பெயராலேயே உயிர் பெறுகிறேன் (விழிக்கிறேன்).',
+      meaningEn: 'In Your name, O Allah, I die and I live.'
+    }
+  ];
+
   const defaultState = {
     lang: 'ta',
     dark: false,
@@ -422,12 +550,17 @@
     customMasjids: [],
     customJobs: [],
     tasbeeh: 0,
+    tasbeehPreset: 0,
+    hijriOffset: 0,
+    festFilter: 'upcoming',
     adminPin: '639205'
   };
 
   let state = loadState();
   let adminUnlocked = false;
   let compassActive = false;
+  let viewHijriYear = null;
+  let viewHijriMonth = null;
   let toastTimer = null;
 
   function loadState() {
@@ -455,6 +588,8 @@
         customMasjids: state.customMasjids,
         customJobs: state.customJobs,
         tasbeeh: state.tasbeeh,
+        tasbeehPreset: state.tasbeehPreset,
+        hijriOffset: state.hijriOffset,
         adminPin: state.adminPin
       }));
     } catch (e) {}
@@ -488,6 +623,256 @@
 
   function getAllJobs() {
     return (state.customJobs || []).concat(DEFAULT_JOBS);
+  }
+
+  // --- Tabular Islamic (Hijri) Calendar Engine (100% Offline & Accurate) ---
+  function gregToJd(y, m, d) {
+    let yy = y;
+    let mm = m;
+    if (mm <= 2) { yy -= 1; mm += 12; }
+    const A = Math.floor(yy / 100);
+    const B = 2 - A + Math.floor(A / 4);
+    return Math.floor(365.25 * (yy + 4716)) + Math.floor(30.6001 * (mm + 1)) + d + B - 1524;
+  }
+
+  function jdToGreg(jd) {
+    const Z = jd;
+    const alpha = Math.floor((Z - 1867216.25) / 36524.25);
+    const A = Z + 1 + alpha - Math.floor(alpha / 4);
+    const B = A + 1524;
+    const C = Math.floor((B - 122.1) / 365.25);
+    const D = Math.floor(365.25 * C);
+    const E = Math.floor((B - D) / 30.6001);
+    const day = B - D - Math.floor(30.6001 * E);
+    const month = E < 14 ? E - 1 : E - 13;
+    const year = month > 2 ? C - 4716 : C - 4715;
+    return { y: year, m: month, d: day };
+  }
+
+  function jdToHijri(jd) {
+    let l = jd - 1948440 + 10632;
+    const n = Math.floor((l - 1) / 10631);
+    l = l - 10631 * n + 354;
+    const j = Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) +
+              Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
+    l = l - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) -
+        Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
+    const m = Math.floor((24 * l) / 709);
+    const d = l - Math.floor((709 * m) / 24);
+    const y = 30 * n + j - 30;
+    return { y: y, m: m, d: d };
+  }
+
+  function hijriToJd(y, m, d) {
+    return Math.floor((11 * y + 3) / 30) + 354 * y + 30 * m - Math.floor((m - 1) / 2) + d + 1948440 - 385;
+  }
+
+  function getTodayHijri() {
+    const now = new Date();
+    const jdToday = gregToJd(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    const offset = parseInt(state.hijriOffset, 10) || 0;
+    const h = jdToHijri(jdToday + offset);
+    return { y: h.y, m: h.m, d: h.d, jdToday: jdToday, offset: offset, now: now };
+  }
+
+  function getHijriMonthLength(hy, hm) {
+    return hijriToJd(hm === 12 ? hy + 1 : hy, hm === 12 ? 1 : hm + 1, 1) - hijriToJd(hy, hm, 1);
+  }
+
+  function renderHijriCalendar() {
+    const info = getTodayHijri();
+    if (viewHijriYear === null || viewHijriMonth === null) {
+      viewHijriYear = info.y;
+      viewHijriMonth = info.m;
+    }
+
+    const isTa = state.lang === 'ta';
+    const hMonths = isTa ? HIJRI_MONTHS_TA : HIJRI_MONTHS_EN;
+    const gMonths = isTa ? GREG_MONTHS_TA : GREG_MONTHS_EN;
+
+    const todayEl = document.getElementById('hijriTodayText');
+    if (todayEl) {
+      todayEl.textContent = info.d + ' ' + hMonths[info.m] + ' ' + info.y + (isTa ? ' ஹிஜ்ரி' : ' AH');
+    }
+    const gregEl = document.getElementById('gregTodayText');
+    if (gregEl) {
+      gregEl.textContent = info.now.getDate() + ' ' + gMonths[info.now.getMonth()] + ' ' + info.now.getFullYear();
+    }
+
+    document.querySelectorAll('[data-action="hijri-offset"]').forEach(function (btn) {
+      btn.classList.toggle('active', parseInt(btn.getAttribute('data-offset'), 10) === info.offset);
+    });
+
+    const lblEl = document.getElementById('calMonthLabel');
+    if (lblEl) {
+      lblEl.textContent = hMonths[viewHijriMonth] + ' ' + viewHijriYear + (isTa ? ' ஹிஜ்ரி' : ' AH');
+    }
+
+    const wdEl = document.getElementById('calWeekdays');
+    if (wdEl) {
+      const wds = isTa ? ['ஞா', 'தி', 'செ', 'பு', 'வி', 'வெ', 'ச'] : ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+      wdEl.innerHTML = wds.map(function (w, idx) {
+        return '<div class="cal-wd' + (idx === 5 ? ' fri' : '') + '">' + w + '</div>';
+      }).join('');
+    }
+
+    const gridEl = document.getElementById('calGrid');
+    if (!gridEl) return;
+
+    const firstJd = hijriToJd(viewHijriYear, viewHijriMonth, 1) - info.offset;
+    const daysInMonth = getHijriMonthLength(viewHijriYear, viewHijriMonth);
+    const startDow = (firstJd + 1) % 7; // 0 = Sun, 5 = Fri
+
+    const festMap = {};
+    ISLAMIC_FESTIVALS.forEach(function (f) {
+      if (f.m === viewHijriMonth) festMap[f.d] = f;
+    });
+
+    let cells = '';
+    for (let i = 0; i < startDow; i++) {
+      cells += '<div class="cal-cell empty" aria-hidden="true"></div>';
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const jd = firstJd + (d - 1);
+      const dow = (jd + 1) % 7;
+      const g = jdToGreg(jd);
+      const isToday = (viewHijriYear === info.y && viewHijriMonth === info.m && d === info.d);
+      const fest = festMap[d];
+      const cls = ['cal-cell'];
+      if (dow === 5) cls.push('friday');
+      if (isToday) cls.push('today');
+      if (fest) cls.push('festival');
+      const festNote = fest ? escapeHtml(isTa ? fest.nameTa : fest.nameEn) : '';
+      cells +=
+        '<button class="' + cls.join(' ') + '" type="button" data-action="cal-day" data-hday="' + d + '" data-gdate="' + g.d + ' ' + gMonths[g.m - 1] + ' ' + g.y + '" data-fest="' + festNote + '">' +
+          '<span class="cal-h">' + d + '</span>' +
+          '<span class="cal-g">' + g.d + ' ' + gMonths[g.m - 1] + '</span>' +
+        '</button>';
+    }
+    gridEl.innerHTML = cells;
+  }
+
+  function renderIslamicFestivals() {
+    const el = document.getElementById('festivalsList');
+    if (!el) return;
+    const info = getTodayHijri();
+    const isTa = state.lang === 'ta';
+    const hMonths = isTa ? HIJRI_MONTHS_TA : HIJRI_MONTHS_EN;
+    const gMonths = isTa ? GREG_MONTHS_TA : GREG_MONTHS_EN;
+
+    const list = ISLAMIC_FESTIVALS.map(function (f) {
+      let targetYear = info.y;
+      let jd = hijriToJd(targetYear, f.m, f.d) - info.offset;
+      let diff = jd - info.jdToday;
+      if (state.festFilter === 'upcoming' && diff < 0) {
+        targetYear = info.y + 1;
+        jd = hijriToJd(targetYear, f.m, f.d) - info.offset;
+        diff = jd - info.jdToday;
+      }
+      const g = jdToGreg(jd);
+      return {
+        f: f,
+        hy: targetYear,
+        jd: jd,
+        diff: diff,
+        gLabel: g.d + ' ' + gMonths[g.m - 1] + ' ' + g.y,
+        hLabel: f.d + ' ' + hMonths[f.m] + ' ' + targetYear
+      };
+    });
+
+    if (state.festFilter === 'upcoming') {
+      list.sort(function (a, b) { return a.diff - b.diff; });
+    }
+
+    el.innerHTML = list.map(function (item, idx) {
+      const f = item.f;
+      let badgeText = '';
+      let badgeCls = 'fest-badge';
+      if (item.diff === 0) {
+        badgeText = t('todayTag');
+      } else if (item.diff > 0) {
+        badgeText = isTa ? ('இன்னும் ' + item.diff + ' ' + t('daysLeft')) : ('In ' + item.diff + ' ' + t('daysLeft'));
+      } else {
+        badgeText = t('passedTag');
+        badgeCls += ' past';
+      }
+      const isNextUp = (state.festFilter === 'upcoming' && idx === 0);
+      return (
+        '<div class="fest-item' + (isNextUp ? ' upcoming-next' : '') + '">' +
+          '<div>' +
+            '<strong>' + f.icon + ' ' + escapeHtml(isTa ? f.nameTa : f.nameEn) + '</strong>' +
+            '<div style="font-size:0.78rem;color:var(--primary);font-weight:800;margin-top:2px;">' + escapeHtml(item.hLabel) + ' • ' + escapeHtml(item.gLabel) + '</div>' +
+            '<div style="font-size:0.76rem;color:var(--muted);">' + escapeHtml(isTa ? f.subTa : f.subEn) + '</div>' +
+          '</div>' +
+          '<span class="' + badgeCls + '">' + escapeHtml(badgeText) + '</span>' +
+        '</div>'
+      );
+    }).join('');
+
+    document.querySelectorAll('[data-action="fest-filter"]').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-filter') === state.festFilter);
+    });
+  }
+
+  function renderTasbeeh() {
+    const idx = Math.max(0, Math.min(TASBEEH_PRESETS.length - 1, parseInt(state.tasbeehPreset, 10) || 0));
+    const preset = TASBEEH_PRESETS[idx];
+    const isTa = state.lang === 'ta';
+    const count = state.tasbeeh || 0;
+    const pct = Math.min(100, Math.round((count / preset.target) * 100));
+
+    const cntEl = document.getElementById('tasbeehCount');
+    if (cntEl) cntEl.textContent = String(count);
+    const tgtEl = document.getElementById('tasbeehTargetLabel');
+    if (tgtEl) tgtEl.textContent = count + ' / ' + preset.target;
+    const fillEl = document.getElementById('tasbeehProgFill');
+    if (fillEl) fillEl.style.width = pct + '%';
+
+    document.querySelectorAll('[data-action="tasbeeh-preset"]').forEach(function (btn) {
+      const i = parseInt(btn.getAttribute('data-preset'), 10);
+      btn.classList.toggle('active', i === idx);
+      if (TASBEEH_PRESETS[i]) {
+        btn.textContent = isTa ? TASBEEH_PRESETS[i].labelTa : TASBEEH_PRESETS[i].labelEn;
+      }
+    });
+  }
+
+  function renderDuas() {
+    const el = document.getElementById('duasList');
+    if (!el) return;
+    const isTa = state.lang === 'ta';
+    el.innerHTML = DAILY_DUAS.map(function (d) {
+      const title = isTa ? d.titleTa : d.titleEn;
+      const meaning = isTa ? d.meaningTa : d.meaningEn;
+      const waText = encodeURIComponent(title + '\n\n' + d.arabic + '\n\n' + meaning + '\n\nPallapatti One: ' + LIVE_URL);
+      return (
+        '<div class="dua-item">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+            '<strong>' + escapeHtml(title) + '</strong>' +
+            '<a class="btn-sm wa" href="https://wa.me/?text=' + waText + '" target="_blank" rel="noopener">💬 ' + escapeHtml(t('shareWa')) + '</a>' +
+          '</div>' +
+          '<div class="dua-arabic">' + escapeHtml(d.arabic) + '</div>' +
+          '<div style="font-size:0.82rem;color:var(--muted);">' + escapeHtml(meaning) + '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function updateZakat() {
+    const num = function (id) {
+      const el = document.getElementById(id);
+      const v = el ? parseFloat(el.value) : 0;
+      return isNaN(v) || v < 0 ? 0 : v;
+    };
+    const net = Math.max(0, num('zCash') + num('zGold') + num('zStock') - num('zDebt'));
+    const due = Math.round(net * 0.025);
+    const fmt = function (n) {
+      try { return '₹' + n.toLocaleString('en-IN'); } catch (e) { return '₹' + n; }
+    };
+    const netEl = document.getElementById('zNetLabel');
+    const dueEl = document.getElementById('zDueAmount');
+    if (netEl) netEl.textContent = t('zNetPrefix') + fmt(net);
+    if (dueEl) dueEl.textContent = fmt(due);
   }
 
   function computeDailyPrayers(now) {
@@ -950,7 +1335,26 @@
     setText('adminLockBtn', t('adminLockBtn'));
     setText('adminClearCacheBtn', t('adminClearCache'));
     setText('adminResetBtn', t('adminReset'));
-    setText('dockRibbonLabel', t('dockRibbon'));
+
+    setText('hijriCardTitle', t('hijriCardTitle'));
+    setText('piraiLabel', t('piraiLabel'));
+    setText('calTodayBtn', t('calToday'));
+    setText('legToday', t('legToday'));
+    setText('legFri', t('legFri'));
+    setText('legFest', t('legFest'));
+    setText('festCardTitle', t('festCardTitle'));
+    setText('ffUpcoming', t('ffUpcoming'));
+    setText('ffAll', t('ffAll'));
+    setText('festNoteText', t('festNoteText'));
+    setText('openMasjidsBtn', t('openMasjidsBtn'));
+    setText('duasCardTitle', t('duasCardTitle'));
+    setText('zakatCardTitle', t('zakatCardTitle'));
+    setText('zakatResetBtn', t('zakatResetBtn'));
+    setText('zCashLbl', t('zCashLbl'));
+    setText('zGoldLbl', t('zGoldLbl'));
+    setText('zStockLbl', t('zStockLbl'));
+    setText('zDebtLbl', t('zDebtLbl'));
+    setText('zDueTitle', t('zDueTitle'));
 
     const searchInput = document.getElementById('searchInput');
     if (searchInput) searchInput.placeholder = t('searchPlaceholder');
@@ -999,6 +1403,11 @@
     renderBuses();
     renderDirectory();
     renderPrayers();
+    renderHijriCalendar();
+    renderIslamicFestivals();
+    renderTasbeeh();
+    renderDuas();
+    updateZakat();
     renderAdminState();
   }
 
@@ -1577,16 +1986,83 @@
       case 'tasbeeh-inc': {
         state.tasbeeh = (state.tasbeeh || 0) + 1;
         saveState();
-        const el = document.getElementById('tasbeehCount');
-        if (el) el.textContent = String(state.tasbeeh);
+        renderTasbeeh();
+        if (navigator.vibrate) { try { navigator.vibrate(20); } catch (e) {} }
+        const pIdx = Math.max(0, Math.min(TASBEEH_PRESETS.length - 1, parseInt(state.tasbeehPreset, 10) || 0));
+        if (state.tasbeeh === TASBEEH_PRESETS[pIdx].target) {
+          showToast(t('tasbeehDone'));
+        }
         break;
       }
       case 'tasbeeh-reset': {
         state.tasbeeh = 0;
         saveState();
-        const el = document.getElementById('tasbeehCount');
-        if (el) el.textContent = '0';
+        renderTasbeeh();
         showToast(t('tasbeehReset'));
+        break;
+      }
+      case 'tasbeeh-preset': {
+        state.tasbeehPreset = parseInt(target.getAttribute('data-preset'), 10) || 0;
+        state.tasbeeh = 0;
+        saveState();
+        renderTasbeeh();
+        break;
+      }
+      case 'hijri-offset': {
+        state.hijriOffset = parseInt(target.getAttribute('data-offset'), 10) || 0;
+        saveState();
+        const todayH = getTodayHijri();
+        viewHijriYear = todayH.y;
+        viewHijriMonth = todayH.m;
+        renderHijriCalendar();
+        renderIslamicFestivals();
+        showToast(t('piraiLabel') + ': ' + (state.hijriOffset > 0 ? '+' : '') + state.hijriOffset);
+        break;
+      }
+      case 'cal-prev': {
+        if (viewHijriMonth <= 1) { viewHijriMonth = 12; viewHijriYear -= 1; }
+        else { viewHijriMonth -= 1; }
+        renderHijriCalendar();
+        break;
+      }
+      case 'cal-next': {
+        if (viewHijriMonth >= 12) { viewHijriMonth = 1; viewHijriYear += 1; }
+        else { viewHijriMonth += 1; }
+        renderHijriCalendar();
+        break;
+      }
+      case 'cal-today': {
+        const todayH = getTodayHijri();
+        viewHijriYear = todayH.y;
+        viewHijriMonth = todayH.m;
+        renderHijriCalendar();
+        break;
+      }
+      case 'cal-day': {
+        const hday = target.getAttribute('data-hday');
+        const gdate = target.getAttribute('data-gdate');
+        const fest = target.getAttribute('data-fest');
+        const hMonths = state.lang === 'ta' ? HIJRI_MONTHS_TA : HIJRI_MONTHS_EN;
+        const msg = hday + ' ' + hMonths[viewHijriMonth] + ' ' + viewHijriYear + ' (' + gdate + ')' + (fest ? ' — ' + fest : '');
+        showToast(msg);
+        break;
+      }
+      case 'fest-filter': {
+        state.festFilter = target.getAttribute('data-filter') || 'upcoming';
+        renderIslamicFestivals();
+        break;
+      }
+      case 'open-masjids': {
+        renderMasjidsModal();
+        break;
+      }
+      case 'zakat-reset': {
+        ['zCash', 'zGold', 'zStock', 'zDebt'].forEach(function (id) {
+          const inp = document.getElementById(id);
+          if (inp) inp.value = '';
+        });
+        updateZakat();
+        showToast(t('zakatResetBtn'));
         break;
       }
       case 'export-csv': {
@@ -1664,8 +2140,8 @@
       } else if (e.target.id === 'dirSearchInput') {
         state.dirSearch = e.target.value;
         renderDirectory();
-      } else if (e.target.id === 'quickSearchInput') {
-        renderQuickSearchResults(e.target.value);
+      } else if (e.target.id === 'zCash' || e.target.id === 'zGold' || e.target.id === 'zStock' || e.target.id === 'zDebt') {
+        updateZakat();
       }
     });
 

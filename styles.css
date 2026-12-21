@@ -94,7 +94,7 @@ html {
 
 body {
   margin: 0;
-  padding: 0 0 138px 0;
+  padding: 0 0 106px 0;
   min-height: 100vh;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
   background: var(--bg-mesh);
@@ -136,6 +136,12 @@ button, input, textarea, select {
   align-items: center;
   gap: 10px;
   min-width: 0;
+  flex: 1;
+}
+
+.brand > div {
+  min-width: 0;
+  overflow: hidden;
 }
 
 .brand-badge {
@@ -784,7 +790,7 @@ textarea.search-input, select.search-input {
   transform: rotate(-69deg);
 }
 
-/* Bottom Navigation (Curved Floating 3D Clay Dock - Keeps Photo 2 Curve + Clay 3D Depth) */
+/* Bottom Navigation (Clean Curved Floating 3D Clay Dock - Without Quick Search & NEW) */
 .bottom-dock-wrap {
   position: fixed;
   left: 50%;
@@ -795,96 +801,17 @@ textarea.search-input, select.search-input {
   pointer-events: none;
 }
 
-.dock-ai-ribbon {
-  position: relative;
-  display: block;
-  margin-left: auto;
-  margin-right: 4px;
-  margin-bottom: -6px;
-  width: 68%;
-  height: 66px;
-  border: none;
-  background: transparent;
-  padding: 0;
-  cursor: pointer;
-  pointer-events: auto;
-  z-index: 1;
-  transition: transform 0.14s ease;
-}
-
-.dock-ai-ribbon:active {
-  transform: translateY(2px);
-}
-
-.dock-ai-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  filter: drop-shadow(0 -5px 12px rgba(90, 128, 198, 0.26));
-}
-
-.dock-ai-content {
-  position: relative;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  width: 100%;
-  padding: 10px 14px 28px 20px;
-  color: #ffffff;
-  font-size: 0.84rem;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  text-shadow: 0 2px 5px rgba(34, 66, 94, 0.25);
-}
-
 .bottom-nav {
   position: relative;
   background: var(--dock-bg);
-  border-radius: 0 0 28px 28px;
-  padding: 4px 10px 10px 10px;
+  border-radius: 26px;
+  padding: 8px 10px 9px 10px;
   box-shadow:
     0 16px 32px rgba(24, 30, 56, 0.42),
+    inset 0 2px 6px rgba(255, 255, 255, 0.10),
     inset 0 -5px 10px rgba(8, 10, 22, 0.42);
   pointer-events: auto;
   z-index: 2;
-}
-
-.dock-wave-svg {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(100% - 1px);
-  width: 100%;
-  height: 22px;
-  display: block;
-  pointer-events: none;
-}
-
-.dock-new-badge {
-  position: absolute;
-  top: -14px;
-  left: 70%;
-  transform: translateX(-50%);
-  border: none;
-  background: var(--clay-yellow);
-  color: #4a3508;
-  font-size: 0.62rem;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  padding: 4px 11px;
-  border-radius: 999px;
-  box-shadow:
-    0 5px 12px rgba(0, 0, 0, 0.30),
-    inset 2px 2px 4px rgba(255, 255, 255, 0.72),
-    inset -2px -3px 5px rgba(188, 130, 20, 0.32);
-  cursor: pointer;
-  pointer-events: auto;
-  z-index: 6;
 }
 
 .dock-items {
@@ -918,7 +845,7 @@ textarea.search-input, select.search-input {
 
 .nav-icon-wrap {
   width: 50px;
-  height: 45px;
+  height: 44px;
   border-radius: 17px;
   display: grid;
   place-items: center;
@@ -994,7 +921,7 @@ textarea.search-input, select.search-input {
 .toast-box {
   position: fixed;
   left: 50%;
-  bottom: 126px;
+  bottom: 96px;
   transform: translateX(-50%) translateY(18px);
   background: linear-gradient(145deg, #323959, #222740);
   color: #ffffff;
@@ -1255,6 +1182,347 @@ textarea.search-input, select.search-input {
 .v8-tag.jummah {
   background: var(--clay-yellow);
   color: #463309;
+}
+
+
+/* v9: Islamic / Hijri Calendar 3D Clay Styles */
+.hijri-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: var(--clay-lavender);
+  color: #ffffff;
+  margin-bottom: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  box-shadow:
+    8px 12px 22px rgba(145, 122, 214, 0.32),
+    inset 4px 5px 10px rgba(255, 255, 255, 0.48),
+    inset -4px -6px 12px rgba(98, 76, 173, 0.30);
+}
+
+.hijri-today-title {
+  font-size: 1.08rem;
+  font-weight: 900;
+  line-height: 1.25;
+  text-shadow: 0 2px 5px rgba(72, 52, 134, 0.25);
+}
+
+.hijri-today-sub {
+  font-size: 0.78rem;
+  font-weight: 700;
+  opacity: 0.94;
+  margin-top: 2px;
+}
+
+.pirai-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.22);
+  padding: 4px;
+  border-radius: 999px;
+}
+
+.pirai-btn {
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.pirai-btn.active {
+  background: #ffffff;
+  color: #6a54b8;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+.cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cal-month-title {
+  font-weight: 900;
+  font-size: 0.94rem;
+  text-align: center;
+  color: var(--text);
+}
+
+.cal-weekdays, .cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.cal-weekdays {
+  margin-bottom: 6px;
+}
+
+.cal-wd {
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--muted);
+  padding: 3px 0;
+}
+
+.cal-wd.fri {
+  color: var(--primary-2);
+}
+
+.cal-cell {
+  border: 1px solid var(--border);
+  background: var(--clay-soft);
+  border-radius: 14px;
+  padding: 6px 2px 5px 2px;
+  min-height: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  color: var(--text);
+  cursor: pointer;
+  box-shadow:
+    3px 5px 9px rgba(122, 134, 176, 0.12),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.80);
+  transition: transform 0.1s ease;
+}
+
+body.dark .cal-cell {
+  box-shadow:
+    3px 4px 8px rgba(5, 7, 16, 0.38),
+    inset 1px 2px 4px rgba(255, 255, 255, 0.08);
+}
+
+.cal-cell.empty {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  cursor: default;
+}
+
+.cal-cell:not(.empty):active {
+  transform: scale(0.94);
+}
+
+.cal-h {
+  font-size: 0.88rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.cal-g {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-top: 2px;
+  line-height: 1;
+}
+
+.cal-cell.friday {
+  background: linear-gradient(145deg, rgba(142, 225, 215, 0.28), rgba(94, 194, 182, 0.14));
+  border-color: rgba(94, 194, 182, 0.42);
+}
+
+.cal-cell.today {
+  background: var(--clay-blue);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow:
+    5px 8px 16px rgba(105, 134, 214, 0.36),
+    inset 2px 3px 6px rgba(255, 255, 255, 0.55);
+}
+
+.cal-cell.today .cal-g {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.cal-cell.festival::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f3c14b;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+.cal-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.cal-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+/* v9: Islamic Festivals List */
+.fest-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: var(--clay-soft);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--clay-shadow-sm);
+  margin-top: 10px;
+}
+
+.fest-item.upcoming-next {
+  border-color: rgba(243, 193, 75, 0.78);
+  background: linear-gradient(145deg, rgba(254, 226, 136, 0.25), rgba(255, 255, 255, 0.55));
+}
+
+body.dark .fest-item.upcoming-next {
+  background: linear-gradient(145deg, rgba(239, 201, 98, 0.20), rgba(37, 43, 68, 0.90));
+}
+
+.fest-badge {
+  background: var(--clay-yellow);
+  color: #463309;
+  font-size: 0.74rem;
+  font-weight: 900;
+  padding: 5px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow:
+    3px 5px 10px rgba(168, 126, 26, 0.24),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.70);
+}
+
+.fest-badge.past {
+  background: var(--clay-white);
+  color: var(--muted);
+  box-shadow: none;
+  border: 1px solid var(--border);
+}
+
+/* v9: Enhanced Tasbeeh Presets & Progress */
+.tasbeeh-presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin-bottom: 4px;
+}
+
+.preset-chip {
+  border: 1px solid var(--border);
+  background: var(--clay-white);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.preset-chip.active {
+  background: var(--clay-lavender);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.tasbeeh-prog-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(122, 134, 176, 0.18);
+  overflow: hidden;
+  margin: 2px 0 6px 0;
+}
+
+.tasbeeh-prog-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--clay-mint);
+  transition: width 0.18s ease;
+}
+
+/* v9: Daily Duas Cards */
+.dua-item {
+  padding: 13px 14px;
+  border-radius: 20px;
+  background: var(--clay-soft);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--clay-shadow-sm);
+  margin-top: 10px;
+}
+
+.dua-arabic {
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.7;
+  text-align: right;
+  direction: rtl;
+  color: var(--primary);
+  margin: 6px 0;
+}
+
+/* v9: Zakat Calculator */
+.zakat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.zakat-field label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.zakat-result {
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: var(--clay-mint);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  box-shadow:
+    8px 12px 22px rgba(85, 182, 171, 0.30),
+    inset 3px 4px 9px rgba(255, 255, 255, 0.52);
+}
+
+.zakat-amount {
+  font-size: 1.45rem;
+  font-weight: 900;
 }
 
 /* A4 Print */
