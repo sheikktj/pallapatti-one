@@ -1,7 +1,7 @@
 {
   "name": "Pallapatti One v1.10.1 PRO",
   "short_name": "Pallapatti One",
-  "description": "Pallapatti Town Portal - 3D Clay v13: All-Services Report Center Accordion, Qibla Kaaba Compass, Hijri Calendar, Bus Auto-Sync & Back Button Fix (639205 / 639207)",
+  "description": "Pallapatti Town Portal - 3D Clay v14: Fixed Report Center Accordion Height & Wrapping, Qibla Kaaba Compass, Hijri Calendar, Bus Auto-Sync & Back Button Fix (639205 / 639207)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

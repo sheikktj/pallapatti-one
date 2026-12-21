@@ -1671,6 +1671,7 @@ body.dark .pill-btn.report-pill {
 }
 
 .rpt-step-box {
+  flex-shrink: 0;
   padding: 11px 12px;
   border-radius: 20px;
   background: var(--clay-soft);
@@ -1686,6 +1687,7 @@ body.dark .pill-btn.report-pill {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .rpt-step-title {
@@ -1716,6 +1718,7 @@ body.dark .pill-btn.report-pill {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
   padding: 9px 11px;
   border-radius: 15px;
   background: var(--clay-white);
@@ -1729,15 +1732,16 @@ body.dark .pill-btn.report-pill {
 }
 
 .rpt-selected-info {
-  min-width: 0;
+  min-width: 140px;
   flex: 1;
 }
 
 .rpt-selected-cat {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 800;
   color: var(--primary-2);
   display: block;
+  line-height: 1.3;
 }
 
 .rpt-selected-item {
@@ -1745,9 +1749,8 @@ body.dark .pill-btn.report-pill {
   font-weight: 800;
   color: var(--text);
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
+  word-break: break-word;
 }
 
 .rpt-drawer-toggle {
@@ -1766,23 +1769,30 @@ body.dark .pill-btn.report-pill {
 
 .rpt-services-wrap {
   display: none;
-  flex-direction: column;
-  gap: 7px;
-  max-height: 280px;
+  max-height: 310px;
   overflow-y: auto;
-  padding: 2px 2px 4px 2px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 2px 3px 4px 2px;
 }
 
 .rpt-services-wrap.open {
-  display: flex;
+  display: block;
 }
 
 .rpt-acc {
+  display: block;
+  flex-shrink: 0;
+  margin-bottom: 7px;
   border-radius: 15px;
   border: 1px solid var(--border);
   background: var(--clay-white);
   overflow: hidden;
   box-shadow: 0 2px 7px rgba(122, 134, 176, 0.12);
+}
+
+.rpt-acc:last-child {
+  margin-bottom: 0;
 }
 
 .rpt-acc.has-selected {
@@ -1791,18 +1801,20 @@ body.dark .pill-btn.report-pill {
 
 .rpt-acc-head {
   width: 100%;
+  min-height: 44px;
   border: none;
   background: transparent;
   color: var(--text);
-  padding: 9px 11px;
+  padding: 10px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 800;
   cursor: pointer;
   text-align: left;
+  line-height: 1.3;
 }
 
 .rpt-acc-title {
@@ -1810,6 +1822,8 @@ body.dark .pill-btn.report-pill {
   align-items: center;
   gap: 7px;
   min-width: 0;
+  flex: 1;
+  flex-wrap: wrap;
 }
 
 .rpt-acc-count {
@@ -1820,6 +1834,7 @@ body.dark .pill-btn.report-pill {
   background: var(--clay-soft);
   color: var(--muted);
   border: 1px solid var(--border);
+  flex-shrink: 0;
 }
 
 .rpt-acc-arrow {
@@ -1853,12 +1868,14 @@ body.dark .pill-btn.report-pill {
   background: var(--clay-soft);
   color: var(--text);
   border-radius: 12px;
-  padding: 6px 10px;
-  font-size: 0.74rem;
+  padding: 7px 10px;
+  font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
   text-align: left;
-  line-height: 1.25;
+  line-height: 1.3;
+  max-width: 100%;
+  word-break: break-word;
   transition: transform 0.1s ease, background 0.15s ease;
 }
 
@@ -2007,6 +2024,14 @@ body.dark .rpt-textarea {
 
 .rpt-status-pill.done {
   background: var(--clay-mint);
+}
+
+
+@media (max-width: 420px) {
+  .modal-card {
+    padding: 15px 13px;
+    border-radius: 24px;
+  }
 }
 
 /* A4 Print */

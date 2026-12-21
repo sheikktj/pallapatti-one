@@ -2,7 +2,7 @@
   'use strict';
 
   const APP_VERSION = 'v1.10.1 PRO';
-  const BUILD_TAG = '3D Clay v13';
+  const BUILD_TAG = '3D Clay v14';
   const STORAGE_KEY = 'pallapatti_one_v4_state';
   const LIVE_URL = 'https://sheikktj.github.io/pallapatti-one/';
   const QIBLA_DEG = 291;
@@ -162,7 +162,7 @@
       reportStep2: 'என்ன வகையான மாற்றம்?',
       reportStep3: 'என்ன மாறி உள்ளது?',
       reportNoSel: 'எந்தச் சேவையும் தேர்ந்தெடுக்கப்படவில்லை',
-      reportTapPick: 'கீழே உள்ள சேவைப் பட்டியலைத் திறந்து தேர்வு செய்யவும்',
+      reportTapPick: 'கீழே ஒரு சேவையைத் தட்டித் தேர்வு செய்யவும்',
       reportShowList: 'அனைத்து சேவைகள் ▾',
       reportHideList: 'பட்டியலை மூடு ▴',
       reportExpandAll: 'அனைத்தையும் திற',
