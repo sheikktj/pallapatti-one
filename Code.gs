@@ -71,6 +71,18 @@ function setupSheets() {
       'NO'
     ]);
   }
+
+  const dirSheet = getOrCreateSheet(ss, 'Directory', [
+    'id', 'cat', 'bloodGroup', 'nameTa', 'nameEn', 'subTa', 'subEn', 'phone', 'active'
+  ]);
+  if (dirSheet.getLastRow() === 1) {
+    dirSheet.appendRow([
+      'dir-sample-1', 'doctors', '',
+      'மாதிரி கிளினிக்', 'Sample Clinic',
+      'பள்ளப்பட்டி • 639205', 'Pallapatti • 639205',
+      '9842100000', 'NO'
+    ]);
+  }
 }
 
 function jsonOut(obj) {
@@ -97,7 +109,36 @@ function doGet(e) {
     const action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action).toLowerCase() : 'public';
 
     if (action === 'ping') {
-      return jsonOut({ ok: true, service: 'pallapatti-one-v17', time: new Date().toISOString() });
+  const directory = [];
+    const dSh = ss.getSheetByName('Directory');
+    if (dSh && dSh.getLastRow() > 1) {
+      const rows = dSh.getDataRange().getValues();
+      const hdr = rows[0].map(function (h) { return String(h).trim(); });
+      for (let i = 1; i < rows.length; i++) {
+        const obj = {};
+        for (let c = 0; c < hdr.length; c++) obj[hdr[c]] = rows[i][c];
+        if (!isRowActive(obj.active)) continue;
+        if (!obj.nameTa && !obj.nameEn) continue;
+        directory.push({
+          id: String(obj.id || ('sheet-dir-' + i)),
+          cat: String(obj.cat || 'shops').trim().toLowerCase(),
+          bloodGroup: String(obj.bloodGroup || '').trim(),
+          nameTa: String(obj.nameTa || obj.nameEn || ''),
+          nameEn: String(obj.nameEn || obj.nameTa || ''),
+          subTa: String(obj.subTa || ''),
+          subEn: String(obj.subEn || ''),
+          phone: String(obj.phone || '').trim()
+        });
+      }
+    }
+
+    return jsonOut({
+      ok: true,
+      updatedAt: new Date().toISOString(),
+      buses: buses,
+      notices: notices,
+      directory: directory
+    });
     }
 
     // Security: Reports tab is NEVER exposed via doGet().

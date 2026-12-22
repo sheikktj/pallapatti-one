@@ -2,7 +2,7 @@
   'use strict';
 
   const APP_VERSION = 'v1.10.1 PRO';
-  const BUILD_TAG = '3D Clay v17';
+  const BUILD_TAG = '3D Clay v18';
   const STORAGE_KEY = 'pallapatti_one_v4_state';
   const LIVE_URL = 'https://sheikktj.github.io/pallapatti-one/';
   // Google Apps Script Web App URL (Deploy செய்த /exec இணைப்பை இங்கே ஒட்டவும்):
@@ -695,6 +695,7 @@
   let remoteBuses = null;
   let sheetBuses = null;
   let sheetNotices = [];
+  let sheetDirectory = null;
   let reportSubmitting = false;
   let modalHistoryPushed = false;
   let hasHomeInHistory = false;
@@ -806,7 +807,10 @@
   }
 
   function getAllContacts() {
-    return (state.customContacts || []).concat(DEFAULT_DIRECTORY);
+    const base = (Array.isArray(sheetDirectory) && sheetDirectory.length)
+      ? sheetDirectory
+      : DEFAULT_DIRECTORY;
+    return (state.customContacts || []).concat(base);
   }
 
   function getAllMasjids() {
@@ -3395,6 +3399,10 @@
         if (Array.isArray(data.notices)) {
           sheetNotices = data.notices;
           renderNotices();
+        }
+        if (Array.isArray(data.directory) && data.directory.length) {
+          sheetDirectory = data.directory;
+          renderDirectory();
         }
         if (showFeedback) showToast(t('adminSheetSynced'));
       })
