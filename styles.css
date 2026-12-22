@@ -590,6 +590,69 @@ textarea.search-input, select.search-input {
     inset -2px -3px 6px rgba(45, 134, 124, 0.28);
 }
 
+
+/* v15: Notice Board Auto Bottom-to-Top Ticker */
+.notice-board-card {
+  padding-bottom: 14px;
+}
+
+.notice-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.notice-toggle-btn {
+  padding: 7px 10px;
+  min-width: 38px;
+  justify-content: center;
+}
+
+.notice-ticker-viewport {
+  position: relative;
+  height: 152px;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 0 3px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 88%, transparent 100%);
+}
+
+.notice-ticker-track {
+  display: block;
+  will-change: transform;
+  animation: noticeScrollUp var(--notice-duration, 9s) linear infinite;
+}
+
+.notice-ticker-viewport:hover .notice-ticker-track,
+.notice-ticker-viewport:active .notice-ticker-track,
+.notice-ticker-viewport.paused .notice-ticker-track {
+  animation-play-state: paused;
+}
+
+.notice-ticker-group {
+  display: block;
+  padding: 0 0 10px 0;
+}
+
+.notice-ticker-group .notice-box {
+  margin: 0 0 10px 0;
+}
+
+.notice-ticker-group .notice-box:last-child {
+  margin-bottom: 0;
+}
+
+@keyframes noticeScrollUp {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
 /* Filter Chips */
 .chip-row {
   display: flex;
@@ -2046,6 +2109,19 @@ body.dark .rpt-textarea {
   }
   .view-panel {
     display: flex !important;
+  }
+  .notice-ticker-viewport {
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+  .notice-ticker-track {
+    animation: none !important;
+    transform: none !important;
+  }
+  .notice-ticker-clone, .notice-toggle-btn {
+    display: none !important;
   }
   .card, .bus-item {
     box-shadow: none;

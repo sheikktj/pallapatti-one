@@ -2,7 +2,7 @@
   'use strict';
 
   const APP_VERSION = 'v1.10.1 PRO';
-  const BUILD_TAG = '3D Clay v14';
+  const BUILD_TAG = '3D Clay v15';
   const STORAGE_KEY = 'pallapatti_one_v4_state';
   const LIVE_URL = 'https://sheikktj.github.io/pallapatti-one/';
   const QIBLA_DEG = 291;
@@ -197,6 +197,8 @@
       cacheCleared: 'Cache அழிக்கப்பட்டது! புதுப்பிக்கப்படுகிறது...',
       noticeAdded: 'அறிவிப்பு சேர்க்கப்பட்டது',
       noticeDeleted: 'அறிவிப்பு நீக்கப்பட்டது',
+      noticePaused: 'அறிவிப்பு நகர்வு நிறுத்தப்பட்டது',
+      noticeResumed: 'அறிவிப்பு நகர்வு மீண்டும் தொடங்கியது',
       busAdded: 'புதிய பேருந்து சேர்க்கப்பட்டது',
       contactAdded: 'புதிய தொடர்பு சேர்க்கப்பட்டது',
       contactDeleted: 'தொடர்பு நீக்கப்பட்டது',
@@ -392,6 +394,8 @@
       cacheCleared: 'Cache cleared! Reloading...',
       noticeAdded: 'Notice added',
       noticeDeleted: 'Notice removed',
+      noticePaused: 'Notice scrolling paused',
+      noticeResumed: 'Notice scrolling resumed',
       busAdded: 'Bus added successfully',
       contactAdded: 'Contact added successfully',
       contactDeleted: 'Contact removed',
@@ -651,6 +655,7 @@
   let viewHijriYear = null;
   let viewHijriMonth = null;
   let toastTimer = null;
+  let noticePaused = false;
 
   function loadState() {
     try {
@@ -1166,6 +1171,9 @@
     });
 
     if (state.tab === 'admin') renderAdminState();
+    if (state.tab === 'home' && typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(syncNoticeTicker);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1748,20 +1756,75 @@
     });
   }
 
+  function buildNoticeItemHtml(title, body, opts) {
+    const o = opts || {};
+    const titleIdAttr = o.isPrimaryDefault ? ' id="appVersionLabel"' : '';
+    const bodyIdAttr = o.isPrimaryDefault ? ' id="noticeDefaultText"' : '';
+    const bodyStyle = o.isDefault
+      ? 'margin:4px 0 0 0;font-size:0.86rem;color:var(--muted);'
+      : 'margin:4px 0 0 0;font-size:0.84rem;color:var(--muted);';
+    const rightHtml = o.isDefault
+      ? '<span class="pin-badge">639205</span>'
+      : '<button class="btn-sm danger" type="button" data-action="delete-notice" data-index="' + o.index + '" aria-label="Delete">✕</button>';
+
+    return (
+      '<div class="notice-box">' +
+        '<div>' +
+          '<strong' + titleIdAttr + '>' + escapeHtml(title) + '</strong>' +
+          '<p' + bodyIdAttr + ' style="' + bodyStyle + '">' + escapeHtml(body) + '</p>' +
+        '</div>' +
+        rightHtml +
+      '</div>'
+    );
+  }
+
+  function syncNoticeTicker() {
+    const vp = document.getElementById('noticeTickerViewport');
+    const track = document.getElementById('noticeTickerTrack');
+    const primary = document.getElementById('noticeTickerPrimary');
+    const toggleBtn = document.getElementById('noticeScrollToggleBtn');
+    if (!vp || !track || !primary) return;
+
+    vp.classList.toggle('paused', Boolean(noticePaused));
+    if (toggleBtn) {
+      toggleBtn.textContent = noticePaused ? '▶️' : '⏸️';
+      toggleBtn.setAttribute('aria-pressed', noticePaused ? 'true' : 'false');
+    }
+
+    const totalItems = (state.notices || []).length + 1;
+    const h = primary.offsetHeight || 0;
+    const duration = h > 20
+      ? Math.max(7, Math.round(h / 22))
+      : Math.max(7, totalItems * 6);
+    track.style.setProperty('--notice-duration', duration + 's');
+  }
+
   function renderNotices() {
-    const el = document.getElementById('customNotices');
-    if (!el) return;
-    el.innerHTML = (state.notices || []).map(function (n, idx) {
-      return (
-        '<div class="notice-box" style="margin-top:8px;">' +
-          '<div>' +
-            '<strong>' + escapeHtml(n.title) + '</strong>' +
-            '<p style="margin:4px 0 0 0;font-size:0.84rem;color:var(--muted);">' + escapeHtml(n.body) + '</p>' +
-          '</div>' +
-          '<button class="btn-sm danger" type="button" data-action="delete-notice" data-index="' + idx + '" aria-label="Delete">✕</button>' +
-        '</div>'
-      );
-    }).join('');
+    const primary = document.getElementById('noticeTickerPrimary');
+    const clone = document.getElementById('noticeTickerClone');
+    if (!primary || !clone) return;
+
+    const defTitle = BUILD_TAG + ' • ' + APP_VERSION;
+    const defBody = APP_VERSION + ' — ' + t('noticeBody');
+    const customList = state.notices || [];
+
+    const buildGroup = function (isClone) {
+      const customHtml = customList.map(function (n, idx) {
+        return buildNoticeItemHtml(n.title, n.body, { isDefault: false, index: idx });
+      }).join('');
+      const defHtml = buildNoticeItemHtml(defTitle, defBody, {
+        isDefault: true,
+        isPrimaryDefault: !isClone
+      });
+      return customHtml + defHtml;
+    };
+
+    primary.innerHTML = buildGroup(false);
+    clone.innerHTML = buildGroup(true);
+    syncNoticeTicker();
+    if (typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(syncNoticeTicker);
+    }
   }
 
   function renderPrayers() {
@@ -2300,6 +2363,12 @@
       case 'job-filter': {
         state.jobFilter = target.getAttribute('data-filter') || 'all';
         renderJobsModal();
+        break;
+      }
+      case 'toggle-notice-scroll': {
+        noticePaused = !noticePaused;
+        syncNoticeTicker();
+        showToast(noticePaused ? t('noticePaused') : t('noticeResumed'));
         break;
       }
       case 'add-notice': {
@@ -2993,6 +3062,20 @@
       }
       applyTabUI(targetTab);
     });
+
+    window.addEventListener('resize', syncNoticeTicker);
+    const tickerVp = document.getElementById('noticeTickerViewport');
+    if (tickerVp) {
+      tickerVp.addEventListener('touchstart', function () {
+        if (!noticePaused) tickerVp.classList.add('paused');
+      }, { passive: true });
+      tickerVp.addEventListener('touchend', function () {
+        if (!noticePaused) tickerVp.classList.remove('paused');
+      }, { passive: true });
+      tickerVp.addEventListener('touchcancel', function () {
+        if (!noticePaused) tickerVp.classList.remove('paused');
+      }, { passive: true });
+    }
   }
 
   function syncRemoteBuses() {

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#7b9ef0" />
   <title>Pallapatti One v1.10.1 PRO | பள்ளப்பட்டி ஒன்</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=15" />
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;" aria-hidden="true">
@@ -81,7 +81,7 @@
   <main class="container">
     <!-- Status Strip (Visible on all views) -->
     <section class="status-strip">
-      <div class="status-dot" id="statusLabel">3D Clay v14 • பள்ளப்பட்டி ஒன் v1.10.1 PRO நேரலை</div>
+      <div class="status-dot" id="statusLabel">3D Clay v15 • பள்ளப்பட்டி ஒன் v1.10.1 PRO நேரலை</div>
       <div class="pill-actions">
         <button id="qrBtn" class="pill-btn" type="button" data-action="qr">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -126,6 +126,30 @@
         </span>
         <input id="searchInput" class="search-input" type="search" placeholder="தேடுங்கள் (பேருந்துகள், மருத்துவமனை, கடைகள்)..." />
       </div>
+
+      <section class="card notice-board-card" id="noticeBoardCard">
+        <div class="card-head">
+          <h3 class="sec-title"><span class="mini-clay-icon lav" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="4" width="14" height="16" rx="3"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></span><span id="noticeTitle">முகப்பு அறிவிப்பு பலகை</span></h3>
+          <div class="notice-head-actions">
+            <button id="noticeScrollToggleBtn" class="btn-sm notice-toggle-btn" type="button" data-action="toggle-notice-scroll" title="Pause / Play" aria-label="Pause or play auto scroll">⏸️</button>
+            <button id="addNoticeBtn" class="btn-sm primary" type="button" data-action="add-notice">+ சேர்</button>
+          </div>
+        </div>
+        <div class="notice-ticker-viewport" id="noticeTickerViewport">
+          <div class="notice-ticker-track" id="noticeTickerTrack">
+            <div class="notice-ticker-group" id="noticeTickerPrimary">
+              <div class="notice-box">
+                <div>
+                  <strong id="appVersionLabel">3D Clay v15 • v1.10.1 PRO</strong>
+                  <p id="noticeDefaultText" style="margin:4px 0 0 0;font-size:0.86rem;color:var(--muted);"></p>
+                </div>
+                <span class="pin-badge">639205</span>
+              </div>
+            </div>
+            <div class="notice-ticker-group notice-ticker-clone" id="noticeTickerClone" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
 
       <section class="grid-6">
         <!-- 1. Buses (3D Clay Butter-Yellow Bus) -->
@@ -367,21 +391,6 @@
           </div>
           <span class="tile-text">குடிநீர் / கேஸ்</span>
         </button>
-      </section>
-
-      <section class="card">
-        <div class="card-head">
-          <h3 class="sec-title"><span class="mini-clay-icon lav" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="4" width="14" height="16" rx="3"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></span><span id="noticeTitle">முகப்பு அறிவிப்பு பலகை</span></h3>
-          <button id="addNoticeBtn" class="btn-sm primary" type="button" data-action="add-notice">+ சேர்</button>
-        </div>
-        <div class="notice-box">
-          <div>
-            <strong id="appVersionLabel">3D Clay v14 • v1.10.1 PRO</strong>
-            <p id="noticeDefaultText" style="margin:4px 0 0 0;font-size:0.86rem;color:var(--muted);"></p>
-          </div>
-          <span class="pin-badge">639205</span>
-        </div>
-        <div id="customNotices"></div>
       </section>
 
       <section class="card" id="homeBusesCard">
@@ -746,6 +755,6 @@
 
   <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
 
-  <script src="./app.js"></script>
+  <script src="./app.js?v=15"></script>
 </body>
 </html>
