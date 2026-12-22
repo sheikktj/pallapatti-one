@@ -3443,3 +3443,16 @@
     init();
   }
 })();
+
+window.addEventListener('load', () => {
+  document.addEventListener('click', (ev) => {
+    const btn = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+    if (!btn) return;
+    const label = (btn.textContent || '').toLowerCase();
+    if (label.includes('alert') || label.includes('report')) {
+      if (window.P1Sound) P1Sound.playAlert();
+    } else if (label.includes('sync')) {
+      if (window.P1Sound) P1Sound.playNotification();
+    }
+  }, true);
+});

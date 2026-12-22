@@ -16,7 +16,9 @@ const P1Sound = (() => {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
     if (!ctx) ctx = new AudioCtx();
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
     if (!masterGain) {
       const comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -10;
@@ -34,7 +36,7 @@ const P1Sound = (() => {
     return ctx;
   }
 
-  function tone(freq, startOffset, duration, type = 'square', peakGain = 0.65) {
+  function tone(freq, startOffset, duration, type = 'square', peakGain = 0.72) {
     const audioCtx = getCtx();
     if (!audioCtx || !masterGain) return;
 
@@ -59,25 +61,36 @@ const P1Sound = (() => {
   function playNotification() {
     if (!isEnabled()) return;
     getCtx();
-    tone(880, 0.00, 0.18, 'triangle', 0.70);
-    tone(1174.66, 0.14, 0.22, 'triangle', 0.75);
-    tone(1567.98, 0.30, 0.32, 'sine', 0.80);
+    tone(880, 0.00, 0.18, 'triangle', 0.75);
+    tone(1174.66, 0.14, 0.22, 'triangle', 0.80);
+    tone(1567.98, 0.30, 0.32, 'sine', 0.85);
     if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
   }
 
   function playAlert() {
     if (!isEnabled()) return;
     getCtx();
-    for (let i = 0; i < 5; i++) {
-      const t = i * 0.24;
-      tone(987.77, t, 0.11, 'sawtooth', 0.80);
-      tone(1318.51, t + 0.11, 0.12, 'square', 0.90);
+    for (let i = 0; i < 6; i++) {
+      const t = i * 0.23;
+      tone(987.77, t, 0.11, 'sawtooth', 0.85);
+      tone(1318.51, t + 0.11, 0.12, 'square', 0.95);
     }
     if (navigator.vibrate) navigator.vibrate([300, 100, 300, 100, 400]);
   }
 
-  document.addEventListener('pointerdown', () => getCtx(), { once: true });
-  document.addEventListener('touchstart', () => getCtx(), { once: true });
+  function unlockOnFirstTap() {
+    const handler = () => {
+      getCtx();
+      document.removeEventListener('pointerdown', handler);
+      document.removeEventListener('touchstart', handler);
+    };
+    document.addEventListener('pointerdown', handler, { once: true });
+    document.addEventListener('touchstart', handler, { once: true });
+  }
+  unlockOnFirstTap();
+
+  window.addEventListener('p1-notify', () => playNotification());
+  window.addEventListener('p1-alert', () => playAlert());
 
   return { isEnabled, setEnabled, playNotification, playAlert, unlock: getCtx };
 })();
