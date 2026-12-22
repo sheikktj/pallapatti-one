@@ -2020,13 +2020,14 @@ body.dark .rpt-textarea {
 }
 
 .rpt-actions .prayer-btn {
-  flex: 1;
+  flex: 1 1 100%;
   min-width: 145px;
   text-align: center;
   justify-content: center;
 }
 
 .rpt-actions .btn-sm.wa {
+  flex: 1 1 130px;
   padding: 10px 14px;
   border-radius: 16px;
   font-size: 0.82rem;
@@ -2095,6 +2096,67 @@ body.dark .rpt-textarea {
     padding: 15px 13px;
     border-radius: 24px;
   }
+}
+
+
+/* v17: Google Sheet Report Center (WhatsApp Removed from Report Center) */
+.rpt-hp {
+  position: absolute !important;
+  left: -9999px !important;
+  top: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.rpt-actions .btn-sm.primary {
+  flex: 1 1 130px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 0.82rem;
+  justify-content: center;
+}
+
+.rpt-actions .btn-sm.copy-rpt {
+  flex: 1 1 120px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 0.82rem;
+  justify-content: center;
+}
+
+.rpt-actions .prayer-btn:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+.rpt-sheet-hint {
+  margin: 0;
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.4;
+  text-align: center;
+  padding: 8px 11px;
+  border-radius: 14px;
+  background: var(--clay-soft);
+  border: 1px dashed var(--border);
+}
+
+.rpt-sync-pill {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 900;
+  background: var(--clay-yellow);
+  color: #463309;
+}
+
+.rpt-sync-pill.synced {
+  background: var(--clay-mint);
+  color: #ffffff;
 }
 
 /* A4 Print */

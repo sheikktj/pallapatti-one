@@ -1,7 +1,7 @@
 {
   "name": "Pallapatti One v1.10.1 PRO",
   "short_name": "Pallapatti One",
-  "description": "Pallapatti Town Portal - 3D Clay v15: Notice Board Below Search w/ Auto Bottom-to-Top Ticker, Report Center, Qibla Kaaba Compass, Hijri Calendar, Bus Auto-Sync & Back Button Fix (639205 / 639207)",
+  "description": "Pallapatti Town Portal - 3D Clay v17: Private Google Sheet Reports (Offline Queue, Retry, Honeypot & Gmail Alerts via Apps Script), Live Buses & Notices Sheet Sync, Notice Auto-Scroll Ticker, Qibla Kaaba Compass, Hijri Calendar & Back Button Fix (639205 / 639207)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

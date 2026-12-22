@@ -2,9 +2,12 @@
   'use strict';
 
   const APP_VERSION = 'v1.10.1 PRO';
-  const BUILD_TAG = '3D Clay v15';
+  const BUILD_TAG = '3D Clay v17';
   const STORAGE_KEY = 'pallapatti_one_v4_state';
   const LIVE_URL = 'https://sheikktj.github.io/pallapatti-one/';
+  // Google Apps Script Web App URL (Deploy செய்த /exec இணைப்பை இங்கே ஒட்டவும்):
+  const REPORT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyOcnUtrL4TrIyGhzRHjo0nr4pYmASspw4xj_7negxvdKH3EmnNl9knOxDoRI2eU27O/exec';
+  const REPORT_SHEET_TOKEN = ''; // விருப்பம்: Code.gs SECRET_TOKEN-உடன் பொருந்தலாம்
   const QIBLA_DEG = 291;
   const REAL_QR_PATH = 'M4,4h7v1h-7zM16,4h4v1h-4zM22,4h2v1h-2zM26,4h7v1h-7zM4,5h1v1h-1zM10,5h1v1h-1zM12,5h3v1h-3zM16,5h2v1h-2zM19,5h1v1h-1zM23,5h2v1h-2zM26,5h1v1h-1zM32,5h1v1h-1zM4,6h1v1h-1zM6,6h3v1h-3zM10,6h1v1h-1zM14,6h3v1h-3zM22,6h1v1h-1zM26,6h1v1h-1zM28,6h3v1h-3zM32,6h1v1h-1zM4,7h1v1h-1zM6,7h3v1h-3zM10,7h1v1h-1zM13,7h2v1h-2zM16,7h1v1h-1zM19,7h2v1h-2zM23,7h2v1h-2zM26,7h1v1h-1zM28,7h3v1h-3zM32,7h1v1h-1zM4,8h1v1h-1zM6,8h3v1h-3zM10,8h1v1h-1zM12,8h2v1h-2zM17,8h3v1h-3zM21,8h3v1h-3zM26,8h1v1h-1zM28,8h3v1h-3zM32,8h1v1h-1zM4,9h1v1h-1zM10,9h1v1h-1zM15,9h5v1h-5zM22,9h2v1h-2zM26,9h1v1h-1zM32,9h1v1h-1zM4,10h7v1h-7zM12,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM18,10h1v1h-1zM20,10h1v1h-1zM22,10h1v1h-1zM24,10h1v1h-1zM26,10h7v1h-7zM13,11h1v1h-1zM15,11h7v1h-7zM23,11h1v1h-1zM4,12h1v1h-1zM6,12h1v1h-1zM8,12h1v1h-1zM10,12h1v1h-1zM13,12h1v1h-1zM16,12h2v1h-2zM21,12h1v1h-1zM23,12h2v1h-2zM28,12h1v1h-1zM31,12h1v1h-1zM7,13h1v1h-1zM9,13h1v1h-1zM12,13h1v1h-1zM15,13h2v1h-2zM20,13h1v1h-1zM24,13h3v1h-3zM29,13h1v1h-1zM32,13h1v1h-1zM4,14h4v1h-4zM9,14h2v1h-2zM12,14h1v1h-1zM14,14h2v1h-2zM17,14h1v1h-1zM22,14h1v1h-1zM24,14h1v1h-1zM27,14h2v1h-2zM30,14h3v1h-3zM4,15h1v1h-1zM9,15h1v1h-1zM11,15h1v1h-1zM15,15h1v1h-1zM17,15h3v1h-3zM21,15h4v1h-4zM26,15h3v1h-3zM31,15h1v1h-1zM4,16h4v1h-4zM9,16h3v1h-3zM13,16h1v1h-1zM15,16h1v1h-1zM17,16h1v1h-1zM20,16h2v1h-2zM25,16h2v1h-2zM29,16h1v1h-1zM31,16h2v1h-2zM4,17h1v1h-1zM11,17h1v1h-1zM15,17h2v1h-2zM20,17h1v1h-1zM24,17h3v1h-3zM29,17h1v1h-1zM32,17h1v1h-1zM4,18h1v1h-1zM6,18h2v1h-2zM9,18h3v1h-3zM14,18h4v1h-4zM20,18h2v1h-2zM27,18h3v1h-3zM31,18h2v1h-2zM4,19h3v1h-3zM9,19h1v1h-1zM11,19h2v1h-2zM15,19h3v1h-3zM19,19h1v1h-1zM21,19h3v1h-3zM26,19h1v1h-1zM29,19h1v1h-1zM31,19h1v1h-1zM4,20h1v1h-1zM6,20h5v1h-5zM13,20h2v1h-2zM17,20h1v1h-1zM21,20h6v1h-6zM29,20h1v1h-1zM31,20h2v1h-2zM5,21h4v1h-4zM14,21h1v1h-1zM16,21h2v1h-2zM20,21h1v1h-1zM24,21h1v1h-1zM26,21h1v1h-1zM29,21h2v1h-2zM32,21h1v1h-1zM4,22h1v1h-1zM7,22h4v1h-4zM13,22h1v1h-1zM16,22h1v1h-1zM21,22h1v1h-1zM25,22h2v1h-2zM28,22h1v1h-1zM31,22h2v1h-2zM5,23h2v1h-2zM9,23h1v1h-1zM11,23h1v1h-1zM16,23h4v1h-4zM21,23h2v1h-2zM24,23h2v1h-2zM27,23h3v1h-3zM31,23h1v1h-1zM4,24h1v1h-1zM6,24h2v1h-2zM9,24h5v1h-5zM16,24h3v1h-3zM20,24h2v1h-2zM24,24h5v1h-5zM12,25h1v1h-1zM20,25h5v1h-5zM28,25h1v1h-1zM30,25h3v1h-3zM4,26h7v1h-7zM15,26h1v1h-1zM17,26h1v1h-1zM20,26h1v1h-1zM22,26h3v1h-3zM26,26h1v1h-1zM28,26h2v1h-2zM31,26h2v1h-2zM4,27h1v1h-1zM10,27h1v1h-1zM13,27h1v1h-1zM16,27h6v1h-6zM24,27h1v1h-1zM28,27h2v1h-2zM31,27h2v1h-2zM4,28h1v1h-1zM6,28h3v1h-3zM10,28h1v1h-1zM12,28h1v1h-1zM14,28h1v1h-1zM18,28h4v1h-4zM24,28h5v1h-5zM4,29h1v1h-1zM6,29h3v1h-3zM10,29h1v1h-1zM14,29h2v1h-2zM20,29h2v1h-2zM23,29h2v1h-2zM27,29h2v1h-2zM30,29h3v1h-3zM4,30h1v1h-1zM6,30h3v1h-3zM10,30h1v1h-1zM12,30h1v1h-1zM14,30h2v1h-2zM17,30h2v1h-2zM20,30h1v1h-1zM22,30h2v1h-2zM27,30h3v1h-3zM32,30h1v1h-1zM4,31h1v1h-1zM10,31h1v1h-1zM14,31h2v1h-2zM19,31h8v1h-8zM28,31h1v1h-1zM31,31h1v1h-1zM4,32h7v1h-7zM12,32h1v1h-1zM15,32h2v1h-2zM19,32h3v1h-3zM24,32h1v1h-1zM28,32h2v1h-2zM31,32h2v1h-2z';
 
@@ -98,7 +101,7 @@
       adminWrongPin: 'தவறான PIN! இயல்பு PIN: 639205',
       adminUnlockedMsg: 'நிர்வாகப் பகுதி திறக்கப்பட்டது',
       adminLockedMsg: 'நிர்வாகப் பகுதி பூட்டப்பட்டது',
-      adminDesc: 'இங்கிருந்து அறிவிப்புகள், பேருந்து நேரங்கள், தொடர்புகள், பள்ளிவாசல்கள் மற்றும் வேலை/வாடகை விளம்பரங்களைச் சேர்க்கலாம்.',
+      adminDesc: 'இங்கிருந்து அறிவிப்புகள், பேருந்து நேரங்கள், தொடர்புகள், பள்ளிவாசல்கள், புகார்கள் & Google Sheet இணைப்பை நிர்வகிக்கலாம்.',
       adminAddNotice: '+ அறிவிப்பு சேர்',
       adminAddBus: '+ பேருந்து சேர்',
       adminAddContact: '+ தொடர்பு சேர்',
@@ -174,11 +177,36 @@
       reportContactLbl: 'உங்கள் பெயர் / மொபைல் (விருப்பத்திற்குரியது)',
       reportContactPh: 'எ.கா: முஹம்மது • 98xxxxxxxx',
       reportSubmitBtn: '✅ புகார் பதிவு செய்',
-      reportWaBtn: '💬 WhatsApp',
+      reportSendingBtn: '⏳ அனுப்புகிறது...',
+      reportCopyBtn: '📋 நகலெடு',
+      reportCopied: 'புகார் விவரம் நகலெடுக்கப்பட்டது',
+      reportSheetHint: 'புகார்கள் நிர்வாகியின் தனிப்பட்ட Google Sheet-க்கு நேரடியாகச் செல்லும். இன்டர்நெட் இல்லையெனில் இந்தச் சாதனத்தில் சேமிக்கப்பட்டு பிறகு அனுப்பப்படும்.',
       reportNeedService: 'முதலில் ஒரு சேவையைத் தேர்ந்தெடுக்கவும்',
       reportNeedDetail: 'என்ன மாறி உள்ளது என்பதை எழுதுங்கள்',
       reportSavedOk: 'புகார் பதிவு செய்யப்பட்டது',
-      reportSavedNote: 'இந்தப் புகார் உங்கள் சாதனத்தின் (அமைப்பு → புகார்கள்) பகுதியில் சேமிக்கப்பட்டுள்ளது. நிர்வாகிக்கு நேரடியாக அனுப்ப WhatsApp பொத்தானைப் பயன்படுத்தலாம்.',
+      reportSyncedOk: 'புகார் Google Sheet-ல் வெற்றிகரமாகப் பதிவானது!',
+      reportSyncedBadge: '☁️ Sheet-ல் பதிவானது',
+      reportLocalBadge: '💾 சாதனத்தில் மட்டும்',
+      reportSavedNoteSynced: 'உங்கள் புகார் நிர்வாகியின் தனிப்பட்ட Google Sheet-க்கு வெற்றிகரமாக அனுப்பப்பட்டு, இச்சாதனத்திலும் (அமைப்பு → புகார்கள்) சேமிக்கப்பட்டுள்ளது.',
+      reportSavedNoteOffline: 'இப்போது Google Sheet இணைக்க முடியவில்லை (இன்டர்நெட் இல்லை); புகார் சாதனத்தில் சேமிக்கப்பட்டுள்ளது. இன்டர்நெட் வந்ததும் “Sheet-க்கு அனுப்பு” தட்டலாம்.',
+      reportSavedNoteNoUrl: 'Google Sheet Web App URL இன்னும் அமைக்கப்படவில்லை; எனவே இந்தப் புகார் இச்சாதனத்தில் (அமைப்பு → புகார்கள்) மட்டுமே சேமிக்கப்பட்டுள்ளது.',
+      reportSavedOfflineToast: 'இன்டர்நெட்/Sheet கிடைக்கவில்லை — சாதனத்தில் சேமிக்கப்பட்டது.',
+      reportSavedLocalToast: 'புகார் சாதனத்தில் சேமிக்கப்பட்டது.',
+      reportRetryBtn: '🔄 Sheet-க்கு அனுப்பு',
+      reportRetryDone: 'புகார் Google Sheet-ல் ஒத்திசைக்கப்பட்டது!',
+      reportRetryFail: 'அனுப்ப முடியவில்லை. இன்டர்நெட் / Sheet URL-ஐச் சரிபார்க்கவும்.',
+      reportRetryNoUrl: 'முதலில் அமைப்பு → Google Sheet பகுதியில் Web App URL-ஐச் சேர்க்கவும்.',
+      adminSheetBtn: '📊 Google Sheet',
+      adminSheetTitle: '📊 Google Sheet இணைப்பு & Live Sync',
+      adminSheetDesc: 'Apps Script Deploy செய்த /exec இணைப்பை இங்கே சேர்த்தால் இந்தச் சாதனத்தில் புகார்கள், பேருந்துகள் & அறிவிப்புகள் சோதிக்கப்படும். அனைத்து ஊர் பயனர்களுக்கும் செயல்பட இதே இணைப்பை app.js → REPORT_SHEET_URL-ல் சேர்த்து GitHub-ல் push செய்யவும்.',
+      adminSheetHardcodedNote: 'app.js-ல் REPORT_SHEET_URL நிரந்தரமாக அமைக்கப்பட்டுள்ளது. மாற்ற GitHub-ல் app.js கோப்பைப் புதுப்பிக்கவும்.',
+      adminSheetSaveBtn: '💾 URL சேமி & சோதி',
+      adminSheetSyncNowBtn: '🔄 Sheet புதுப்பி',
+      adminSheetClearBtn: 'நீக்கு',
+      adminSheetSaved: 'Google Sheet URL சேமிக்கப்பட்டது!',
+      adminSheetCleared: 'சோதனை Sheet URL நீக்கப்பட்டது.',
+      adminSheetSynced: 'Google Sheet தரவு புதுப்பிக்கப்பட்டது!',
+      adminSheetInvalid: 'சரியான https://script.google.com/.../exec இணைப்பை உள்ளிடவும்.',
       reportNewBtn: '+ மற்றொரு புகார்',
       reportAdminBtn: '📋 புகார்கள்',
       reportAdminTitle: '📋 பதிவு செய்யப்பட்ட புகார்கள்',
@@ -295,7 +323,7 @@
       adminWrongPin: 'Incorrect PIN! Default PIN: 639205',
       adminUnlockedMsg: 'Admin unlocked',
       adminLockedMsg: 'Admin locked',
-      adminDesc: 'Add notices, bus timings, contacts, masjids, or jobs/rentals, export CSV, print A4 sheets, or change Admin PIN.',
+      adminDesc: 'Manage notices, buses, contacts, masjids, jobs/rentals, submitted reports, and your Google Sheet connection.',
       adminAddNotice: '+ Add Notice',
       adminAddBus: '+ Add Bus',
       adminAddContact: '+ Add Contact',
@@ -371,11 +399,36 @@
       reportContactLbl: 'Your Name / Mobile (Optional)',
       reportContactPh: 'e.g. Name • 98xxxxxxxx',
       reportSubmitBtn: '✅ Submit Report',
-      reportWaBtn: '💬 WhatsApp',
+      reportSendingBtn: '⏳ Sending...',
+      reportCopyBtn: '📋 Copy Text',
+      reportCopied: 'Report details copied',
+      reportSheetHint: 'Reports go directly to the admin’s private Google Sheet. If offline, they are saved safely on this device and retried later.',
       reportNeedService: 'Please select a service first',
       reportNeedDetail: 'Please write what has changed',
       reportSavedOk: 'Report saved successfully',
-      reportSavedNote: 'Saved on this device under Settings → Reports. Tap WhatsApp below to send it directly to the town admin.',
+      reportSyncedOk: 'Report saved to Google Sheet!',
+      reportSyncedBadge: '☁️ Saved to Sheet',
+      reportLocalBadge: '💾 Device Only',
+      reportSavedNoteSynced: 'Your report was sent privately to the admin’s Google Sheet and also stored on this device under Settings → Reports.',
+      reportSavedNoteOffline: 'Could not reach Google Sheet right now; saved safely on this device. Tap “Send to Sheet” once back online.',
+      reportSavedNoteNoUrl: 'Google Sheet Web App URL is not set yet, so this report is saved only on this device under Settings → Reports.',
+      reportSavedOfflineToast: 'Sheet unreachable — saved on this device.',
+      reportSavedLocalToast: 'Report saved on this device.',
+      reportRetryBtn: '🔄 Send to Sheet',
+      reportRetryDone: 'Report synced to Google Sheet!',
+      reportRetryFail: 'Unable to send. Check internet or Sheet URL.',
+      reportRetryNoUrl: 'Please set your Google Sheet Web App URL in Settings → Google Sheet first.',
+      adminSheetBtn: '📊 Google Sheet',
+      adminSheetTitle: '📊 Google Sheet Connection & Live Sync',
+      adminSheetDesc: 'Paste your deployed Apps Script /exec URL here to test on this device. For all town users, also paste the same URL into REPORT_SHEET_URL in app.js and push to GitHub.',
+      adminSheetHardcodedNote: 'REPORT_SHEET_URL is configured directly in app.js. Update app.js on GitHub to change it.',
+      adminSheetSaveBtn: '💾 Save & Test URL',
+      adminSheetSyncNowBtn: '🔄 Sync Now',
+      adminSheetClearBtn: 'Clear',
+      adminSheetSaved: 'Google Sheet URL saved!',
+      adminSheetCleared: 'Test Sheet URL cleared.',
+      adminSheetSynced: 'Live data synced from Google Sheet!',
+      adminSheetInvalid: 'Enter a valid https://script.google.com/.../exec URL.',
       reportNewBtn: '+ New Report',
       reportAdminBtn: '📋 Reports',
       reportAdminTitle: '📋 Submitted Reports',
@@ -632,6 +685,7 @@
     hijriOffset: 0,
     festFilter: 'upcoming',
     reports: [],
+    sheetUrl: '',
     adminPin: '639205'
   };
 
@@ -639,6 +693,9 @@
   let adminUnlocked = false;
   const VALID_TABS = ['home', 'buses', 'directory', 'town', 'admin'];
   let remoteBuses = null;
+  let sheetBuses = null;
+  let sheetNotices = [];
+  let reportSubmitting = false;
   let modalHistoryPushed = false;
   let hasHomeInHistory = false;
   let reportDraft = null;
@@ -685,6 +742,7 @@
         tasbeehPreset: state.tasbeehPreset,
         hijriOffset: state.hijriOffset,
         reports: state.reports,
+        sheetUrl: state.sheetUrl,
         adminPin: state.adminPin
       }));
     } catch (e) {}
@@ -705,7 +763,9 @@
   }
 
   function getAllBuses() {
-    const base = Array.isArray(remoteBuses) && remoteBuses.length ? remoteBuses : DEFAULT_BUSES;
+    const base = (Array.isArray(sheetBuses) && sheetBuses.length)
+      ? sheetBuses
+      : (Array.isArray(remoteBuses) && remoteBuses.length ? remoteBuses : DEFAULT_BUSES);
     return (state.customBuses || []).concat(base);
   }
 
@@ -1397,18 +1457,128 @@
     if (cEl) reportDraft.reporter = cEl.value;
   }
 
-  function buildReportWaText(r) {
+  function getEffectiveSheetUrl() {
+    const hardcoded = String(REPORT_SHEET_URL || '').trim();
+    if (hardcoded) return hardcoded;
+    return String(state.sheetUrl || '').trim();
+  }
+
+  function isValidAppsScriptUrl(url) {
+    return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec(\?.*)?$/.test(String(url || '').trim());
+  }
+
+  function buildReportPlainText(r) {
+    const isTa = state.lang === 'ta';
     const lines = [
-      '🚩 Pallapatti One — ' + (state.lang === 'ta' ? 'புகார் / தகவல் திருத்தம்' : 'Report / Update'),
+      '🚩 Pallapatti One — ' + (isTa ? 'புகார் / தகவல் திருத்தம்' : 'Report / Update'),
       'Ref: ' + (r.ref || '-'),
-      'சேவை: ' + (r.catLabel || r.catKey || '-') + (r.itemLabel ? ' → ' + r.itemLabel : ''),
-      'மாற்றம்: ' + (r.reasonLabel || '-'),
-      'விவரம்: ' + (r.details || '-')
+      (isTa ? 'சேவை: ' : 'Service: ') + (r.catLabel || r.catKey || '-') + (r.itemLabel ? ' → ' + r.itemLabel : ''),
+      (isTa ? 'மாற்றம்: ' : 'Change: ') + (r.reasonLabel || '-'),
+      (isTa ? 'விவரம்: ' : 'Details: ') + (r.details || '-')
     ];
-    if (r.newValue) lines.push('புதிய தகவல்: ' + r.newValue);
-    if (r.reporter) lines.push('தொடர்பு: ' + r.reporter);
+    if (r.newValue) lines.push((isTa ? 'புதிய தகவல்: ' : 'New Value: ') + r.newValue);
+    if (r.reporter) lines.push((isTa ? 'தொடர்பு: ' : 'Contact: ') + r.reporter);
     lines.push('App: ' + LIVE_URL);
-    return encodeURIComponent(lines.join('\n'));
+    return lines.join('\n');
+  }
+
+  function copyTextSyncFirst(text) {
+    let copied = false;
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      copied = Boolean(document.execCommand && document.execCommand('copy'));
+      document.body.removeChild(ta);
+    } catch (e) {}
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text).catch(function () {});
+      copied = true;
+    }
+    return copied;
+  }
+
+  function sendReportToSheet(rec, honeypotVal) {
+    const url = getEffectiveSheetUrl();
+    if (!url) return Promise.resolve({ ok: false, reason: 'no_url' });
+    if (typeof fetch !== 'function') return Promise.resolve({ ok: false, reason: 'no_fetch' });
+
+    const payload = {
+      ref: rec.ref,
+      catKey: rec.catKey,
+      catLabel: rec.catLabel,
+      itemId: rec.itemId,
+      itemLabel: rec.itemLabel,
+      reasonKey: rec.reasonKey,
+      reasonLabel: rec.reasonLabel,
+      details: rec.details,
+      newValue: rec.newValue,
+      reporter: rec.reporter,
+      createdAt: rec.createdAt,
+      token: REPORT_SHEET_TOKEN || '',
+      website: honeypotVal || ''
+    };
+
+    // Content-Type: text/plain avoids CORS OPTIONS preflight blocked by Apps Script
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    })
+      .then(function (res) {
+        if (!res.ok) return { ok: false, reason: 'http_' + res.status };
+        return res.json().then(function (data) {
+          return data && data.ok ? { ok: true, data: data } : { ok: false, reason: (data && data.error) || 'api_error' };
+        }).catch(function () {
+          return { ok: false, reason: 'bad_json' };
+        });
+      })
+      .catch(function () {
+        return { ok: false, reason: 'network' };
+      });
+  }
+
+  function syncPendingReportsToSheet() {
+    const url = getEffectiveSheetUrl();
+    if (!url || !navigator.onLine) return;
+    const pending = (state.reports || []).filter(function (r) { return !r.synced; });
+    if (!pending.length) return;
+    pending.slice(0, 5).forEach(function (rec) {
+      sendReportToSheet(rec, '').then(function (res) {
+        if (!res.ok) return;
+        state.reports = (state.reports || []).map(function (item) {
+          return item.id === rec.id ? Object.assign({}, item, { synced: true }) : item;
+        });
+        saveState();
+        renderAdminState();
+      });
+    });
+  }
+
+  function renderSheetConfigModal() {
+    const hardcoded = Boolean(String(REPORT_SHEET_URL || '').trim());
+    const currentUrl = getEffectiveSheetUrl();
+    const note = hardcoded ? t('adminSheetHardcodedNote') : t('adminSheetDesc');
+    const html =
+      '<div class="rpt-form">' +
+        '<p class="rpt-subtitle">' + escapeHtml(note) + '</p>' +
+        '<form id="sheetConfigForm" class="rpt-form">' +
+          '<input id="sheetUrlInput" class="search-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" value="' + escapeHtml(currentUrl) + '" ' + (hardcoded ? 'readonly' : '') + ' />' +
+          '<div class="rpt-actions">' +
+            (hardcoded ? '' : '<button class="prayer-btn" type="submit">' + escapeHtml(t('adminSheetSaveBtn')) + '</button>') +
+            '<button class="btn-sm primary" type="button" data-action="sync-sheet-now">' + escapeHtml(t('adminSheetSyncNowBtn')) + '</button>' +
+            (!hardcoded && state.sheetUrl ? '<button class="btn-sm danger" type="button" data-action="clear-sheet-url">' + escapeHtml(t('adminSheetClearBtn')) + '</button>' : '') +
+          '</div>' +
+        '</form>' +
+        '<p class="rpt-sheet-hint">' + (currentUrl ? '✅ URL Active' : '⚠️ URL Empty — Device-only mode') + '</p>' +
+      '</div>';
+    openModal(t('adminSheetTitle'), html);
   }
 
   function renderReportModal() {
@@ -1502,12 +1672,13 @@
           '<input id="reportNewValue" class="search-input" type="text" placeholder="' + escapeHtml(t('reportNewValPh')) + '" value="' + escapeHtml(reportDraft.newValue) + '" />' +
           '<label class="rpt-label" for="reportContact">' + escapeHtml(t('reportContactLbl')) + '</label>' +
           '<input id="reportContact" class="search-input" type="text" placeholder="' + escapeHtml(t('reportContactPh')) + '" value="' + escapeHtml(reportDraft.reporter) + '" />' +
+          '<input id="reportWebsite" class="rpt-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />' +
         '</div>' +
 
         '<div class="rpt-actions">' +
-          '<button class="prayer-btn" type="submit">' + escapeHtml(t('reportSubmitBtn')) + '</button>' +
-          '<button class="btn-sm wa" type="button" data-action="rpt-send-wa">' + escapeHtml(t('reportWaBtn')) + '</button>' +
+          '<button id="reportSubmitBtn" class="prayer-btn" type="submit">' + escapeHtml(t('reportSubmitBtn')) + '</button>' +
         '</div>' +
+        '<p class="rpt-sheet-hint">' + escapeHtml(t('reportSheetHint')) + '</p>' +
       '</form>';
 
     const modalCardEl = document.querySelector('.modal-card');
@@ -1523,22 +1694,29 @@
     if (newWrapEl && prevWrapScroll) newWrapEl.scrollTop = prevWrapScroll;
   }
 
-  function renderReportConfirm(rec) {
-    const waHref = 'https://wa.me/?text=' + buildReportWaText(rec);
+  function renderReportConfirm(rec, syncReason) {
+    const synced = Boolean(rec.synced);
+    const pillCls = synced ? 'rpt-sync-pill synced' : 'rpt-sync-pill';
+    const pillText = synced ? t('reportSyncedBadge') : t('reportLocalBadge');
+    const noteText = synced
+      ? t('reportSavedNoteSynced')
+      : (syncReason === 'no_url' ? t('reportSavedNoteNoUrl') : t('reportSavedNoteOffline'));
     const html =
       '<div class="rpt-confirm-card">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
-          '<strong>✅ ' + escapeHtml(t('reportSavedOk')) + '</strong>' +
+          '<strong>✅ ' + escapeHtml(synced ? t('reportSyncedOk') : t('reportSavedOk')) + '</strong>' +
           '<span class="rpt-ref-badge">' + escapeHtml(rec.ref) + '</span>' +
         '</div>' +
+        '<div><span class="' + pillCls + '">' + escapeHtml(pillText) + '</span></div>' +
         '<div class="rpt-summary-row"><strong>' + escapeHtml(t('reportStep1')) + ':</strong> ' + escapeHtml(rec.catLabel + ' → ' + rec.itemLabel) + '</div>' +
         '<div class="rpt-summary-row"><strong>' + escapeHtml(t('reportStep2')) + ':</strong> ' + escapeHtml(rec.reasonLabel) + '</div>' +
         '<div class="rpt-summary-row"><strong>' + escapeHtml(t('reportStep3')) + ':</strong> ' + escapeHtml(rec.details) + '</div>' +
         (rec.newValue ? '<div class="rpt-summary-row"><strong>' + escapeHtml(t('reportNewValLbl')) + ':</strong> ' + escapeHtml(rec.newValue) + '</div>' : '') +
         (rec.reporter ? '<div class="rpt-summary-row"><strong>' + escapeHtml(t('reportContactLbl')) + ':</strong> ' + escapeHtml(rec.reporter) + '</div>' : '') +
-        '<p style="margin:4px 0 0 0;font-size:0.76rem;color:var(--muted);">' + escapeHtml(t('reportSavedNote')) + '</p>' +
+        '<p style="margin:4px 0 0 0;font-size:0.76rem;color:var(--muted);">' + escapeHtml(noteText) + '</p>' +
         '<div class="rpt-actions" style="margin-top:6px;">' +
-          '<a class="btn-sm wa" href="' + waHref + '" target="_blank" rel="noopener">' + escapeHtml(t('reportWaBtn')) + '</a>' +
+          (!synced && getEffectiveSheetUrl() ? '<button class="btn-sm primary" type="button" data-action="rpt-retry-sync" data-id="' + escapeHtml(rec.id) + '">' + escapeHtml(t('reportRetryBtn')) + '</button>' : '') +
+          '<button class="btn-sm copy-rpt" type="button" data-action="rpt-copy-text" data-id="' + escapeHtml(rec.id) + '">' + escapeHtml(t('reportCopyBtn')) + '</button>' +
           '<button class="btn-sm primary" type="button" data-action="open-report">' + escapeHtml(t('reportNewBtn')) + '</button>' +
         '</div>' +
       '</div>';
@@ -1553,12 +1731,15 @@
     }
     const cards = list.map(function (r) {
       const done = Boolean(r.resolved);
-      const waHref = 'https://wa.me/?text=' + buildReportWaText(r);
+      const synced = Boolean(r.synced);
       return (
         '<div class="rpt-admin-card' + (done ? ' resolved' : '') + '">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
             '<span class="rpt-ref-badge">' + escapeHtml(r.ref) + '</span>' +
-            '<span class="rpt-status-pill' + (done ? ' done' : '') + '">' + escapeHtml(done ? t('reportResolved') : t('reportPending')) + '</span>' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">' +
+              '<span class="rpt-sync-pill' + (synced ? ' synced' : '') + '">' + escapeHtml(synced ? t('reportSyncedBadge') : t('reportLocalBadge')) + '</span>' +
+              '<span class="rpt-status-pill' + (done ? ' done' : '') + '">' + escapeHtml(done ? t('reportResolved') : t('reportPending')) + '</span>' +
+            '</div>' +
           '</div>' +
           '<div class="rpt-summary-row"><strong>' + escapeHtml((r.catLabel || '') + (r.itemLabel ? ' → ' + r.itemLabel : '')) + '</strong></div>' +
           '<div class="rpt-summary-row" style="color:var(--primary);font-weight:700;">' + escapeHtml(r.reasonLabel || '') + '</div>' +
@@ -1567,7 +1748,8 @@
           '<div style="font-size:0.7rem;color:var(--muted);">' + escapeHtml(r.createdAt || '') + (r.reporter ? ' • ' + escapeHtml(r.reporter) : '') + '</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">' +
             '<button class="btn-sm primary" type="button" data-action="rpt-toggle-resolve" data-id="' + escapeHtml(r.id) + '">' + escapeHtml(done ? t('reportReopen') : t('reportMarkDone')) + '</button>' +
-            '<a class="btn-sm wa" href="' + waHref + '" target="_blank" rel="noopener">💬</a>' +
+            (!synced ? '<button class="btn-sm" type="button" data-action="rpt-retry-sync" data-id="' + escapeHtml(r.id) + '" title="Send to Sheet">🔄</button>' : '') +
+            '<button class="btn-sm" type="button" data-action="rpt-copy-text" data-id="' + escapeHtml(r.id) + '" title="Copy">📋</button>' +
             '<button class="btn-sm danger" type="button" data-action="rpt-delete" data-id="' + escapeHtml(r.id) + '" aria-label="Delete">✕</button>' +
           '</div>' +
         '</div>'
@@ -1616,7 +1798,8 @@
       newValue: (reportDraft.newValue || '').trim(),
       reporter: (reportDraft.reporter || '').trim(),
       createdAt: ts,
-      resolved: false
+      resolved: false,
+      synced: false
     };
   }
 
@@ -1765,7 +1948,9 @@
       : 'margin:4px 0 0 0;font-size:0.84rem;color:var(--muted);';
     const rightHtml = o.isDefault
       ? '<span class="pin-badge">639205</span>'
-      : '<button class="btn-sm danger" type="button" data-action="delete-notice" data-index="' + o.index + '" aria-label="Delete">✕</button>';
+      : (o.isSheet
+          ? '<span class="pin-badge">LIVE</span>'
+          : '<button class="btn-sm danger" type="button" data-action="delete-notice" data-index="' + o.index + '" aria-label="Delete">✕</button>');
 
     return (
       '<div class="notice-box">' +
@@ -1807,8 +1992,12 @@
     const defTitle = BUILD_TAG + ' • ' + APP_VERSION;
     const defBody = APP_VERSION + ' — ' + t('noticeBody');
     const customList = state.notices || [];
+    const liveList = Array.isArray(sheetNotices) ? sheetNotices : [];
 
     const buildGroup = function (isClone) {
+      const liveHtml = liveList.map(function (n) {
+        return buildNoticeItemHtml(n.title || '', n.body || '', { isDefault: false, isSheet: true });
+      }).join('');
       const customHtml = customList.map(function (n, idx) {
         return buildNoticeItemHtml(n.title, n.body, { isDefault: false, index: idx });
       }).join('');
@@ -1816,7 +2005,7 @@
         isDefault: true,
         isPrimaryDefault: !isClone
       });
-      return customHtml + defHtml;
+      return liveHtml + customHtml + defHtml;
     };
 
     primary.innerHTML = buildGroup(false);
@@ -1929,6 +2118,7 @@
     setText('adminAddContactBtn', t('adminAddContact'));
     setText('adminAddMasjidBtn', t('adminAddMasjid'));
     setText('adminAddJobBtn', t('adminAddJob'));
+    setText('adminSheetBtn', t('adminSheetBtn'));
     setText('adminCsvBtn', t('adminCsv'));
     setText('adminPrintBtn', t('adminPrint'));
     setText('adminChangePinBtn', t('adminChangePin'));
@@ -2649,11 +2839,66 @@
         renderReportModal();
         break;
       }
-      case 'rpt-send-wa': {
-        const rec = buildValidatedReportRecord();
+      case 'rpt-copy-text': {
+        const id = target.getAttribute('data-id');
+        const rec = (state.reports || []).find(function (r) { return r.id === id; });
         if (!rec) break;
-        const waUrl = 'https://wa.me/?text=' + buildReportWaText(rec);
-        window.open(waUrl, '_blank', 'noopener');
+        copyTextSyncFirst(buildReportPlainText(rec));
+        showToast(t('reportCopied'));
+        break;
+      }
+      case 'rpt-retry-sync': {
+        const id = target.getAttribute('data-id');
+        const rec = (state.reports || []).find(function (r) { return r.id === id; });
+        if (!rec) break;
+        if (!getEffectiveSheetUrl()) {
+          showToast(t('reportRetryNoUrl'));
+          break;
+        }
+        target.disabled = true;
+        sendReportToSheet(rec, '').then(function (res) {
+          target.disabled = false;
+          if (res.ok) {
+            state.reports = (state.reports || []).map(function (item) {
+              return item.id === rec.id ? Object.assign({}, item, { synced: true }) : item;
+            });
+            saveState();
+            renderAdminState();
+            showToast(t('reportRetryDone'));
+            const modalTitleEl = document.getElementById('modalTitle');
+            if (modalTitleEl && modalTitleEl.textContent === t('reportAdminTitle')) {
+              renderReportsAdminModal();
+            } else {
+              const updated = (state.reports || []).find(function (item) { return item.id === rec.id; });
+              if (updated) renderReportConfirm(updated, 'ok');
+            }
+          } else {
+            showToast(t('reportRetryFail'));
+          }
+        });
+        break;
+      }
+      case 'config-sheet': {
+        renderSheetConfigModal();
+        break;
+      }
+      case 'sync-sheet-now': {
+        if (!getEffectiveSheetUrl()) {
+          showToast(t('reportRetryNoUrl'));
+          break;
+        }
+        syncRemoteFromSheet(true);
+        syncPendingReportsToSheet();
+        break;
+      }
+      case 'clear-sheet-url': {
+        state.sheetUrl = '';
+        sheetBuses = null;
+        sheetNotices = [];
+        saveState();
+        renderAll();
+        renderSheetConfigModal();
+        showToast(t('adminSheetCleared'));
         break;
       }
       case 'view-reports': {
@@ -3020,16 +3265,57 @@
           renderJobsModal();
           showToast(t('jobAdded'));
         }
+      } else if (e.target.id === 'sheetConfigForm') {
+        e.preventDefault();
+        const inp = document.getElementById('sheetUrlInput');
+        const val = inp ? inp.value.trim() : '';
+        if (!isValidAppsScriptUrl(val)) {
+          showToast(t('adminSheetInvalid'));
+          return;
+        }
+        state.sheetUrl = val;
+        saveState();
+        showToast(t('adminSheetSaved'));
+        renderSheetConfigModal();
+        syncRemoteFromSheet(true);
+        syncPendingReportsToSheet();
       } else if (e.target.id === 'reportForm') {
         e.preventDefault();
+        if (reportSubmitting) return;
+        const hpEl = document.getElementById('reportWebsite');
+        const hpVal = hpEl ? hpEl.value : '';
         const rec = buildValidatedReportRecord();
         if (!rec) return;
+
+        reportSubmitting = true;
+        const submitBtn = document.getElementById('reportSubmitBtn');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = t('reportSendingBtn');
+        }
+
+        // Save locally first so no report is ever lost offline
         state.reports = state.reports || [];
         state.reports.unshift(rec);
         saveState();
         renderAdminState();
-        renderReportConfirm(rec);
-        showToast(t('reportSavedOk'));
+
+        sendReportToSheet(rec, hpVal).then(function (res) {
+          reportSubmitting = false;
+          if (res.ok) {
+            state.reports = (state.reports || []).map(function (item) {
+              return item.id === rec.id ? Object.assign({}, item, { synced: true }) : item;
+            });
+            saveState();
+            renderAdminState();
+            const syncedRec = Object.assign({}, rec, { synced: true });
+            renderReportConfirm(syncedRec, 'ok');
+            showToast(t('reportSyncedOk'));
+          } else {
+            renderReportConfirm(rec, res.reason);
+            showToast(res.reason === 'no_url' ? t('reportSavedLocalToast') : t('reportSavedOfflineToast'));
+          }
+        });
       }
     });
 
@@ -3091,6 +3377,32 @@
       .catch(function () {});
   }
 
+  function syncRemoteFromSheet(showFeedback) {
+    const url = getEffectiveSheetUrl();
+    if (!url || typeof fetch !== 'function') return;
+    const sep = url.indexOf('?') === -1 ? '?' : '&';
+    fetch(url + sep + 'action=public&t=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        if (!data || !data.ok) {
+          if (showFeedback) showToast(t('reportRetryFail'));
+          return;
+        }
+        if (Array.isArray(data.buses) && data.buses.length) {
+          sheetBuses = data.buses;
+          renderBuses();
+        }
+        if (Array.isArray(data.notices)) {
+          sheetNotices = data.notices;
+          renderNotices();
+        }
+        if (showFeedback) showToast(t('adminSheetSynced'));
+      })
+      .catch(function () {
+        if (showFeedback) showToast(t('reportRetryFail'));
+      });
+  }
+
   function init() {
     bindEvents();
     renderAll();
@@ -3100,6 +3412,12 @@
     safeReplaceState({ tab: initialTab, modal: false }, '#' + initialTab);
     applyTabUI(initialTab);
     syncRemoteBuses();
+    syncRemoteFromSheet(false);
+    syncPendingReportsToSheet();
+    window.addEventListener('online', function () {
+      syncRemoteFromSheet(false);
+      syncPendingReportsToSheet();
+    });
 
     setInterval(function () {
       renderBuses();
