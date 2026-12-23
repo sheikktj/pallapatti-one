@@ -9,7 +9,7 @@
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const AURORA_KEY = 'p1_soft_aurora_v1';
   const EXTRA_SVC_CACHE_KEY = 'p1_extra_services_v1';
-  const APP_BUILD_VERSION = 'clay-v15-u21';
+  const APP_BUILD_VERSION = 'clay-v15-u22';
   const UPD_CHIME_KEY = 'p1_upd_chime_ver_v1';
   const APP_URL = 'https://sheikktj.github.io/pallapatti-one/';
 
@@ -415,6 +415,7 @@
         if (Array.isArray(data.halls)) extraSvcData.halls = data.halls;
         if (Array.isArray(data.decor)) extraSvcData.decor = data.decor;
         try { localStorage.setItem(EXTRA_SVC_CACHE_KEY, JSON.stringify(extraSvcData)); } catch (e) {}
+        updateDirectoryExtraStripTexts();
         if (activeExtraSvcKey) renderExtraSvcList();
       }
       const notices = Array.isArray(data.notices) ? data.notices : [];
@@ -1629,6 +1630,7 @@
         if (Array.isArray(d.decor) && d.decor.length) { extraSvcData.decor = d.decor; updated = true; }
         if (updated) {
           try { localStorage.setItem(EXTRA_SVC_CACHE_KEY, JSON.stringify(extraSvcData)); } catch (e) {}
+          updateDirectoryExtraStripTexts();
           if (activeExtraSvcKey) renderExtraSvcList();
         }
       })
@@ -2051,6 +2053,186 @@
     }
   }
 
+
+  // --- Directory Tab Integration for Cooks, Marriage Halls & Decor/Catering (u22) ---
+  function findDirectoryContainer() {
+    const directSelectors = [
+      '#view-directory', '#directoryView', '#tab-directory', '#sec-directory',
+      '#directorySection', '#page-directory', '[data-view="directory"]', '[data-page="directory"]'
+    ];
+    for (const sel of directSelectors) {
+      const el = document.querySelector(sel);
+      if (el && !el.closest('#p1SettingsView') && !el.closest('#p1ExtraSvcView')) return el;
+    }
+
+    // Fallback: locate a section/div with "dir" in id that is NOT Home/Buses/Settings
+    const byId = Array.from(document.querySelectorAll('section[id*="dir" i], div[id*="dir" i], main[id*="dir" i]')).filter(el => {
+      if (el.closest('#p1SettingsView') || el.closest('#p1ExtraSvcView') || el.id === 'p1DirExtraBar') return false;
+      if (el.querySelector('#p1TileCooks') || el.querySelector('#p1InstallSosBar')) return false;
+      return true;
+    });
+    if (byId.length) {
+      // Pick the outermost section-level directory container
+      const top = byId.find(el => !el.parentElement || !byId.includes(el.parentElement));
+      if (top) return top;
+    }
+
+    // Secondary fallback: find a tab panel containing a search input + directory keywords (Doctors/Shops/Masjids)
+    const panels = Array.from(document.querySelectorAll('section, div[class*="view" i], div[class*="tab" i], div[class*="page" i]')).filter(el => {
+      if (el.closest('#p1SettingsView') || el.closest('#p1ExtraSvcView') || el.id === 'p1DirExtraBar') return false;
+      if (el.querySelector('#p1TileCooks') || el.querySelector('#p1InstallSosBar')) return false;
+      if (!el.querySelector('input[type="search"], input[type="text"]')) return false;
+      const txt = (el.textContent || '').toLowerCase();
+      return (txt.includes('doctors') || txt.includes('மருத்துவர்')) && (txt.includes('shops') || txt.includes('கடை'));
+    });
+    return panels[0] || null;
+  }
+
+  function renderDirExtraMatches(queryStr) {
+    const resBox = document.getElementById('p1DirExtraResults');
+    if (!resBox) return;
+    const q = String(queryStr || '').trim().toLowerCase();
+    const ta = isTamilMode();
+
+    const catKeywords = {
+      cooks: ['cook', 'cooks', 'biryani', 'chef', 'சமையல்', 'சமையல்காரர்', 'பிரியாணி'],
+      halls: ['hall', 'halls', 'marriage', 'mandapam', 'wedding', 'திருமண', 'மண்டபம்'],
+      decor: ['decor', 'catering', 'pandhal', 'stage', 'light', 'அலங்காரம்', 'கேட்டரிங்', 'பந்தல்']
+    };
+
+    ['cooks', 'halls', 'decor'].forEach(key => {
+      const chip = document.getElementById('p1DirChip_' + key);
+      if (!chip) return;
+      const isCatHit = q.length >= 2 && catKeywords[key].some(k => k.includes(q) || q.includes(k));
+      chip.classList.toggle('p1-dir-match', isCatHit);
+    });
+
+    if (q.length < 2) {
+      resBox.innerHTML = '';
+      resBox.style.display = 'none';
+      return;
+    }
+
+    const hits = [];
+    ['cooks', 'halls', 'decor'].forEach(key => {
+      const meta = EXTRA_SVC_META[key];
+      const list = Array.isArray(extraSvcData[key]) ? extraSvcData[key] : [];
+      list.forEach(it => {
+        const blob = `${it.nameTa || ''} ${it.nameEn || ''} ${it.name || ''} ${it.area || ''} ${it.specialty || ''} ${it.phone || ''}`.toLowerCase();
+        if (blob.includes(q)) {
+          hits.push({ key, meta, item: it });
+        }
+      });
+    });
+
+    if (!hits.length) {
+      resBox.innerHTML = '';
+      resBox.style.display = 'none';
+      return;
+    }
+
+    resBox.style.display = 'grid';
+    resBox.innerHTML = hits.slice(0, 6).map(h => {
+      const it = h.item;
+      const title = (ta ? (it.nameTa || it.name || it.nameEn) : (it.nameEn || it.name || it.nameTa)) || '-';
+      const catLbl = ta ? h.meta.ta : h.meta.en;
+      const sub = [catLbl, it.area || '', it.phone || ''].filter(Boolean).join(' • ');
+      return `
+        <button type="button" class="p1-dir-ex-hit" data-open-esvc="${h.key}">
+          <div>
+            <div class="p1-dir-ex-hit-name">${escapeHtml(title)}</div>
+            <div class="p1-dir-ex-hit-meta">${escapeHtml(sub)}</div>
+          </div>
+          <span class="p1-dir-ex-hit-go">${ta ? 'திற' : 'Open'}</span>
+        </button>
+      `;
+    }).join('');
+
+    resBox.querySelectorAll('[data-open-esvc]').forEach(btn => {
+      btn.addEventListener('click', () => openExtraServiceView(btn.getAttribute('data-open-esvc')));
+    });
+  }
+
+  function updateDirectoryExtraStripTexts() {
+    const bar = document.getElementById('p1DirExtraBar');
+    if (!bar) return;
+    const ta = isTamilMode();
+    const head = document.getElementById('p1DirExHeadTitle');
+    const nextHead = ta ? '✨ சமையல், மண்டபம் & அலங்காரம்' : '✨ Cooks, Halls & Decor';
+    if (head && head.textContent !== nextHead) head.textContent = nextHead;
+
+    ['cooks', 'halls', 'decor'].forEach(key => {
+      const meta = EXTRA_SVC_META[key];
+      const lbl = document.querySelector(`#p1DirChip_${key} .p1-dir-ex-lbl`);
+      const cnt = document.querySelector(`#p1DirChip_${key} .p1-dir-ex-cnt`);
+      const nextLbl = ta ? meta.ta : meta.en;
+      if (lbl && lbl.textContent !== nextLbl) lbl.textContent = nextLbl;
+      if (cnt) {
+        const n = Array.isArray(extraSvcData[key]) ? extraSvcData[key].length : 0;
+        const cntTxt = n > 0 ? String(n) : (ta ? 'புதியது' : 'New');
+        if (cnt.textContent !== cntTxt) cnt.textContent = cntTxt;
+      }
+    });
+  }
+
+  function ensureDirectoryExtraStrip() {
+    const dirContainer = findDirectoryContainer();
+    if (!dirContainer) {
+      updateDirectoryExtraStripTexts();
+      return;
+    }
+
+    let bar = document.getElementById('p1DirExtraBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'p1DirExtraBar';
+      bar.innerHTML = `
+        <div class="p1-dir-ex-head">
+          <span id="p1DirExHeadTitle">✨ சமையல், மண்டபம் & அலங்காரம்</span>
+        </div>
+        <div class="p1-dir-ex-grid">
+          ${['cooks', 'halls', 'decor'].map(key => {
+            const meta = EXTRA_SVC_META[key];
+            return `
+              <button type="button" id="p1DirChip_${key}" class="p1-dir-ex-chip" data-dir-esvc="${key}">
+                <span class="p1-dir-ex-ico">${meta.svg}</span>
+                <span class="p1-dir-ex-lbl">${isTamilMode() ? meta.ta : meta.en}</span>
+                <span class="p1-dir-ex-cnt">New</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <div id="p1DirExtraResults" class="p1-dir-ex-results" style="display:none;"></div>
+      `;
+
+      bar.querySelectorAll('[data-dir-esvc]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openExtraServiceView(btn.getAttribute('data-dir-esvc'));
+        });
+      });
+    }
+
+    // Place cleanly right below the directory search bar if found, else near top of directory container
+    const searchInput = dirContainer.querySelector('input[type="search"], input[type="text"]');
+    if (searchInput && !searchInput.dataset.p1DirHooked) {
+      searchInput.dataset.p1DirHooked = '1';
+      searchInput.addEventListener('input', () => renderDirExtraMatches(searchInput.value));
+    }
+
+    if (!dirContainer.contains(bar)) {
+      const searchWrap = searchInput ? (searchInput.closest('.search-wrap, .search-box, .input-wrap, div') || searchInput) : null;
+      if (searchWrap && searchWrap.parentElement === dirContainer) {
+        searchWrap.insertAdjacentElement('afterend', bar);
+      } else {
+        dirContainer.insertBefore(bar, dirContainer.firstChild);
+      }
+    }
+
+    updateDirectoryExtraStripTexts();
+  }
+
   function applyUserOnlyPatch() {
     if ((location.hash || '').toLowerCase().includes('admin')) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -2102,6 +2284,7 @@
     ensureUpdateBannerOnHome();
     hideQiblaSection();
     ensureExtraServiceTiles();
+    ensureDirectoryExtraStrip();
     injectSettingsNavButton();
 
     const view = document.getElementById('p1SettingsView');

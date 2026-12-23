@@ -1260,3 +1260,177 @@ body[data-theme="dark"] .p1-esvc-submit-box textarea {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   Directory Tab Integration Strip: Cooks, Marriage Halls, Decor/Catering (u22)
+   ========================================================================== */
+#p1DirExtraBar {
+  margin: 10px 0 14px;
+  padding: 12px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(240, 253, 250, 0.92) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.07), inset 0 -3px 6px rgba(15, 23, 42, 0.04), inset 0 2px 5px rgba(255, 255, 255, 0.95);
+  font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif;
+}
+
+.p1-dir-ex-head {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #0f766e;
+  margin-bottom: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.p1-dir-ex-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.p1-dir-ex-chip {
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 18px;
+  padding: 10px 6px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  color: #0f172a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  text-align: center;
+  font-family: inherit;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.07), inset 0 -3px 6px rgba(15, 23, 42, 0.04), inset 0 2px 4px rgba(255, 255, 255, 0.95);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.p1-dir-ex-chip:active {
+  transform: scale(0.97);
+}
+
+.p1-dir-ex-chip.p1-dir-match {
+  border-color: #14b8a6;
+  box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.3), 0 8px 16px rgba(15, 118, 110, 0.16);
+}
+
+.p1-dir-ex-ico {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.p1-dir-ex-ico svg {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+
+.p1-dir-ex-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.22;
+  color: #0f172a;
+  word-break: break-word;
+}
+
+.p1-dir-ex-cnt {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #e6fffa;
+  color: #0f766e;
+  border: 1px solid #99f6e4;
+}
+
+.p1-dir-ex-results {
+  margin-top: 9px;
+  display: grid;
+  gap: 7px;
+}
+
+.p1-dir-ex-hit {
+  background: #ffffff;
+  border: 1px solid #ccfbf1;
+  border-radius: 14px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.p1-dir-ex-hit-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.p1-dir-ex-hit-meta {
+  font-size: 11px;
+  color: #475569;
+  margin-top: 1px;
+}
+
+.p1-dir-ex-hit-go {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 5px 9px;
+  border-radius: 10px;
+  background: #0f766e;
+  color: #ffffff;
+}
+
+/* Dark Mode for Directory Strip */
+body.dark #p1DirExtraBar,
+html.dark #p1DirExtraBar,
+body[data-theme="dark"] #p1DirExtraBar,
+html[data-theme="dark"] #p1DirExtraBar {
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.94) 0%, rgba(15, 23, 42, 0.94) 100%);
+  border-color: #334155;
+}
+
+body.dark .p1-dir-ex-head,
+html.dark .p1-dir-ex-head,
+body[data-theme="dark"] .p1-dir-ex-head,
+html[data-theme="dark"] .p1-dir-ex-head {
+  color: #5eead4;
+}
+
+body.dark .p1-dir-ex-chip,
+body.dark .p1-dir-ex-hit,
+html.dark .p1-dir-ex-chip,
+html.dark .p1-dir-ex-hit,
+body[data-theme="dark"] .p1-dir-ex-chip,
+body[data-theme="dark"] .p1-dir-ex-hit {
+  background: #0f172a;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+body.dark .p1-dir-ex-lbl,
+body.dark .p1-dir-ex-hit-name,
+html.dark .p1-dir-ex-lbl,
+html.dark .p1-dir-ex-hit-name,
+body[data-theme="dark"] .p1-dir-ex-lbl,
+body[data-theme="dark"] .p1-dir-ex-hit-name {
+  color: #f8fafc;
+}
+
+body.dark .p1-dir-ex-hit-meta,
+html.dark .p1-dir-ex-hit-meta,
+body[data-theme="dark"] .p1-dir-ex-hit-meta,
+html[data-theme="dark"] .p1-dir-ex-hit-meta {
+  color: #94a3b8;
+}
