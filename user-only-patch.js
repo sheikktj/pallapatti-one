@@ -9,7 +9,7 @@
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const AURORA_KEY = 'p1_soft_aurora_v1';
   const EXTRA_SVC_CACHE_KEY = 'p1_extra_services_v1';
-  const APP_BUILD_VERSION = 'clay-v15-u27';
+  const APP_BUILD_VERSION = 'clay-v15-u28';
   const HIJRI_ADJ_KEY = 'p1_hijri_adj_v1';
   const INSTALLED_FLAG_KEY = 'p1_pwa_installed_v1';
   const UPD_CHIME_KEY = 'p1_upd_chime_ver_v1';
@@ -2649,7 +2649,7 @@
   }
 
 
-  // --- u26: Verified Zero-Bug Hijri Calendar + Moon Adjust (-1 / 0 / +1) + Festivals Sync ---
+  // --- u28: Verified Zero-Bug 3D Clay Hijri Calendar + Moon Adjust (-1 / 0 / +1) + 3D Clay Festivals ---
   const P1_HIJRI_MONTHS_EN = [
     '', 'Muharram', 'Safar', "Rabi' al-Awwal", "Rabi' al-Thani",
     'Jumada al-Ula', 'Jumada al-Thani', 'Rajab', "Sha'ban",
@@ -2664,21 +2664,24 @@
   const P1_GREG_MONTHS_TA = ['ஜன','பிப்','மார்','ஏப்','மே','ஜூன்','ஜூலை','ஆக','செப்','அக்','நவ','டிச'];
 
   const P1_HOLY_DAYS = [
-    { m: 1, d: 1, ico: '🌙', ta: 'இஸ்லாமியப் புத்தாண்டு', en: 'Islamic New Year' },
-    { m: 1, d: 10, ico: '✨', ta: 'ஆஷூரா நாள்', en: 'Day of Ashura' },
-    { m: 3, d: 12, ico: '🕌', ta: 'மீலாதுன் நபி', en: 'Mawlid al-Nabi' },
-    { m: 7, d: 27, ico: '✨', ta: 'இஸ்ரா & மிஅராஜ்', en: "Isra & Mi'raj" },
-    { m: 8, d: 15, ico: '🌟', ta: 'ஷபே பராஅத் (பராஅத் இரவு)', en: "Laylat al-Bara'ah (Mid-Sha'ban)" },
-    { m: 9, d: 1, ico: '🌙', ta: 'ரமலான் ஆரம்பம்', en: 'Start of Ramadan' },
-    { m: 9, d: 27, ico: '✨', ta: 'லைலத்துல் கத்ர் (27-ஆம் இரவு)', en: 'Laylat al-Qadr (27th Night)' },
-    { m: 10, d: 1, ico: '🎉', ta: 'நோன்புப் பெருநாள் (ஈதுல் ஃபித்ர்)', en: 'Eid al-Fitr' },
-    { m: 12, d: 9, ico: '🤲', ta: 'அரஃபா நாள்', en: 'Day of Arafah' },
-    { m: 12, d: 10, ico: '🕌', ta: 'ஹஜ் பெருநாள் (ஈதுல் அள்ஹா)', en: 'Eid al-Adha' }
+    { m: 1, d: 1, ico: '🌙', ta: 'இஸ்லாமியப் புத்தாண்டு', en: 'Islamic New Year', descTa: '1 முஹர்ரம் — ஹிஜ்ரி புத்தாண்டு தொடக்கம்', descEn: '1st Muharram — Beginning of Hijri Year' },
+    { m: 1, d: 10, ico: '✨', ta: 'ஆஷூரா நாள்', en: 'Day of Ashura', descTa: '10 முஹர்ரம் — ஆஷூரா நோன்பு நாள்', descEn: '10th Muharram — Day of Fasting & Reflection' },
+    { m: 3, d: 12, ico: '🕌', ta: 'மீலாதுன் நபி', en: 'Mawlid al-Nabi', descTa: '12 ரபீஉல் அவ்வல் — நபிகள் நாயகம் ﷺ பிறந்த நாள்', descEn: "12th Rabi' al-Awwal — Birth of Prophet ﷺ" },
+    { m: 7, d: 27, ico: '✨', ta: 'இஸ்ரா & மிஅராஜ்', en: "Isra & Mi'raj", descTa: '27 ரஜப் — விண்ணுலகப் பயணம்', descEn: '27th Rajab — Night Journey' },
+    { m: 8, d: 15, ico: '🌟', ta: 'ஷபே பராஅத் (பராஅத் இரவு)', en: "Laylat al-Bara'ah (Mid-Sha'ban)", descTa: '15 ஷஅபான் — பாவமன்னிப்பு இரவு', descEn: "15th Sha'ban — Night of Forgiveness" },
+    { m: 9, d: 1, ico: '🌙', ta: 'ரமலான் ஆரம்பம்', en: 'Start of Ramadan', descTa: 'புனித நோன்பு மாதத்தின் ஆரம்பம்', descEn: 'Beginning of blessed fasting month' },
+    { m: 9, d: 27, ico: '✨', ta: 'லைலத்துல் கத்ர் (27-ஆம் இரவு)', en: 'Laylat al-Qadr (27th Night)', descTa: 'ஆயிரம் மாதங்களை விடச் சிறந்த இரவு', descEn: 'Night of Power — Better than 1,000 months' },
+    { m: 10, d: 1, ico: '🎉', ta: 'நோன்புப் பெருநாள் (ஈதுல் ஃபித்ர்)', en: 'Eid al-Fitr', descTa: '1 ஷவ்வால் — ரமலான் பெருநாள்', descEn: '1st Shawwal — Festival of Breaking the Fast' },
+    { m: 12, d: 9, ico: '🤲', ta: 'அரஃபா நாள்', en: 'Day of Arafah', descTa: '9 துல்ஹஜ் — புனித ஹஜ் & அரஃபா நோன்பு', descEn: '9th Dhu al-Hijjah — Day of Arafah' },
+    { m: 12, d: 10, ico: '🕌', ta: 'ஹஜ் பெருநாள் (ஈதுல் அள்ஹா)', en: 'Eid al-Adha', descTa: '10 துல்ஹஜ் — தியாகத் திருநாள் (பக்ரீத்)', descEn: '10th Dhu al-Hijjah — Festival of Sacrifice' }
   ];
 
+  let p1HijriAdjMem = null;
   let p1HijriViewYear = null;
   let p1HijriViewMonth = null;
   let p1HijriLastRenderSig = '';
+  let p1FestFilterMode = 'upcoming';
+  let p1FestLastSig = '';
 
   function p1GregToJd(y, m, d) {
     let yy = y, mm = m;
@@ -2723,16 +2726,30 @@
     return p1HijriToJd(y + 1, 1, 1) - p1HijriToJd(y, 12, 1);
   }
 
+  function p1ClampAdj(v) {
+    const n = parseInt(String(v).trim(), 10);
+    if (isNaN(n)) return 0;
+    return n < -1 ? -1 : (n > 1 ? 1 : n);
+  }
+
   function p1GetHijriAdj() {
+    if (p1HijriAdjMem === -1 || p1HijriAdjMem === 0 || p1HijriAdjMem === 1) {
+      return p1HijriAdjMem;
+    }
     try {
       const raw = localStorage.getItem(HIJRI_ADJ_KEY);
-      if (raw === '-1' || raw === '0' || raw === '1') return parseInt(raw, 10);
+      if (raw !== null && raw !== '') {
+        p1HijriAdjMem = p1ClampAdj(raw);
+        return p1HijriAdjMem;
+      }
     } catch (e) {}
+    p1HijriAdjMem = 0;
     return 0;
   }
 
   function p1SetHijriAdj(val) {
-    const clean = val === -1 ? -1 : (val === 1 ? 1 : 0);
+    const clean = p1ClampAdj(val);
+    p1HijriAdjMem = clean;
     try { localStorage.setItem(HIJRI_ADJ_KEY, String(clean)); } catch (e) {}
     const now = new Date();
     const todayJd = p1GregToJd(now.getFullYear(), now.getMonth() + 1, now.getDate());
@@ -2740,6 +2757,7 @@
     p1HijriViewYear = hToday.y;
     p1HijriViewMonth = hToday.m;
     p1HijriLastRenderSig = '';
+    p1FestLastSig = '';
     renderHijriCalendarPro(true);
     renderFestivalsPro(true);
 
@@ -2803,7 +2821,6 @@
     const ta = isTamilMode();
     const sig = `${todayJd}|${adj}|${p1HijriViewYear}|${p1HijriViewMonth}|${ta ? 'ta' : 'en'}`;
 
-    // Identify header row inside calCard and cleanly hide buggy original inner elements without deleting IDs
     const kids = Array.from(calCard.children);
     const headEl = kids.find(ch => {
       if (ch.id === 'p1HijriProRoot') return false;
@@ -2831,6 +2848,57 @@
       force = true;
     }
 
+    // Attach ONE persistent delegated click listener on #p1HijriProRoot (never lost on re-render!)
+    if (!root.dataset.p1HjBound) {
+      root.dataset.p1HjBound = '1';
+      root.addEventListener('click', (e) => {
+        const adjBtn = e.target && e.target.closest ? e.target.closest('[data-p1-adj]') : null;
+        if (adjBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (window.P1Sound) window.P1Sound.playSoftClick();
+          p1SetHijriAdj(adjBtn.getAttribute('data-p1-adj'));
+          return;
+        }
+        const navBtn = e.target && e.target.closest ? e.target.closest('#p1HjPrevBtn, #p1HjNextBtn, #p1HjTodayBtn') : null;
+        if (navBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (window.P1Sound) window.P1Sound.playSoftClick();
+          if (navBtn.id === 'p1HjPrevBtn') {
+            p1HijriViewMonth -= 1;
+            if (p1HijriViewMonth < 1) { p1HijriViewMonth = 12; p1HijriViewYear -= 1; }
+          } else if (navBtn.id === 'p1HjNextBtn') {
+            p1HijriViewMonth += 1;
+            if (p1HijriViewMonth > 12) { p1HijriViewMonth = 1; p1HijriViewYear += 1; }
+          } else {
+            const n = new Date();
+            const tJd = p1GregToJd(n.getFullYear(), n.getMonth() + 1, n.getDate());
+            const curH = p1JdToHijri(tJd + p1GetHijriAdj());
+            p1HijriViewYear = curH.y;
+            p1HijriViewMonth = curH.m;
+          }
+          renderHijriCalendarPro(true);
+          return;
+        }
+        const cell = e.target && e.target.closest ? e.target.closest('[data-hj-d]') : null;
+        if (cell) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (window.P1Sound) window.P1Sound.playSoftClick();
+          const dNum = parseInt(cell.getAttribute('data-hj-d'), 10);
+          const jdNum = parseInt(cell.getAttribute('data-hj-jd'), 10);
+          const g = p1JdToGreg(jdNum);
+          const isTa = isTamilMode();
+          const mNm = isTa ? P1_HIJRI_MONTHS_TA[p1HijriViewMonth] : P1_HIJRI_MONTHS_EN[p1HijriViewMonth];
+          const era = isTa ? 'ஹிஜ்ரி' : 'AH';
+          const holy = p1FindHolyDay(p1HijriViewMonth, dNum);
+          const holySuffix = holy ? ` • ⭐ ${isTa ? holy.ta : holy.en}` : '';
+          showToast(`${dNum} ${mNm} ${p1HijriViewYear} ${era} · ${p1FmtGregFull(g, isTa)}${holySuffix}`);
+        }
+      });
+    }
+
     if (!force && p1HijriLastRenderSig === sig && root.children.length > 0) return;
     p1HijriLastRenderSig = sig;
 
@@ -2838,10 +2906,11 @@
     const mViewName = ta ? P1_HIJRI_MONTHS_TA[p1HijriViewMonth] : P1_HIJRI_MONTHS_EN[p1HijriViewMonth];
     const eraLbl = ta ? 'ஹிஜ்ரி' : 'AH';
     const wkLabels = ta ? ['ஞா','தி','செ','பு','வி','வெ','ச'] : ['Su','Mo','Tu','We','Th','Fr','Sa'];
+    const adjBadgeTxt = adj > 0 ? `+${adj}` : String(adj);
 
     const firstJd = p1HijriToJd(p1HijriViewYear, p1HijriViewMonth, 1) - adj;
     const firstGreg = p1JdToGreg(firstJd);
-    const startDow = firstGreg.dow; // 0=Sun..6=Sat
+    const startDow = firstGreg.dow;
     const daysInMonth = p1HijriMonthLen(p1HijriViewYear, p1HijriViewMonth);
 
     let cellsHtml = '';
@@ -2871,7 +2940,7 @@
           <div class="p1-hj-today-greg">${escapeHtml(p1FmtGregFull(gToday, ta))}</div>
         </div>
         <div class="p1-hj-adj-wrap">
-          <div class="p1-hj-adj-lbl">${ta ? 'பிறை திருத்தம்' : 'Moon Adjust'}</div>
+          <div class="p1-hj-adj-lbl">${ta ? 'பிறை திருத்தம்' : 'Moon Adjust'}: ${adjBadgeTxt}</div>
           <div class="p1-hj-adj-track" role="group" aria-label="Moon Adjust">
             <button type="button" class="p1-hj-adj-btn${adj === -1 ? ' active' : ''}" data-p1-adj="-1">-1</button>
             <button type="button" class="p1-hj-adj-btn${adj === 0 ? ' active' : ''}" data-p1-adj="0">0</button>
@@ -2901,85 +2970,40 @@
         <span class="p1-hj-leg-item"><span class="p1-hj-dot holy"></span>${ta ? 'புனித நாள்' : 'Holy Day'}</span>
       </div>
     `;
-
-    root.querySelectorAll('[data-p1-adj]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (window.P1Sound) window.P1Sound.playSoftClick();
-        p1SetHijriAdj(parseInt(btn.getAttribute('data-p1-adj'), 10));
-      });
-    });
-
-    const prevBtn = root.querySelector('#p1HjPrevBtn');
-    if (prevBtn) {
-      prevBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (window.P1Sound) window.P1Sound.playSoftClick();
-        p1HijriViewMonth -= 1;
-        if (p1HijriViewMonth < 1) { p1HijriViewMonth = 12; p1HijriViewYear -= 1; }
-        renderHijriCalendarPro(true);
-      });
-    }
-
-    const nextBtn = root.querySelector('#p1HjNextBtn');
-    if (nextBtn) {
-      nextBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (window.P1Sound) window.P1Sound.playSoftClick();
-        p1HijriViewMonth += 1;
-        if (p1HijriViewMonth > 12) { p1HijriViewMonth = 1; p1HijriViewYear += 1; }
-        renderHijriCalendarPro(true);
-      });
-    }
-
-    const todayBtn = root.querySelector('#p1HjTodayBtn');
-    if (todayBtn) {
-      todayBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (window.P1Sound) window.P1Sound.playSoftClick();
-        p1HijriViewYear = hToday.y;
-        p1HijriViewMonth = hToday.m;
-        renderHijriCalendarPro(true);
-      });
-    }
-
-    root.querySelectorAll('[data-hj-d]').forEach(cell => {
-      cell.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (window.P1Sound) window.P1Sound.playSoftClick();
-        const dNum = parseInt(cell.getAttribute('data-hj-d'), 10);
-        const jdNum = parseInt(cell.getAttribute('data-hj-jd'), 10);
-        const g = p1JdToGreg(jdNum);
-        const holy = p1FindHolyDay(p1HijriViewMonth, dNum);
-        const holySuffix = holy ? ` • ⭐ ${ta ? holy.ta : holy.en}` : '';
-        showToast(`${dNum} ${mViewName} ${p1HijriViewYear} ${eraLbl} · ${p1FmtGregFull(g, ta)}${holySuffix}`);
-      });
-    });
   }
 
-  let p1FestLastSig = '';
   function renderFestivalsPro(force = false) {
     const festCard = findFestivalsCard();
     if (!festCard) return;
+
+    if (!festCard.classList.contains('p1-fest-outer-clay')) {
+      festCard.classList.add('p1-fest-outer-clay');
+    }
 
     const now = new Date();
     const todayJd = p1GregToJd(now.getFullYear(), now.getMonth() + 1, now.getDate());
     const adj = p1GetHijriAdj();
     const hToday = p1JdToHijri(todayJd + adj);
     const ta = isTamilMode();
-    const sig = `${todayJd}|${adj}|${ta ? 'ta' : 'en'}`;
+    const sig = `${todayJd}|${adj}|${p1FestFilterMode}|${ta ? 'ta' : 'en'}`;
 
     const kids = Array.from(festCard.children);
     const headEl = kids.find(ch => {
       if (ch.id === 'p1FestProRoot') return false;
       const t = (ch.textContent || '').trim();
-      return t.length > 0 && t.length < 75 && /(islamic\s*festivals|holy\s*days|இஸ்லாமிய\s*பண்டிகை|புனித\s*நாட்கள்)/i.test(t);
+      return t.length > 0 && t.length < 110 && /(islamic\s*festivals|holy\s*days|இஸ்லாமிய\s*பண்டிகை|புனித\s*நாட்கள்)/i.test(t);
     }) || kids.find(ch => ch.id !== 'p1FestProRoot');
+
+    // Hide any old Upcoming / All filter buttons inside headEl so our working 3D Clay pills replace them cleanly
+    if (headEl) {
+      headEl.querySelectorAll('button, a, [role="button"]').forEach(b => {
+        const bt = (b.textContent || '').trim().toLowerCase();
+        if (bt === 'upcoming' || bt === 'all' || bt === 'வரவிருப்பவை' || bt === 'அனைத்தும்') {
+          if (!b.classList.contains('p1-hj-orig-hidden')) b.classList.add('p1-hj-orig-hidden');
+          if (b.style.display !== 'none') b.style.setProperty('display', 'none', 'important');
+        }
+      });
+    }
 
     kids.forEach(ch => {
       if (ch !== headEl && ch.id !== 'p1FestProRoot') {
@@ -3001,40 +3025,84 @@
       force = true;
     }
 
+    if (!root.dataset.p1FestBound) {
+      root.dataset.p1FestBound = '1';
+      root.addEventListener('click', (e) => {
+        const tabBtn = e.target && e.target.closest ? e.target.closest('[data-p1-ftab]') : null;
+        if (!tabBtn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (window.P1Sound) window.P1Sound.playSoftClick();
+        p1FestFilterMode = tabBtn.getAttribute('data-p1-ftab') === 'all' ? 'all' : 'upcoming';
+        p1FestLastSig = '';
+        renderFestivalsPro(true);
+      });
+    }
+
     if (!force && p1FestLastSig === sig && root.children.length > 0) return;
     p1FestLastSig = sig;
 
-    const upcoming = [];
-    P1_HOLY_DAYS.forEach(f => {
-      for (let yr = hToday.y; yr <= hToday.y + 1; yr++) {
-        const fjd = p1HijriToJd(yr, f.m, f.d) - adj;
+    let rows = [];
+    if (p1FestFilterMode === 'all') {
+      rows = P1_HOLY_DAYS.map(f => {
+        const fjd = p1HijriToJd(hToday.y, f.m, f.d) - adj;
         const diff = fjd - todayJd;
-        if (diff >= 0) {
-          upcoming.push({ diff, yr, f, g: p1JdToGreg(fjd) });
-          break;
+        return { diff, yr: hToday.y, f, g: p1JdToGreg(fjd) };
+      });
+    } else {
+      P1_HOLY_DAYS.forEach(f => {
+        for (let yr = hToday.y; yr <= hToday.y + 1; yr++) {
+          const fjd = p1HijriToJd(yr, f.m, f.d) - adj;
+          const diff = fjd - todayJd;
+          if (diff >= 0) {
+            rows.push({ diff, yr, f, g: p1JdToGreg(fjd) });
+            break;
+          }
         }
-      }
-    });
-    upcoming.sort((a, b) => a.diff - b.diff);
+      });
+      rows.sort((a, b) => a.diff - b.diff);
+    }
 
-    root.innerHTML = upcoming.map(u => {
+    const nextIdx = rows.findIndex(r => r.diff >= 0);
+
+    const cardsHtml = rows.map((u, idx) => {
       const mName = ta ? P1_HIJRI_MONTHS_TA[u.f.m] : P1_HIJRI_MONTHS_EN[u.f.m];
       const name = ta ? u.f.ta : u.f.en;
+      const desc = ta ? u.f.descTa : u.f.descEn;
       let pill = '';
-      if (u.diff === 0) pill = ta ? 'இன்று!' : 'Today!';
-      else if (u.diff === 1) pill = ta ? 'நாளை' : 'Tomorrow';
-      else pill = ta ? `இன்னும் ${u.diff} நாட்கள்` : `In ${u.diff} days left`;
-      const soonCls = u.diff <= 7 ? ' soon' : '';
+      let pillCls = '';
+      if (u.diff < 0) {
+        pill = ta ? 'முடிந்தது' : 'Passed';
+        pillCls = ' passed';
+      } else if (u.diff === 0) {
+        pill = ta ? 'இன்று!' : 'Today!';
+        pillCls = ' soon';
+      } else if (u.diff === 1) {
+        pill = ta ? 'நாளை' : 'Tomorrow';
+        pillCls = ' soon';
+      } else {
+        pill = ta ? `இன்னும் ${u.diff} நாட்கள்` : `In ${u.diff} days left`;
+      }
+      const isNext = (idx === nextIdx && u.diff >= 0);
       return `
-        <div class="p1-fest-item">
-          <div>
+        <div class="p1-fest-item${isNext ? ' is-next' : ''}">
+          <div class="p1-fest-info">
             <div class="p1-fest-name">${u.f.ico ? u.f.ico + ' ' : ''}${escapeHtml(name)}</div>
             <div class="p1-fest-date">${u.f.d} ${escapeHtml(mName)} ${u.yr} • ${escapeHtml(p1FmtGregFull(u.g, ta))}</div>
+            <div class="p1-fest-desc">${escapeHtml(desc)}</div>
           </div>
-          <span class="p1-fest-pill${soonCls}">${escapeHtml(pill)}</span>
+          <span class="p1-fest-pill${pillCls}">${escapeHtml(pill)}</span>
         </div>
       `;
     }).join('');
+
+    root.innerHTML = `
+      <div class="p1-fest-tabs" role="tablist">
+        <button type="button" class="p1-fest-tab-btn${p1FestFilterMode === 'upcoming' ? ' active' : ''}" data-p1-ftab="upcoming">${ta ? 'வரவிருப்பவை' : 'Upcoming'}</button>
+        <button type="button" class="p1-fest-tab-btn${p1FestFilterMode === 'all' ? ' active' : ''}" data-p1-ftab="all">${ta ? 'அனைத்தும்' : 'All'} (${hToday.y})</button>
+      </div>
+      <div class="p1-fest-list">${cardsHtml}</div>
+    `;
   }
 
   function applyUserOnlyPatch() {
