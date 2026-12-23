@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pallapatti-one-clay-v15-u16';
+const CACHE_NAME = 'pallapatti-one-clay-v15-u17';
 const CORE_ASSETS = [
   './',
   './index.html',

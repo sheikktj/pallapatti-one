@@ -1282,6 +1282,57 @@
     updateInstallBarLanguage();
   }
 
+
+  // --- Remove Qibla Section & Qibla Shortcuts cleanly (keep Hijri, Zakat, Duas untouched) ---
+  function hideQiblaSection() {
+    const byId = document.getElementById('tool-qibla');
+    if (byId) byId.classList.add('p1-qibla-hidden');
+
+    const anchor = document.getElementById('qiblaRing') || document.getElementById('qiblaDial') || document.getElementById('qiblaTitle');
+    if (anchor) {
+      const card = anchor.closest('#tool-qibla, .card, .clay-card, section, article');
+      if (card && !card.closest('#p1SettingsView')) {
+        const txt = (card.textContent || '');
+        const hasOtherTool = /(ஹிஜ்ரி|hijri|ஜகாத்|zakat|தஸ்பீஹ்|tasbih|துஆ|duas?\b)/i.test(txt);
+        if (!hasOtherTool) {
+          card.classList.add('p1-qibla-hidden');
+        }
+      }
+    }
+
+    document.querySelectorAll('button, a, [role="button"], [data-target], [onclick]').forEach(el => {
+      if (el.closest('#p1SettingsView')) return;
+      const dt = (el.getAttribute('data-target') || '').toLowerCase();
+      const oc = (el.getAttribute('onclick') || '').toLowerCase();
+      const hr = (el.getAttribute('href') || '').toLowerCase();
+      const tx = (el.textContent || '').trim();
+      if (
+        dt === 'tool-qibla' ||
+        hr === '#tool-qibla' ||
+        oc.includes('tool-qibla') ||
+        oc.includes('qibla') ||
+        /^(?:🧭\s*)?(?:கிப்லா(?:\s*(?:திசைகாட்டி|திசை))?|qibla(?:\s*(?:compass|direction))?)$/i.test(tx)
+      ) {
+        el.classList.add('p1-qibla-hidden');
+      }
+    });
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.parentElement && node.parentElement.closest('#p1SettingsView')) continue;
+      const v = node.nodeValue;
+      if (!v) continue;
+      if (/Qibla\s*\/\s*Tools/i.test(v)) {
+        node.nodeValue = v.replace(/Qibla\s*\/\s*Tools/gi, 'Islamic Tools');
+      } else if (/கிப்லா\s*\/\s*கருவிகள்/.test(v)) {
+        node.nodeValue = v.replace(/கிப்லா\s*\/\s*கருவிகள்/g, 'இஸ்லாமிய கருவிகள்');
+      } else if (/கிப்லா\s*\/\s*டூல்ஸ்/.test(v)) {
+        node.nodeValue = v.replace(/கிப்லா\s*\/\s*டூல்ஸ்/g, 'இஸ்லாமிய கருவிகள்');
+      }
+    }
+  }
+
   function applyUserOnlyPatch() {
     if ((location.hash || '').toLowerCase().includes('admin')) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -1329,6 +1380,7 @@
     applyHeaderLogo();
     applyBrandTagline();
     ensureInstallBarBelowSos();
+    hideQiblaSection();
     injectSettingsNavButton();
 
     const view = document.getElementById('p1SettingsView');
