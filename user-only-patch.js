@@ -8,6 +8,7 @@
   const LEAD_KEY = 'p1_alert_lead_min_v1';
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const AURORA_KEY = 'p1_soft_aurora_v1';
+  const EXTRA_SVC_CACHE_KEY = 'p1_extra_services_v1';
   const APP_URL = 'https://sheikktj.github.io/pallapatti-one/';
 
   let deferredInstallPrompt = null;
@@ -133,7 +134,7 @@
       repCopy: 'Copy செய்',
       aboutTitle: 'பள்ளப்பட்டி ஒன் • Pallapatti One',
       aboutVer: 'v1.10.1 PRO • 3D Clay User-Only பதிப்பு',
-      aboutDesc: 'பள்ளப்பட்டி பேருந்து நேரங்கள் (382), அவசர எண்கள், இஸ்லாமிய தகவல்கள் & 15 ஊர் சேவைகள்.',
+      aboutDesc: 'பள்ளப்பட்டி பேருந்து நேரங்கள் (382), அவசர எண்கள், இஸ்லாமிய தகவல்கள் & 17 ஊர் சேவைகள்.',
       toastLangSwitched: '🌐 மொழி மாற்றப்பட்டது',
       toastLangFallback: 'மேல் பட்டியில் உள்ள தமிழ்/EN பொத்தானைப் பயன்படுத்தவும்',
       toastFontSwitched: '🔤 எழுத்து அளவு மாற்றப்பட்டது',
@@ -206,7 +207,7 @@
       repCopy: 'Copy Text',
       aboutTitle: 'Pallapatti One • பள்ளப்பட்டி ஒன்',
       aboutVer: 'v1.10.1 PRO • 3D Clay User-Only Edition',
-      aboutDesc: 'Pallapatti bus timings (382), emergency numbers, Islamic tools & 15 town services.',
+      aboutDesc: 'Pallapatti bus timings (382), emergency numbers, Islamic tools & 17 town services.',
       toastLangSwitched: '🌐 Language switched',
       toastLangFallback: 'Use the தமிழ் / EN button in the top bar',
       toastFontSwitched: '🔤 Text size updated',
@@ -393,6 +394,15 @@
       const res = await fetch(LIVE_API_URL + '?action=all&t=' + Date.now());
       if (!res.ok) return;
       const data = await res.json();
+      if (data.settings && data.settings.report_whatsapp) {
+        try { localStorage.setItem('p1_live_wa_v1', String(data.settings.report_whatsapp)); } catch (e) {}
+      }
+      if (Array.isArray(data.cooks) || Array.isArray(data.halls)) {
+        if (Array.isArray(data.cooks)) extraSvcData.cooks = data.cooks;
+        if (Array.isArray(data.halls)) extraSvcData.halls = data.halls;
+        try { localStorage.setItem(EXTRA_SVC_CACHE_KEY, JSON.stringify(extraSvcData)); } catch (e) {}
+        if (activeExtraSvcKey) renderExtraSvcList();
+      }
       const notices = Array.isArray(data.notices) ? data.notices : [];
       if (!notices.length) return;
       const latest = notices[notices.length - 1];
@@ -885,7 +895,7 @@
         return;
       }
       const msg = `Pallapatti One தகவல் திருத்தம்:\nபெயர்: ${title || '-'}\nவிவரம்: ${detail || '-'}`;
-      const num = REPORT_WHATSAPP.replace(/\D/g, '');
+      const num = (localStorage.getItem('p1_live_wa_v1') || REPORT_WHATSAPP || '').replace(/\D/g, '');
       const waUrl = num
         ? `https://wa.me/${num}?text=${encodeURIComponent(msg)}`
         : `https://wa.me/?text=${encodeURIComponent(msg)}`;
@@ -1071,6 +1081,13 @@
       return;
     }
 
+    const extraView = document.getElementById('p1ExtraSvcView');
+    if (extraView && extraView.classList.contains('open')) {
+      closeExtraServiceView();
+      try { history.pushState({ p1Guard: true }, ''); } catch (e) {}
+      return;
+    }
+
     // 2. If Settings is open, close Settings and stay in app
     const view = document.getElementById('p1SettingsView');
     if (view && view.classList.contains('open')) {
@@ -1163,6 +1180,7 @@
       const clickedBtn = e.target && e.target.closest ? e.target.closest('button, a') : null;
       if (clickedBtn && clickedBtn.id !== 'p1SettingsNavBtn') {
         closeSettings(false);
+        closeExtraServiceView();
       }
     }, true);
 
@@ -1426,6 +1444,382 @@
     makeOuterShellsTransparent(on);
   }
 
+
+  // --- Extra Home 3D Clay Tiles: சமையல்காரர்கள் (Cooks) & திருமண மண்டபங்கள் (Marriage Halls) ---
+  let extraSvcData = { cooks: [], halls: [] };
+  let activeExtraSvcKey = null;
+
+  const EXTRA_SVC_META = {
+    cooks: {
+      id: 'p1TileCooks',
+      ta: 'சமையல்காரர்கள்',
+      en: 'Cooks',
+      subTa: 'பள்ளப்பட்டி பிரியாணி & விசேஷ சமையல் கலைஞர்கள்',
+      subEn: 'Pallapatti Biryani & Event Catering Cooks',
+      phSearchTa: 'சமையல்காரர் பெயர் / பகுதி தேடு...',
+      phSearchEn: 'Search cook name / area...',
+      emptyTitleTa: 'சமையல்காரர்கள் பட்டியல் விரைவில் புதுப்பிக்கப்படும்',
+      emptyTitleEn: 'Cooks directory will be updated soon',
+      emptyDescTa: 'பள்ளப்பட்டி சமையல்காரர்கள் தங்கள் பெயர், மொபைல் எண் மற்றும் விசேஷ வகை (பிரியாணி / திருமண சமையல்) விவரங்களைக் கீழே அனுப்பி சேர்க்கலாம்.',
+      emptyDescEn: 'Local cooks & biryani masters in Pallapatti can submit their name, phone number, and specialty below to get listed.',
+      addTitleTa: '➕ உங்கள் பெயரைச் சேர்க்க (சமையல்காரர்)',
+      addTitleEn: '➕ Add Your Listing (Cook / Catering)',
+      phNameTa: 'சமையல்காரர் / கேட்டரிங் பெயர்',
+      phNameEn: 'Cook / Catering Name',
+      phPhoneTa: 'மொபைல் எண் (எ.கா. 9876543210)',
+      phPhoneEn: 'Mobile Number',
+      phAreaTa: 'பகுதி & சிறப்பு (எ.கா. பிரியாணி, திருமண சமையல்)',
+      phAreaEn: 'Area & Specialty (e.g. Biryani, Wedding Catering)',
+      svg: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="p1CkHat" x1="16" y1="8" x2="48" y2="38" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#fde68a"/>
+          </linearGradient>
+          <linearGradient id="p1CkPot" x1="14" y1="34" x2="50" y2="56" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fb923c"/>
+            <stop offset="100%" stop-color="#ea580c"/>
+          </linearGradient>
+          <linearGradient id="p1CkBand" x1="18" y1="28" x2="46" y2="38" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fed7aa"/>
+            <stop offset="100%" stop-color="#fb923c"/>
+          </linearGradient>
+        </defs>
+        <path d="M20 31C14.5 31 11 26.8 11 22.2C11 17.5 14.8 14 19.6 14.2C21.5 10.4 26.2 8 32 8C37.8 8 42.5 10.4 44.4 14.2C49.2 14 53 17.5 53 22.2C53 26.8 49.5 31 44 31H20Z" fill="url(#p1CkHat)"/>
+        <rect x="19" y="29" width="26" height="8" rx="4" fill="url(#p1CkBand)"/>
+        <rect x="15" y="38" width="34" height="17" rx="8" fill="url(#p1CkPot)"/>
+        <rect x="11" y="41" width="6" height="4" rx="2" fill="#fdba74"/>
+        <rect x="47" y="41" width="6" height="4" rx="2" fill="#fdba74"/>
+        <ellipse cx="26" cy="44" rx="5" ry="2.2" fill="rgba(255,255,255,0.35)"/>
+      </svg>`
+    },
+    halls: {
+      id: 'p1TileHalls',
+      ta: 'திருமண மண்டபங்கள்',
+      en: 'Marriage Halls',
+      subTa: 'பள்ளப்பட்டி திருமண மண்டபங்கள் & விழா அரங்குகள்',
+      subEn: 'Pallapatti Marriage & Function Halls',
+      phSearchTa: 'மண்டபம் பெயர் / பகுதி தேடு...',
+      phSearchEn: 'Search hall name / area...',
+      emptyTitleTa: 'திருமண மண்டபங்கள் பட்டியல் விரைவில் புதுப்பிக்கப்படும்',
+      emptyTitleEn: 'Marriage Halls directory will be updated soon',
+      emptyDescTa: 'பள்ளப்பட்டி திருமண மண்டபங்கள் மற்றும் விழா அரங்குகளின் பெயர், முகவரி, இருக்கை வசதி மற்றும் தொடர்பு எண்ணைக் கீழே அனுப்பி சேர்க்கலாம்.',
+      emptyDescEn: 'Submit Pallapatti marriage hall name, address, seating capacity, and booking contact below to get listed.',
+      addTitleTa: '➕ மண்டபம் விவரம் சேர்க்க',
+      addTitleEn: '➕ Add Marriage Hall Listing',
+      phNameTa: 'திருமண மண்டபம் பெயர்',
+      phNameEn: 'Marriage Hall Name',
+      phPhoneTa: 'புக்கிங் மொபைல் எண்',
+      phPhoneEn: 'Booking Phone Number',
+      phAreaTa: 'முகவரி & வசதிகள் (AC / Non-AC / Parking)',
+      phAreaEn: 'Address & Facilities (AC / Non-AC / Parking)',
+      svg: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="p1HlRoof" x1="12" y1="10" x2="52" y2="30" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#f472b6"/>
+            <stop offset="100%" stop-color="#9333ea"/>
+          </linearGradient>
+          <linearGradient id="p1HlBody" x1="14" y1="26" x2="50" y2="56" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#f3e8ff"/>
+          </linearGradient>
+          <linearGradient id="p1HlArch" x1="25" y1="35" x2="39" y2="55" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fbbf24"/>
+            <stop offset="100%" stop-color="#ec4899"/>
+          </linearGradient>
+        </defs>
+        <path d="M32 9C24 14 15 19 11 25C10.2 26.2 11 28 12.6 28H51.4C53 28 53.8 26.2 53 25C49 19 40 14 32 9Z" fill="url(#p1HlRoof)"/>
+        <circle cx="32" cy="9" r="3.2" fill="#fbbf24"/>
+        <rect x="14" y="28" width="36" height="26" rx="5" fill="url(#p1HlBody)"/>
+        <rect x="10" y="51" width="44" height="5" rx="2.5" fill="#c084fc"/>
+        <rect x="17" y="31" width="4.5" height="20" rx="2.2" fill="#e9d5ff"/>
+        <rect x="42.5" y="31" width="4.5" height="20" rx="2.2" fill="#e9d5ff"/>
+        <path d="M25 51V40C25 36.1 28.1 33 32 33C35.9 33 39 36.1 39 40V51H25Z" fill="url(#p1HlArch)"/>
+        <circle cx="21" cy="24" r="1.8" fill="#fde047"/>
+        <circle cx="32" cy="21" r="2" fill="#fde047"/>
+        <circle cx="43" cy="24" r="1.8" fill="#fde047"/>
+      </svg>`
+    }
+  };
+
+  function loadExtraServicesData() {
+    try {
+      const cached = JSON.parse(localStorage.getItem(EXTRA_SVC_CACHE_KEY) || 'null');
+      if (cached && typeof cached === 'object') {
+        if (Array.isArray(cached.cooks)) extraSvcData.cooks = cached.cooks;
+        if (Array.isArray(cached.halls)) extraSvcData.halls = cached.halls;
+      }
+    } catch (e) {}
+
+    fetch('./extra-services.json?v=' + Date.now())
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (!d || typeof d !== 'object') return;
+        let updated = false;
+        if (Array.isArray(d.cooks) && d.cooks.length) { extraSvcData.cooks = d.cooks; updated = true; }
+        if (Array.isArray(d.halls) && d.halls.length) { extraSvcData.halls = d.halls; updated = true; }
+        if (updated) {
+          try { localStorage.setItem(EXTRA_SVC_CACHE_KEY, JSON.stringify(extraSvcData)); } catch (e) {}
+          if (activeExtraSvcKey) renderExtraSvcList();
+        }
+      })
+      .catch(() => {});
+  }
+
+  function findHomeTilesGrid() {
+    const keywords = [
+      'water / gas', 'labs / amb', 'jobs / rentals', 'blood donors', 'auto / taxi',
+      'நீர் / கேஸ்', 'தண்ணீர் / கேஸ்', 'ஆம்புலன்ஸ்', 'ரத்த தானம்', 'ஆட்டோ'
+    ];
+    const items = Array.from(document.querySelectorAll('button, a, div[onclick], [role="button"], .tile, .home-tile, .clay-tile')).filter(el => {
+      if (el.closest('#p1SettingsView') || el.closest('#p1ExtraSvcView') || el.classList.contains('p1-extra-tile')) return false;
+      const t = (el.textContent || '').trim().toLowerCase();
+      if (!t || t.length > 36) return false;
+      return keywords.some(k => t === k || t.includes(k));
+    });
+
+    for (const tile of items) {
+      const grid = tile.parentElement;
+      if (!grid || grid === document.body) continue;
+      const cs = window.getComputedStyle(grid);
+      const childCount = Array.from(grid.children).filter(c => !c.classList.contains('p1-extra-tile')).length;
+      if ((cs.display === 'grid' || cs.display === 'flex') && childCount >= 9) {
+        return { grid, templateTile: tile };
+      }
+    }
+    return null;
+  }
+
+  function buildExtraTile(key, templateTile) {
+    const meta = EXTRA_SVC_META[key];
+    const el = document.createElement('button');
+    el.id = meta.id;
+    el.type = 'button';
+
+    const tplCls = (templateTile && typeof templateTile.className === 'string') ? templateTile.className.trim() : '';
+    el.className = tplCls ? `${tplCls} p1-extra-tile` : 'p1-extra-tile p1-extra-tile-fallback';
+
+    el.innerHTML = `
+      <span class="p1-extra-tile-ico">${meta.svg}</span>
+      <span class="p1-extra-tile-lbl">${isTamilMode() ? meta.ta : meta.en}</span>
+    `;
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openExtraServiceView(key);
+    });
+    return el;
+  }
+
+  function updateExtraTileLabels() {
+    const ta = isTamilMode();
+    ['cooks', 'halls'].forEach(key => {
+      const meta = EXTRA_SVC_META[key];
+      const lbl = document.querySelector(`#${meta.id} .p1-extra-tile-lbl`);
+      const next = ta ? meta.ta : meta.en;
+      if (lbl && lbl.textContent !== next) lbl.textContent = next;
+    });
+  }
+
+  function ensureExtraServiceTiles() {
+    const found = findHomeTilesGrid();
+    if (!found) {
+      updateExtraTileLabels();
+      return;
+    }
+    const { grid, templateTile } = found;
+    ['cooks', 'halls'].forEach(key => {
+      const meta = EXTRA_SVC_META[key];
+      let tile = document.getElementById(meta.id);
+      if (!tile) {
+        tile = buildExtraTile(key, templateTile);
+        grid.appendChild(tile);
+      } else if (tile.parentElement !== grid) {
+        grid.appendChild(tile);
+      }
+    });
+    updateExtraTileLabels();
+  }
+
+  function ensureExtraSvcView() {
+    if (document.getElementById('p1ExtraSvcView')) return;
+    const view = document.createElement('section');
+    view.id = 'p1ExtraSvcView';
+    view.setAttribute('aria-label', 'Service Directory');
+    view.innerHTML = `
+      <div class="p1-esvc-shell">
+        <div id="p1EsvcHeader" class="p1-esvc-header cooks">
+          <div class="p1-esvc-head-left">
+            <span id="p1EsvcHeadIco" class="p1-esvc-head-ico"></span>
+            <div>
+              <div id="p1EsvcTitle" class="p1-esvc-title"></div>
+              <div id="p1EsvcSub" class="p1-esvc-sub"></div>
+            </div>
+          </div>
+          <button type="button" id="p1EsvcCloseBtn" class="p1-esvc-close" aria-label="Close">✕</button>
+        </div>
+
+        <div class="p1-esvc-search-wrap">
+          <input id="p1EsvcSearch" class="p1-esvc-search" type="search" placeholder="" />
+        </div>
+
+        <div id="p1EsvcList" class="p1-esvc-list"></div>
+
+        <div class="p1-esvc-submit-box">
+          <div id="p1EsvcAddTitle" class="p1-esvc-submit-title"></div>
+          <input id="p1EsvcAddName" placeholder="" />
+          <input id="p1EsvcAddPhone" type="tel" placeholder="" />
+          <textarea id="p1EsvcAddArea" rows="2" placeholder=""></textarea>
+          <div class="p1-btn-row">
+            <button type="button" id="p1EsvcAddSheetBtn" class="p1-clay-btn" style="display:none;"></button>
+            <button type="button" id="p1EsvcAddWaBtn" class="p1-clay-btn teal"></button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(view);
+
+    document.getElementById('p1EsvcCloseBtn').addEventListener('click', closeExtraServiceView);
+    document.getElementById('p1EsvcSearch').addEventListener('input', renderExtraSvcList);
+
+    document.getElementById('p1EsvcAddWaBtn').addEventListener('click', () => {
+      if (!activeExtraSvcKey) return;
+      const meta = EXTRA_SVC_META[activeExtraSvcKey];
+      const name = (document.getElementById('p1EsvcAddName').value || '').trim();
+      const phone = (document.getElementById('p1EsvcAddPhone').value || '').trim();
+      const area = (document.getElementById('p1EsvcAddArea').value || '').trim();
+      if (!name) {
+        showToast(isTamilMode() ? 'பெயரை உள்ளிடவும்' : 'Please enter name', true);
+        return;
+      }
+      const msg = `Pallapatti One புதிய சேவை பதிவு (${meta.ta} / ${meta.en}):\nபெயர்: ${name}\nபோன்: ${phone || '-'}\nவிவரம்/பகுதி: ${area || '-'}`;
+      const num = (localStorage.getItem('p1_live_wa_v1') || REPORT_WHATSAPP || '').replace(/\D/g, '');
+      const waUrl = num ? `https://wa.me/${num}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank');
+    });
+
+    document.getElementById('p1EsvcAddSheetBtn').addEventListener('click', async () => {
+      if (!activeExtraSvcKey || !LIVE_API_URL) return;
+      const meta = EXTRA_SVC_META[activeExtraSvcKey];
+      const name = (document.getElementById('p1EsvcAddName').value || '').trim();
+      const phone = (document.getElementById('p1EsvcAddPhone').value || '').trim();
+      const area = (document.getElementById('p1EsvcAddArea').value || '').trim();
+      if (!name) {
+        showToast(isTamilMode() ? 'பெயரை உள்ளிடவும்' : 'Please enter name', true);
+        return;
+      }
+      try {
+        const res = await fetch(LIVE_API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'report',
+            catLabel: `New Listing: ${meta.en}`,
+            itemLabel: `${name} (${phone || '-'})`,
+            reasonLabel: area || '-',
+            reporter: 'User App'
+          })
+        });
+        const out = await res.json();
+        if (out && out.ok) {
+          document.getElementById('p1EsvcAddName').value = '';
+          document.getElementById('p1EsvcAddPhone').value = '';
+          document.getElementById('p1EsvcAddArea').value = '';
+          if (window.P1Sound) window.P1Sound.playNotification();
+          showToast(tr().toastRepSent);
+        } else {
+          showToast(tr().toastRepFail, true);
+        }
+      } catch (e) {
+        showToast(tr().toastRepFail, true);
+      }
+    });
+  }
+
+  function renderExtraSvcList() {
+    if (!activeExtraSvcKey) return;
+    const meta = EXTRA_SVC_META[activeExtraSvcKey];
+    const ta = isTamilMode();
+    const listEl = document.getElementById('p1EsvcList');
+    const q = ((document.getElementById('p1EsvcSearch') || {}).value || '').trim().toLowerCase();
+    const rawItems = Array.isArray(extraSvcData[activeExtraSvcKey]) ? extraSvcData[activeExtraSvcKey] : [];
+
+    const filtered = rawItems.filter(it => {
+      if (!q) return true;
+      const blob = `${it.nameTa || ''} ${it.nameEn || ''} ${it.name || ''} ${it.area || ''} ${it.specialty || ''} ${it.phone || ''}`.toLowerCase();
+      return blob.includes(q);
+    });
+
+    if (!filtered.length) {
+      listEl.innerHTML = `
+        <div class="p1-esvc-empty">
+          <div class="p1-esvc-empty-title">${escapeHtml(ta ? meta.emptyTitleTa : meta.emptyTitleEn)}</div>
+          <div class="p1-esvc-empty-desc">${escapeHtml(ta ? meta.emptyDescTa : meta.emptyDescEn)}</div>
+        </div>
+      `;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(it => {
+      const title = (ta ? (it.nameTa || it.name || it.nameEn) : (it.nameEn || it.name || it.nameTa)) || '-';
+      const area = (ta ? (it.areaTa || it.area || it.areaEn) : (it.areaEn || it.area || it.areaTa)) || '';
+      const spec = (ta ? (it.specialtyTa || it.specialty || it.specialtyEn) : (it.specialtyEn || it.specialty || it.specialtyTa)) || '';
+      const phone = String(it.phone || '').trim();
+      const digits = phone.replace(/\D/g, '');
+      const waNum = digits.length === 10 ? '91' + digits : digits;
+      const tags = (Array.isArray(it.tags) ? it.tags : (spec ? spec.split(',') : [])).map(s => s.trim()).filter(Boolean);
+
+      return `
+        <div class="p1-esvc-card">
+          <div class="p1-esvc-card-name">${escapeHtml(title)}</div>
+          ${area ? `<div class="p1-esvc-card-meta">📍 ${escapeHtml(area)}</div>` : ''}
+          ${phone ? `<div class="p1-esvc-card-meta">📞 ${escapeHtml(phone)}</div>` : ''}
+          ${tags.length ? `<div class="p1-esvc-card-tags">${tags.map(tg => `<span class="p1-esvc-tag">${escapeHtml(tg)}</span>`).join('')}</div>` : ''}
+          <div class="p1-esvc-actions">
+            ${digits ? `<a class="p1-esvc-act-btn" href="tel:${escapeHtml(digits)}">📞 ${ta ? 'அழைக்க' : 'Call'}</a>` : ''}
+            ${waNum ? `<a class="p1-esvc-act-btn wa" target="_blank" rel="noopener" href="https://wa.me/${escapeHtml(waNum)}">💬 WhatsApp</a>` : ''}
+            ${it.mapUrl ? `<a class="p1-esvc-act-btn map" target="_blank" rel="noopener" href="${escapeHtml(it.mapUrl)}">🗺️ ${ta ? 'வழி' : 'Map'}</a>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openExtraServiceView(key) {
+    ensureExtraSvcView();
+    activeExtraSvcKey = key;
+    const meta = EXTRA_SVC_META[key];
+    const ta = isTamilMode();
+
+    const hdr = document.getElementById('p1EsvcHeader');
+    hdr.className = `p1-esvc-header ${key}`;
+    document.getElementById('p1EsvcHeadIco').innerHTML = meta.svg;
+    document.getElementById('p1EsvcTitle').textContent = ta ? meta.ta : meta.en;
+    document.getElementById('p1EsvcSub').textContent = ta ? meta.subTa : meta.subEn;
+
+    const search = document.getElementById('p1EsvcSearch');
+    search.value = '';
+    search.placeholder = ta ? meta.phSearchTa : meta.phSearchEn;
+
+    document.getElementById('p1EsvcAddTitle').textContent = ta ? meta.addTitleTa : meta.addTitleEn;
+    document.getElementById('p1EsvcAddName').placeholder = ta ? meta.phNameTa : meta.phNameEn;
+    document.getElementById('p1EsvcAddPhone').placeholder = ta ? meta.phPhoneTa : meta.phPhoneEn;
+    document.getElementById('p1EsvcAddArea').placeholder = ta ? meta.phAreaTa : meta.phAreaEn;
+
+    const shBtn = document.getElementById('p1EsvcAddSheetBtn');
+    shBtn.style.display = LIVE_API_URL ? '' : 'none';
+    shBtn.textContent = ta ? 'நேரடியாக அனுப்பு (Sheet)' : 'Submit Directly (Sheet)';
+    document.getElementById('p1EsvcAddWaBtn').textContent = ta ? 'WhatsApp-இல் அனுப்பு' : 'Send via WhatsApp';
+
+    renderExtraSvcList();
+    document.getElementById('p1ExtraSvcView').classList.add('open');
+  }
+
+  function closeExtraServiceView() {
+    activeExtraSvcKey = null;
+    const view = document.getElementById('p1ExtraSvcView');
+    if (view) view.classList.remove('open');
+  }
+
   function applyUserOnlyPatch() {
     if ((location.hash || '').toLowerCase().includes('admin')) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -1475,6 +1869,7 @@
     applyBrandTagline();
     ensureInstallBarBelowSos();
     hideQiblaSection();
+    ensureExtraServiceTiles();
     injectSettingsNavButton();
 
     const view = document.getElementById('p1SettingsView');
@@ -1506,12 +1901,14 @@
       runPatchSafe();
       initBackGuard();
       syncWakeLock();
+      loadExtraServicesData();
       syncLiveNotices();
     }, { once: true });
   } else {
     runPatchSafe();
     initBackGuard();
     syncWakeLock();
+    loadExtraServicesData();
     syncLiveNotices();
   }
   window.addEventListener('load', () => {
