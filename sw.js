@@ -1,51 +1,60 @@
-const CACHE_NAME = 'pallapatti-one-v1.10.1-pro-3d-v15';
-const ASSETS = [
+const CACHE_NAME = 'pallapatti-one-clay-v15-u8';
+const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=15',
-  './app.js?v=15',
+  './styles.css',
+  './app.js',
   './buses.json',
-  './manifest.webmanifest'
+  './manifest.webmanifest',
+  './sound.js',
+  './user-only-patch.css',
+  './user-only-patch.js',
+  './logo.png',
+  './logo-192.png'
 ];
 
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME)
+      .then((cache) => Promise.all(
+        CORE_ASSETS.map((url) =>
+          cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
+        )
+      ))
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(
+        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+      ))
       .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  if (!event.request.url.startsWith('http')) return;
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+  // Skip cross-origin API calls (e.g. Google Apps Script live sync) from cache-first
+  if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(event.request)
+    fetch(req)
       .then((res) => {
         if (res && res.status === 200 && res.type === 'basic') {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
         }
         return res;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+      .catch(() =>
+        caches.match(req, { ignoreSearch: true })
+          .then((cached) => cached || caches.match('./index.html', { ignoreSearch: true }))
+      )
   );
 });
-// clay-v15-user-patch-1
-// clay-v15-user-patch-2
-// clay-v15-user-patch-3
-// clay-v15-user-patch-4
-
-// clay-v15-u5
-
-// clay-v15-u6
-
-// clay-v15-u7

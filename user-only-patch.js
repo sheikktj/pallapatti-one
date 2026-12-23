@@ -1,13 +1,233 @@
 (() => {
+  // === USER CONFIGURATION (Can be set via apply_u8.py --wa / --api or edited directly) ===
+  const REPORT_WHATSAPP = ''; // e.g. '919876543210' (country code + number, without +)
+  const LIVE_API_URL = '';    // e.g. 'https://script.google.com/macros/s/.../exec'
+  // =======================================================================================
+
   const ALERT_STORE_KEY = 'p1_bus_alerts_5min_v1';
   const LEAD_KEY = 'p1_alert_lead_min_v1';
+  const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const APP_URL = 'https://sheikktj.github.io/pallapatti-one/';
+
   let deferredInstallPrompt = null;
+  let savedActiveTabs = [];
+  let wakeLockSentinel = null;
+  let lastBackAt = 0;
+  let backGuardReady = false;
 
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
   });
+
+  // --- Screen Wake Lock while bus alerts are active ---
+  async function syncWakeLock() {
+    if (!('wakeLock' in navigator)) return;
+    const hasAlerts = loadAlerts().length > 0;
+    try {
+      if (hasAlerts && document.visibilityState === 'visible') {
+        if (!wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockSentinel = null;
+            updateWakeLockNote();
+          });
+        }
+      } else if (!hasAlerts && wakeLockSentinel) {
+        await wakeLockSentinel.release();
+        wakeLockSentinel = null;
+      }
+    } catch (e) {}
+    updateWakeLockNote();
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      syncWakeLock();
+      checkDueAlerts();
+    }
+  });
+
+  function updateWakeLockNote() {
+    const el = document.getElementById('p1WakeLockNote');
+    if (!el) return;
+    const hasAlerts = loadAlerts().length > 0;
+    const ta = isTamilMode();
+    if (!('wakeLock' in navigator)) {
+      el.style.display = 'none';
+      return;
+    }
+    if (hasAlerts) {
+      el.style.display = 'block';
+      el.textContent = wakeLockSentinel
+        ? (ta ? '🔋 திரை பாதுகாப்பு (Wake Lock): இயக்கத்தில் — அலர்ட் ஒலிக்கும் வரை திரை துண்டிக்கப்படாது' : '🔋 Screen Wake Lock: Active while bus alert is pending')
+        : (ta ? '🔋 அலர்ட் செயலில் உள்ளது — திரை பாதுகாப்பு தயார்' : '🔋 Bus alert active — Wake Lock ready');
+    } else {
+      el.style.display = 'none';
+    }
+  }
+
+  function isTamilMode() {
+    const langBtn = findHeaderBtn('lang');
+    if (langBtn) {
+      const lt = (langBtn.textContent || '').trim().toLowerCase();
+      if (lt === 'en' || lt === 'english') return true;
+      if (lt === 'தமிழ்' || lt === 'ta' || lt === 'tamil') return false;
+    }
+    const navBtn = document.getElementById('p1SettingsNavBtn');
+    const bar = navBtn && navBtn.parentElement;
+    if (bar) {
+      const txt = (bar.textContent || '').replace(/அமைப்புகள்|Settings/gi, '');
+      if (/[அ-ஹ]/.test(txt)) return true;
+      if (/(home|buses|directory|town)/i.test(txt)) return false;
+    }
+    return (document.documentElement.lang || '').toLowerCase().startsWith('ta');
+  }
+
+  const I18N = {
+    ta: {
+      navLabel: 'அமைப்புகள்',
+      topTitle: 'அமைப்புகள்',
+      topSub: 'பள்ளப்பட்டி ஒன் • User-Only 3D Clay',
+      sec1: '🔊 1. ஒலி & அலர்ட் அமைப்புகள்',
+      softName: 'Soft Click Sound',
+      softDesc: 'ஒவ்வொரு பட்டனையும் அழுத்தும்போது மென்மையான சத்தம்',
+      vibName: 'அதிர்வு (Vibration)',
+      vibDesc: 'அலர்ட் வரும்போது மொபைல் அதிர்வு',
+      notifName: 'Notification அனுமதி',
+      notifAllowed: 'இயக்கப்பட்டுள்ளது (Allowed)',
+      notifBlocked: 'தடுக்கப்பட்டுள்ளது — வழிமுறைக்குத் தட்டவும்',
+      notifAsk: 'அனுமதி தேவை — தட்டி இயக்கவும்',
+      notifUnsupported: 'உலாவியில் ஆதரவு இல்லை',
+      btnAllowed: 'இயக்கத்தில்',
+      btnBlocked: 'உதவி (Blocked)',
+      btnAllow: 'அனுமதி',
+      btnTestSiren: '🚨 Alert Siren சோதனை',
+      btnStopSiren: '🔇 Siren நிறுத்து',
+      sec2: '🚌 2. என் பேருந்து அலர்ட்கள்',
+      leadHint: 'பேருந்து புறப்படுவதற்கு எத்தனை நிமிடம் முன்பு அலர்ட்?',
+      minUnit: 'நிமிடம்',
+      noAlerts: 'தற்போது எந்தப் பேருந்து அலர்ட்டும் அமைக்கப்படவில்லை. பேருந்துகள் பக்கத்தில் 🔔 அழுத்தி அலர்ட் அமைக்கலாம்.',
+      clearAllAlerts: '🗑️ அனைத்து அலர்ட்களையும் நீக்கு',
+      depPrefix: 'புறப்பாடு',
+      alertPrefix: 'அலர்ட்',
+      minBefore: 'நிமிடம் முன்பு',
+      sec3: '🎨 3. தோற்றம் & மொழி',
+      btnLang: '🌐 English-க்கு மாற்று',
+      btnFont: '🔤 எழுத்து அளவு (A+)',
+      btnTheme: '🌙 Light / Dark',
+      sec4: '🔄 4. செயலி & தரவு புதுப்பிப்பு',
+      btnRefresh: '🔄 தரவு புதுப்பி',
+      btnCache: '🧹 Cache நீக்கி அப்டேட்',
+      btnInstall: '📲 செயலி நிறுவு (Install)',
+      sec5: 'ℹ️ 5. உதவி & தகவல்',
+      btnReport: '📝 தவறு திருத்தம் (Report)',
+      btnShare: '📤 செயலியைப் பகிர்',
+      repTitlePh: 'பேருந்து / கடை / சேவை பெயர்',
+      repDetailPh: 'நேர மாற்றம் அல்லது திருத்த விவரம்...',
+      repWa: 'WhatsApp-இல் அனுப்பு',
+      repSheet: 'நேரடியாக அனுப்பு (Sheet)',
+      repCopy: 'Copy செய்',
+      aboutTitle: 'பள்ளப்பட்டி ஒன் • Pallapatti One',
+      aboutVer: 'v1.10.1 PRO • 3D Clay User-Only பதிப்பு',
+      aboutDesc: 'பள்ளப்பட்டி பேருந்து நேரங்கள் (382), அவசர எண்கள், இஸ்லாமிய தகவல்கள் & 15 ஊர் சேவைகள்.',
+      toastLangSwitched: '🌐 மொழி மாற்றப்பட்டது',
+      toastLangFallback: 'மேல் பட்டியில் உள்ள தமிழ்/EN பொத்தானைப் பயன்படுத்தவும்',
+      toastFontSwitched: '🔤 எழுத்து அளவு மாற்றப்பட்டது',
+      toastThemeSwitched: '🌙 தீம் மாற்றப்பட்டது',
+      toastRefreshing: '🔄 தரவு புதுப்பிக்கப்படுகிறது...',
+      toastClearing: '🧹 பழைய Cache நீக்கப்படுகிறது...',
+      toastClearedAlerts: '🗑️ அனைத்து பேருந்து அலர்ட்களும் நீக்கப்பட்டன',
+      toastAlertRemoved: '🔕 அலர்ட் நீக்கப்பட்டது',
+      toastLeadSet: (m) => `⏰ பேருந்து அலர்ட் நேரம்: ${m} நிமிடம் முன்பு`,
+      toastAlertScheduled: (m, t) => `🔔 ${m} நிமிடம் முன்பு (${t}) அலர்ட் ஒலிக்கும்`,
+      toastInstallDone: '✅ Pallapatti One Home Screen-இல் நிறுவப்படுகிறது!',
+      toastInstalled: '✅ செயலி ஏற்கனவே நிறுவப்பட்டுள்ளது',
+      toastInstallHint: '📲 Chrome மெனு (⋮) → "Add to Home screen / Install app" தட்டவும்',
+      toastEnterRep: 'திருத்த விவரத்தை உள்ளிடவும்',
+      toastRepSent: '✅ உங்கள் திருத்தத் தகவல் அனுப்பப்பட்டது. நன்றி!',
+      toastRepFail: '⚠️ அனுப்ப முடியவில்லை — WhatsApp வழியாக அனுப்பலாம்',
+      toastCopied: '📋 நகலெடுக்கப்பட்டது!',
+      toastExitHint: 'வெளியேற மீண்டும் Back அழுத்தவும்',
+      notifHelpTitle: '🔔 Notification அனுமதி திறக்கும் வழி',
+      notifHelpStep1: '1. Chrome மேல் URL பட்டையின் இடதுபக்க ஐகானை (⚙️ / 🔒) தட்டவும்.',
+      notifHelpStep2: '2. Permissions / Site settings → Notifications → Allow என மாற்றி Refresh செய்யவும்.',
+      notifHelpClose: 'புரிந்தது (Close)'
+    },
+    en: {
+      navLabel: 'Settings',
+      topTitle: 'Settings',
+      topSub: 'Pallapatti One • User-Only 3D Clay',
+      sec1: '🔊 1. Sound & Alerts',
+      softName: 'Soft Click Sound',
+      softDesc: 'Gentle tap sound on every button press',
+      vibName: 'Vibration',
+      vibDesc: 'Vibrate phone when bus alert rings',
+      notifName: 'Notification Permission',
+      notifAllowed: 'Enabled (Allowed)',
+      notifBlocked: 'Blocked — Tap for 2-step guide',
+      notifAsk: 'Permission needed — Tap to allow',
+      notifUnsupported: 'Not supported in this browser',
+      btnAllowed: 'Allowed',
+      btnBlocked: 'Fix (Blocked)',
+      btnAllow: 'Allow',
+      btnTestSiren: '🚨 Alert Siren Test',
+      btnStopSiren: '🔇 Stop Siren',
+      sec2: '🚌 2. My Bus Alerts',
+      leadHint: 'How many minutes before departure should alert ring?',
+      minUnit: 'mins',
+      noAlerts: 'No bus alerts set yet. Tap 🔔 on any bus in the Buses tab to set an alert.',
+      clearAllAlerts: '🗑️ Clear All Alerts',
+      depPrefix: 'Departure',
+      alertPrefix: 'Alert',
+      minBefore: 'min before',
+      sec3: '🎨 3. Display & Language',
+      btnLang: '🌐 தமிழுக்கு மாற்று (Tamil)',
+      btnFont: '🔤 Text Size (A+)',
+      btnTheme: '🌙 Light / Dark',
+      sec4: '🔄 4. App & Data',
+      btnRefresh: '🔄 Refresh Data',
+      btnCache: '🧹 Clear Cache & Update',
+      btnInstall: '📲 Install App',
+      sec5: 'ℹ️ 5. Help & About',
+      btnReport: '📝 Report Correction',
+      btnShare: '📤 Share App',
+      repTitlePh: 'Bus / Shop / Service name',
+      repDetailPh: 'Timing change or correction details...',
+      repWa: 'Send via WhatsApp',
+      repSheet: 'Send Directly (Sheet)',
+      repCopy: 'Copy Text',
+      aboutTitle: 'Pallapatti One • பள்ளப்பட்டி ஒன்',
+      aboutVer: 'v1.10.1 PRO • 3D Clay User-Only Edition',
+      aboutDesc: 'Pallapatti bus timings (382), emergency numbers, Islamic tools & 15 town services.',
+      toastLangSwitched: '🌐 Language switched',
+      toastLangFallback: 'Use the தமிழ் / EN button in the top bar',
+      toastFontSwitched: '🔤 Text size updated',
+      toastThemeSwitched: '🌙 Theme updated',
+      toastRefreshing: '🔄 Refreshing data...',
+      toastClearing: '🧹 Clearing cache & updating...',
+      toastClearedAlerts: '🗑️ All bus alerts cleared',
+      toastAlertRemoved: '🔕 Alert removed',
+      toastLeadSet: (m) => `⏰ Bus alert set to ${m} mins before departure`,
+      toastAlertScheduled: (m, t) => `🔔 Alert will ring ${m} mins before (${t})`,
+      toastInstallDone: '✅ Installing Pallapatti One to Home Screen!',
+      toastInstalled: '✅ App is already installed',
+      toastInstallHint: '📲 Tap Chrome menu (⋮) → "Add to Home screen / Install app"',
+      toastEnterRep: 'Please enter correction details',
+      toastRepSent: '✅ Correction submitted successfully. Thank you!',
+      toastRepFail: '⚠️ Could not send — please try WhatsApp',
+      toastCopied: '📋 Copied to clipboard!',
+      toastExitHint: 'Press Back again to exit',
+      notifHelpTitle: '🔔 How to Enable Notifications',
+      notifHelpStep1: '1. Tap the icon (⚙️ / 🔒) on the left of Chrome\'s address bar.',
+      notifHelpStep2: '2. Open Permissions / Site settings → Notifications → Allow, then refresh.',
+      notifHelpClose: 'Got it (Close)'
+    }
+  };
+
+  function tr() {
+    return isTamilMode() ? I18N.ta : I18N.en;
+  }
 
   function getLeadMinutes() {
     const v = parseInt(localStorage.getItem(LEAD_KEY) || '5', 10);
@@ -17,7 +237,7 @@
   function setLeadMinutes(mins) {
     localStorage.setItem(LEAD_KEY, String(mins));
     renderSettingsState();
-    showToast(`⏰ பேருந்து அலர்ட் நேரம்: ${mins} நிமிடம் முன்பு`);
+    showToast(tr().toastLeadSet(mins));
   }
 
   function loadAlerts() {
@@ -28,6 +248,7 @@
   function saveAlerts(list) {
     localStorage.setItem(ALERT_STORE_KEY, JSON.stringify(list));
     renderSettingsAlerts();
+    syncWakeLock();
   }
 
   function escapeHtml(str) {
@@ -50,22 +271,43 @@
     el.textContent = msg;
     el.style.opacity = '1';
     clearTimeout(el._t);
-    el._t = setTimeout(() => { el.style.opacity = '0'; }, 3500);
+    el._t = setTimeout(() => { el.style.opacity = '0'; }, 3200);
+  }
+
+  function showNotifHelpModal() {
+    const old = document.getElementById('p1NotifHelpModal');
+    if (old) old.remove();
+    const t = tr();
+    const wrap = document.createElement('div');
+    wrap.id = 'p1NotifHelpModal';
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:100007;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:16px;';
+    wrap.innerHTML = `
+      <div style="background:#fff;border:2px solid #0f766e;border-radius:22px;max-width:360px;width:100%;padding:20px;color:#0f172a;box-shadow:0 16px 40px rgba(15,23,42,.35);">
+        <div style="font-size:16px;font-weight:800;color:#0f766e;margin-bottom:10px;">${escapeHtml(t.notifHelpTitle)}</div>
+        <div style="font-size:13.5px;line-height:1.5;margin-bottom:8px;">${escapeHtml(t.notifHelpStep1)}</div>
+        <div style="font-size:13.5px;line-height:1.5;margin-bottom:16px;">${escapeHtml(t.notifHelpStep2)}</div>
+        <button id="p1CloseNotifHelpBtn" type="button" style="width:100%;padding:11px;border:none;border-radius:14px;background:#0f766e;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">${escapeHtml(t.notifHelpClose)}</button>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+    document.getElementById('p1CloseNotifHelpBtn').addEventListener('click', () => wrap.remove());
+    wrap.addEventListener('click', (ev) => { if (ev.target === wrap) wrap.remove(); });
   }
 
   function showAlarmModal(title, depTimeStr, leadMins) {
     const old = document.getElementById('p1AlarmModal');
     if (old) old.remove();
+    const ta = isTamilMode();
     const wrap = document.createElement('div');
     wrap.id = 'p1AlarmModal';
     wrap.style.cssText = 'position:fixed;inset:0;z-index:100006;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:16px;';
     wrap.innerHTML = `
       <div style="background:#fff;border:3px solid #dc2626;border-radius:22px;max-width:360px;width:100%;padding:20px;text-align:center;box-shadow:0 16px 40px rgba(220,38,38,.45);">
         <img src="./logo.png" alt="Pallapatti One" style="width:62px;height:62px;border-radius:16px;object-fit:cover;margin-bottom:8px;box-shadow:0 4px 12px rgba(0,0,0,.18);" />
-        <div style="font-size:17px;font-weight:800;color:#b91c1c;margin-bottom:6px;">${leadMins || 5} நிமிடத்தில் பேருந்து புறப்படுகிறது!</div>
+        <div style="font-size:17px;font-weight:800;color:#b91c1c;margin-bottom:6px;">${ta ? `${leadMins || 5} நிமிடத்தில் பேருந்து புறப்படுகிறது!` : `Bus departs in ${leadMins || 5} minutes!`}</div>
         <div style="font-size:14px;font-weight:700;color:#0f172a;margin-bottom:4px;">${escapeHtml(title)}</div>
-        <div style="font-size:13px;color:#475569;margin-bottom:16px;">புறப்படும் நேரம்: <strong>${escapeHtml(depTimeStr)}</strong></div>
-        <button id="p1CloseAlarmBtn" type="button" style="width:100%;padding:12px;border:none;border-radius:14px;background:#dc2626;color:#fff;font-size:15px;font-weight:800;cursor:pointer;">🔇 அலர்ட் நிறுத்து (Stop)</button>
+        <div style="font-size:13px;color:#475569;margin-bottom:16px;">${ta ? 'புறப்படும் நேரம்' : 'Departure'}: <strong>${escapeHtml(depTimeStr)}</strong></div>
+        <button id="p1CloseAlarmBtn" type="button" style="width:100%;padding:12px;border:none;border-radius:14px;background:#dc2626;color:#fff;font-size:15px;font-weight:800;cursor:pointer;">🔇 ${ta ? 'அலர்ட் நிறுத்து (Stop)' : 'Stop Alert'}</button>
       </div>
     `;
     document.body.appendChild(wrap);
@@ -98,31 +340,74 @@
 
   function requestNotifPerm(showFeedback = false) {
     if (!('Notification' in window)) {
-      if (showFeedback) showToast('இந்த உலாவியில் Notification ஆதரவு இல்லை', true);
+      if (showFeedback) showToast(tr().notifUnsupported, true);
       return;
     }
     if (Notification.permission === 'granted') {
-      if (showFeedback) showToast('✅ Notification அனுமதி ஏற்கனவே இயக்கப்பட்டுள்ளது');
+      if (showFeedback) showToast('✅ ' + tr().notifAllowed);
       renderSettingsState();
       return;
     }
     if (Notification.permission === 'denied') {
-      if (showFeedback) showToast('⚠️ Chrome Site Settings-இல் Notifications Allow செய்யவும்', true);
+      if (showFeedback) showNotifHelpModal();
       renderSettingsState();
       return;
     }
     Notification.requestPermission().then((res) => {
       renderSettingsState();
       if (showFeedback) {
-        showToast(res === 'granted' ? '✅ Notification அனுமதி இயக்கப்பட்டது' : '⚠️ அனுமதி வழங்கப்படவில்லை', res !== 'granted');
+        if (res === 'granted') showToast('✅ ' + tr().notifAllowed);
+        else showNotifHelpModal();
       }
     }).catch(() => {});
+  }
+
+  // --- Admin -> User Live Notice Board Sync (via LIVE_API_URL) ---
+  function renderLiveNoticeBanner(msg, ts) {
+    if (!msg) return;
+    const outer = document.querySelector('.p1-notice-blink');
+    if (!outer) return;
+    let bar = document.getElementById('p1LiveNoticeBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'p1LiveNoticeBar';
+      bar.style.cssText = 'margin-top:8px;padding:9px 12px;border-radius:12px;background:#fef2f2;border:1px dashed #dc2626;color:#991b1b;font-size:13px;font-weight:800;line-height:1.4;';
+      outer.appendChild(bar);
+    }
+    const label = ts ? `🔴 LIVE (${ts}): ${msg}` : `🔴 LIVE: ${msg}`;
+    if (bar.textContent !== label) bar.textContent = label;
+  }
+
+  async function syncLiveNotices() {
+    if (!LIVE_API_URL) return;
+    try {
+      const res = await fetch(LIVE_API_URL + '?action=all&t=' + Date.now());
+      if (!res.ok) return;
+      const data = await res.json();
+      const notices = Array.isArray(data.notices) ? data.notices : [];
+      if (!notices.length) return;
+      const latest = notices[notices.length - 1];
+      const msg = (latest.titleTa || latest.titleEn || latest.message || latest.text || '').trim();
+      const ts = (latest.info || '').trim();
+      if (!msg) return;
+      renderLiveNoticeBanner(msg, ts);
+
+      const seen = localStorage.getItem(SEEN_NOTICE_KEY) || '';
+      if (seen !== msg) {
+        localStorage.setItem(SEEN_NOTICE_KEY, msg);
+        const isUrgent = /(urgent|emergency|alert|அவசர|முக்கிய)/i.test(msg);
+        if (window.P1Sound) {
+          if (isUrgent) window.P1Sound.playAlert();
+          else window.P1Sound.playNotification();
+        }
+      }
+    } catch (e) {}
   }
 
   // Schedule bus alert (5 / 10 / 15 min before departure) — NO immediate siren on set
   document.addEventListener('click', (e) => {
     const el = e.target && e.target.closest ? e.target.closest('button, a, [role="button"]') : null;
-    if (!el || el.closest('#p1SettingsView') || el.id === 'p1StopAlertBtn' || el.id === 'p1CloseAlarmBtn') return;
+    if (!el || el.closest('#p1SettingsView') || el.id === 'p1StopAlertBtn' || el.id === 'p1CloseAlarmBtn' || el.id === 'p1CloseNotifHelpBtn') return;
 
     const txt = (el.textContent || '').trim().toLowerCase();
     const meta = ((el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.getAttribute('title') || '')).toLowerCase();
@@ -155,7 +440,7 @@
     if (existsIdx >= 0) {
       alerts.splice(existsIdx, 1);
       saveAlerts(alerts);
-      showToast(`🔕 அலர்ட் நீக்கப்பட்டது (${parsed.label})`);
+      showToast(`${tr().toastAlertRemoved} (${parsed.label})`);
       return;
     }
 
@@ -176,7 +461,7 @@
     });
     saveAlerts(alerts);
     if (window.P1Sound) window.P1Sound.playNotification();
-    showToast(`🔔 ${leadMins} நிமிடம் முன்பு (${fmtTime(new Date(alertAt))}) அலர்ட் ஒலிக்கும்`);
+    showToast(tr().toastAlertScheduled(leadMins, fmtTime(new Date(alertAt))));
   }, false);
 
   function checkDueAlerts() {
@@ -192,7 +477,7 @@
         showAlarmModal(a.title, a.depLabel, a.leadMins || 5);
         if ('Notification' in window && Notification.permission === 'granted') {
           try {
-            new Notification(`🚌 ${a.leadMins || 5} நிமிடத்தில் பேருந்து!`, {
+            new Notification(`🚌 ${a.leadMins || 5} min bus alert`, {
               body: `${a.title} — ${a.depLabel}`,
               icon: './logo.png',
               requireInteraction: true
@@ -207,7 +492,6 @@
     if (changed) saveAlerts(alerts);
   }
   setInterval(checkDueAlerts, 5000);
-  window.addEventListener('load', checkDueAlerts);
 
   // Replace top-left "P1" emblem box with logo.png
   function applyHeaderLogo() {
@@ -217,7 +501,7 @@
       const txt = (el.textContent || '').trim();
       if (txt !== 'P1') return;
       const rect = el.getBoundingClientRect();
-      if (rect.top > 150 || rect.width < 24 || rect.width > 90 || rect.height < 24 || rect.height > 90) return;
+      if (rect.width < 24 || rect.width > 90 || rect.height < 24 || rect.height > 90) return;
       el.dataset.p1LogoApplied = '1';
       el.classList.add('p1-logo-host');
       el.textContent = '';
@@ -229,39 +513,108 @@
     });
   }
 
-  // Find original header buttons (Language, Text Size A+, Theme Moon/Sun)
   function findHeaderBtn(kind) {
-    const candidates = Array.from(document.querySelectorAll('header button, [class*="header" i] button, [class*="top" i] button, button')).filter(b => {
-      if (b.closest('#p1SettingsView')) return false;
-      const r = b.getBoundingClientRect();
-      return r.width > 0 && r.height > 0 && r.top >= 0 && r.top < 140;
+    const allBtns = Array.from(document.querySelectorAll('button, a, [role="button"], [onclick]')).filter(b => {
+      return !b.closest('#p1SettingsView') && b.id !== 'p1SettingsNavBtn' && b.id !== 'p1StopAlertBtn';
     });
 
-    if (kind === 'lang') {
-      return candidates.find(b => {
-        const t = (b.textContent || '').trim().toLowerCase();
-        const m = ((b.id || '') + ' ' + (b.className || '')).toLowerCase();
-        return t === 'தமிழ்' || t === 'en' || t === 'english' || m.includes('lang');
-      });
-    }
-    if (kind === 'font') {
-      return candidates.find(b => {
-        const t = (b.textContent || '').trim().toLowerCase();
-        const m = ((b.id || '') + ' ' + (b.className || '')).toLowerCase();
-        return t === 'a+' || t === 'a-' || t === 'a' || m.includes('font') || m.includes('text');
-      });
-    }
-    if (kind === 'theme') {
-      return candidates.find(b => {
-        const t = (b.textContent || '').trim();
-        const m = ((b.id || '') + ' ' + (b.className || '') + ' ' + (b.getAttribute('aria-label') || '')).toLowerCase();
+    const matcher = (b) => {
+      const t = (b.textContent || '').trim().toLowerCase();
+      const m = ((b.id || '') + ' ' + (typeof b.className === 'string' ? b.className : '') + ' ' + (b.getAttribute('aria-label') || '') + ' ' + (b.getAttribute('title') || '')).toLowerCase();
+      if (kind === 'lang') {
+        return t === 'தமிழ்' || t === 'en' || t === 'english' || t === 'ta' || t === 'tamil' || m.includes('lang');
+      }
+      if (kind === 'font') {
+        return t === 'a+' || t === 'a-' || t === 'a' || m.includes('font') || m.includes('textsize') || m.includes('text-size');
+      }
+      if (kind === 'theme') {
         return t.includes('🌙') || t.includes('☀') || t.includes('☾') || m.includes('theme') || m.includes('dark') || m.includes('moon');
-      });
-    }
-    return null;
+      }
+      return false;
+    };
+
+    const matches = allBtns.filter(matcher);
+    if (!matches.length) return null;
+    const inHeader = matches.find(b => b.closest('header, [class*="header" i], [class*="top" i]'));
+    return inHeader || matches[0];
   }
 
-  // Build Settings View (All 5 sections)
+  function findBottomNavHomeBtn() {
+    const navBtn = document.getElementById('p1SettingsNavBtn');
+    const bar = navBtn && navBtn.parentElement;
+    if (!bar) return null;
+    const items = Array.from(bar.querySelectorAll('button, a'));
+    return items.find(b => {
+      if (b.id === 'p1SettingsNavBtn') return false;
+      const t = (b.textContent || '').trim().toLowerCase();
+      return t === 'home' || t === 'முகப்பு';
+    }) || items[0] || null;
+  }
+
+  function isOnHomeTab() {
+    const homeBtn = findBottomNavHomeBtn();
+    if (!homeBtn) return true;
+    const cls = (typeof homeBtn.className === 'string' ? homeBtn.className : '').toLowerCase();
+    return cls.includes('active') || homeBtn.getAttribute('aria-current') === 'page';
+  }
+
+  function applySettingsLanguage() {
+    const view = document.getElementById('p1SettingsView');
+    if (!view) return;
+    const t = tr();
+    const setText = (id, val) => {
+      const el = document.getElementById(id);
+      if (el && el.textContent !== val) el.textContent = val;
+    };
+    setText('p1SetTopTitle', t.topTitle);
+    setText('p1SetTopSub', t.topSub);
+    setText('p1Sec1Title', t.sec1);
+    setText('p1SoftName', t.softName);
+    setText('p1SoftDesc', t.softDesc);
+    setText('p1VibName', t.vibName);
+    setText('p1VibDesc', t.vibDesc);
+    setText('p1NotifName', t.notifName);
+    setText('p1TestSirenBtn', t.btnTestSiren);
+    setText('p1StopSirenBtn', t.btnStopSiren);
+    setText('p1Sec2Title', t.sec2);
+    setText('p1LeadHint', t.leadHint);
+    setText('p1ClearAllAlertsBtn', t.clearAllAlerts);
+    setText('p1Sec3Title', t.sec3);
+    setText('p1LangSwitchBtn', t.btnLang);
+    setText('p1FontSwitchBtn', t.btnFont);
+    setText('p1ThemeSwitchBtn', t.btnTheme);
+    setText('p1Sec4Title', t.sec4);
+    setText('p1RefreshDataBtn', t.btnRefresh);
+    setText('p1ClearCacheBtn', t.btnCache);
+    setText('p1InstallAppBtn', t.btnInstall);
+    setText('p1Sec5Title', t.sec5);
+    setText('p1ReportToggleBtn', t.btnReport);
+    setText('p1ShareAppBtn', t.btnShare);
+    setText('p1RepWaBtn', t.repWa);
+    setText('p1RepSheetBtn', t.repSheet);
+    setText('p1RepCopyBtn', t.repCopy);
+    setText('p1AboutTitle', t.aboutTitle);
+    setText('p1AboutVer', t.aboutVer);
+    setText('p1AboutDesc', t.aboutDesc);
+
+    const repTitle = document.getElementById('p1RepTitle');
+    if (repTitle) repTitle.placeholder = t.repTitlePh;
+    const repDetail = document.getElementById('p1RepDetail');
+    if (repDetail) repDetail.placeholder = t.repDetailPh;
+
+    const repSheetBtn = document.getElementById('p1RepSheetBtn');
+    if (repSheetBtn) repSheetBtn.style.display = LIVE_API_URL ? '' : 'none';
+
+    view.querySelectorAll('.p1-lead-pill').forEach(btn => {
+      const m = btn.dataset.lead;
+      const lbl = `${m} ${t.minUnit}`;
+      if (btn.textContent !== lbl) btn.textContent = lbl;
+    });
+
+    updateWakeLockNote();
+    updateSettingsNavLabel();
+  }
+
   function ensureSettingsView() {
     if (document.getElementById('p1SettingsView')) return;
     const view = document.createElement('section');
@@ -273,8 +626,8 @@
           <div class="p1-set-top-left">
             <img src="./logo.png" alt="Pallapatti One" class="p1-set-top-logo" />
             <div>
-              <div class="p1-set-top-title">அமைப்புகள் • Settings</div>
-              <div class="p1-set-top-sub">Pallapatti One • User-Only 3D Clay</div>
+              <div id="p1SetTopTitle" class="p1-set-top-title">Settings</div>
+              <div id="p1SetTopSub" class="p1-set-top-sub">Pallapatti One • User-Only 3D Clay</div>
             </div>
           </div>
           <button type="button" id="p1SetCloseBtn" class="p1-set-close" aria-label="Close">✕</button>
@@ -282,25 +635,25 @@
 
         <!-- 1. Sound & Alerts -->
         <div class="p1-set-card">
-          <div class="p1-set-card-title">🔊 1. ஒலி & அலர்ட் அமைப்புகள் (Sound & Alerts)</div>
+          <div id="p1Sec1Title" class="p1-set-card-title">🔊 1. Sound & Alerts</div>
           <div class="p1-set-row">
             <div class="p1-set-row-info">
-              <div class="p1-set-row-name">Soft Click Sound</div>
-              <div class="p1-set-row-desc">ஒவ்வொரு பட்டனையும் அழுத்தும்போது மென்மையான சத்தம்</div>
+              <div id="p1SoftName" class="p1-set-row-name">Soft Click Sound</div>
+              <div id="p1SoftDesc" class="p1-set-row-desc"></div>
             </div>
             <button type="button" id="p1ClickToggle" class="p1-toggle-btn">ON</button>
           </div>
           <div class="p1-set-row">
             <div class="p1-set-row-info">
-              <div class="p1-set-row-name">Vibration (அதிர்வு)</div>
-              <div class="p1-set-row-desc">அலர்ட் வரும்போது மொபைல் அதிர்வு</div>
+              <div id="p1VibName" class="p1-set-row-name">Vibration</div>
+              <div id="p1VibDesc" class="p1-set-row-desc"></div>
             </div>
             <button type="button" id="p1VibToggle" class="p1-toggle-btn">ON</button>
           </div>
           <div class="p1-set-row">
             <div class="p1-set-row-info">
-              <div class="p1-set-row-name">Notification Permission</div>
-              <div class="p1-set-row-desc" id="p1NotifPermDesc">நிலை சரிபார்க்கப்படுகிறது...</div>
+              <div id="p1NotifName" class="p1-set-row-name">Notification Permission</div>
+              <div class="p1-set-row-desc" id="p1NotifPermDesc">...</div>
             </div>
             <button type="button" id="p1NotifPermBtn" class="p1-toggle-btn">Allow</button>
           </div>
@@ -312,32 +665,33 @@
 
         <!-- 2. My Bus Alerts -->
         <div class="p1-set-card">
-          <div class="p1-set-card-title">🚌 2. என் பேருந்து அலர்ட்கள் (My Bus Alerts)</div>
-          <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:8px;">பேருந்து புறப்படுவதற்கு எத்தனை நிமிடம் முன்பு அலர்ட்?</div>
+          <div id="p1Sec2Title" class="p1-set-card-title">🚌 2. My Bus Alerts</div>
+          <div id="p1LeadHint" style="font-size:12px;font-weight:700;color:#475569;margin-bottom:8px;"></div>
           <div class="p1-lead-group">
-            <button type="button" class="p1-lead-pill" data-lead="5">5 நிமிடம்</button>
-            <button type="button" class="p1-lead-pill" data-lead="10">10 நிமிடம்</button>
-            <button type="button" class="p1-lead-pill" data-lead="15">15 நிமிடம்</button>
+            <button type="button" class="p1-lead-pill" data-lead="5">5 mins</button>
+            <button type="button" class="p1-lead-pill" data-lead="10">10 mins</button>
+            <button type="button" class="p1-lead-pill" data-lead="15">15 mins</button>
           </div>
+          <div id="p1WakeLockNote" style="display:none;font-size:11.5px;font-weight:700;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:7px 10px;margin-bottom:8px;"></div>
           <div id="p1AlertListBox" class="p1-alert-list"></div>
           <div class="p1-btn-row" id="p1ClearAlertsWrap" style="display:none;">
-            <button type="button" id="p1ClearAllAlertsBtn" class="p1-clay-btn red">🗑️ அனைத்து அலர்ட்களையும் நீக்கு</button>
+            <button type="button" id="p1ClearAllAlertsBtn" class="p1-clay-btn red">🗑️ Clear All Alerts</button>
           </div>
         </div>
 
         <!-- 3. Display & Language -->
         <div class="p1-set-card">
-          <div class="p1-set-card-title">🎨 3. தோற்றம் & மொழி (Display & Language)</div>
+          <div id="p1Sec3Title" class="p1-set-card-title">🎨 3. Display & Language</div>
           <div class="p1-btn-row">
             <button type="button" id="p1LangSwitchBtn" class="p1-clay-btn">🌐 தமிழ் / English</button>
-            <button type="button" id="p1FontSwitchBtn" class="p1-clay-btn teal">🔤 எழுத்து அளவு (A+)</button>
+            <button type="button" id="p1FontSwitchBtn" class="p1-clay-btn teal">🔤 Text Size (A+)</button>
             <button type="button" id="p1ThemeSwitchBtn" class="p1-clay-btn dark">🌙 Light / Dark</button>
           </div>
         </div>
 
         <!-- 4. App & Data -->
         <div class="p1-set-card">
-          <div class="p1-set-card-title">🔄 4. செயலி & தரவு புதுப்பிப்பு (App & Data)</div>
+          <div id="p1Sec4Title" class="p1-set-card-title">🔄 4. App & Data</div>
           <div class="p1-btn-row">
             <button type="button" id="p1RefreshDataBtn" class="p1-clay-btn teal">🔄 Refresh Data</button>
             <button type="button" id="p1ClearCacheBtn" class="p1-clay-btn amber">🧹 Clear Cache & Update</button>
@@ -347,25 +701,26 @@
 
         <!-- 5. Help & About -->
         <div class="p1-set-card">
-          <div class="p1-set-card-title">ℹ️ 5. உதவி & தகவல் (Help & About)</div>
+          <div id="p1Sec5Title" class="p1-set-card-title">ℹ️ 5. Help & About</div>
           <div class="p1-btn-row">
-            <button type="button" id="p1ReportToggleBtn" class="p1-clay-btn amber">📝 தவறு திருத்தம் (Report)</button>
+            <button type="button" id="p1ReportToggleBtn" class="p1-clay-btn amber">📝 Report</button>
             <button type="button" id="p1ShareAppBtn" class="p1-clay-btn teal">📤 Share App</button>
           </div>
           <div id="p1InlineReportBox" class="p1-report-box">
-            <input id="p1RepTitle" placeholder="பேருந்து / கடை / சேவை பெயர்" />
-            <textarea id="p1RepDetail" rows="2" placeholder="நேர மாற்றம் அல்லது திருத்த விவரம்..."></textarea>
+            <input id="p1RepTitle" placeholder="" />
+            <textarea id="p1RepDetail" rows="2" placeholder=""></textarea>
             <div class="p1-btn-row">
-              <button type="button" id="p1RepWaBtn" class="p1-clay-btn teal">WhatsApp-இல் அனுப்பு</button>
-              <button type="button" id="p1RepCopyBtn" class="p1-clay-btn dark">Copy செய்</button>
+              <button type="button" id="p1RepSheetBtn" class="p1-clay-btn" style="display:none;">Sheet</button>
+              <button type="button" id="p1RepWaBtn" class="p1-clay-btn teal">WhatsApp</button>
+              <button type="button" id="p1RepCopyBtn" class="p1-clay-btn dark">Copy</button>
             </div>
           </div>
           <div class="p1-about-box">
             <img src="./logo.png" alt="Pallapatti One Logo" class="p1-about-logo" />
             <div>
-              <div class="p1-about-title">Pallapatti One • பள்ளப்பட்டி ஒன்</div>
-              <div class="p1-about-ver">v1.10.1 PRO • 3D Clay User-Only Edition</div>
-              <div class="p1-about-desc">பள்ளப்பட்டி பேருந்து நேரங்கள், அவசர எண்கள், இஸ்லாமிய தகவல்கள் & 15 ஊர் சேவைகள்.</div>
+              <div id="p1AboutTitle" class="p1-about-title">Pallapatti One • பள்ளப்பட்டி ஒன்</div>
+              <div id="p1AboutVer" class="p1-about-ver">v1.10.1 PRO • 3D Clay User-Only Edition</div>
+              <div id="p1AboutDesc" class="p1-about-desc"></div>
             </div>
           </div>
         </div>
@@ -373,8 +728,7 @@
     `;
     document.body.appendChild(view);
 
-    // Bind events
-    document.getElementById('p1SetCloseBtn').addEventListener('click', closeSettings);
+    document.getElementById('p1SetCloseBtn').addEventListener('click', () => closeSettings(true));
 
     document.getElementById('p1ClickToggle').addEventListener('click', () => {
       if (!window.P1Sound) return;
@@ -408,7 +762,7 @@
 
     document.getElementById('p1ClearAllAlertsBtn').addEventListener('click', () => {
       saveAlerts([]);
-      showToast('🗑️ அனைத்து பேருந்து அலர்ட்களும் நீக்கப்பட்டன');
+      showToast(tr().toastClearedAlerts);
     });
 
     document.getElementById('p1LangSwitchBtn').addEventListener('click', () => {
@@ -416,11 +770,11 @@
       if (b) {
         b.click();
         setTimeout(() => {
-          updateSettingsNavLabel();
-          showToast('🌐 மொழி மாற்றப்பட்டது');
+          renderSettingsState();
+          showToast(tr().toastLangSwitched);
         }, 120);
       } else {
-        showToast('மேல் பட்டியில் உள்ள தமிழ்/EN பொத்தானைப் பயன்படுத்தவும்');
+        showToast(tr().toastLangFallback, true);
       }
     });
 
@@ -428,23 +782,23 @@
       const b = findHeaderBtn('font');
       if (b) b.click();
       else document.documentElement.classList.toggle('p1-large-text');
-      showToast('🔤 எழுத்து அளவு மாற்றப்பட்டது');
+      showToast(tr().toastFontSwitched);
     });
 
     document.getElementById('p1ThemeSwitchBtn').addEventListener('click', () => {
       const b = findHeaderBtn('theme');
       if (b) b.click();
       else document.body.classList.toggle('dark');
-      showToast('🌙 தீம் மாற்றப்பட்டது');
+      showToast(tr().toastThemeSwitched);
     });
 
     document.getElementById('p1RefreshDataBtn').addEventListener('click', () => {
-      showToast('🔄 தரவு புதுப்பிக்கப்படுகிறது...');
+      showToast(tr().toastRefreshing);
       setTimeout(() => location.reload(), 350);
     });
 
     document.getElementById('p1ClearCacheBtn').addEventListener('click', async () => {
-      showToast('🧹 பழைய Cache நீக்கப்படுகிறது...');
+      showToast(tr().toastClearing);
       try {
         if ('caches' in window) {
           const keys = await caches.keys();
@@ -464,12 +818,12 @@
         const choice = await deferredInstallPrompt.userChoice;
         deferredInstallPrompt = null;
         if (choice && choice.outcome === 'accepted') {
-          showToast('✅ Pallapatti One Home Screen-இல் நிறுவப்படுகிறது!');
+          showToast(tr().toastInstallDone);
         }
       } else if (window.matchMedia('(display-mode: standalone)').matches) {
-        showToast('✅ செயலி ஏற்கனவே நிறுவப்பட்டுள்ளது');
+        showToast(tr().toastInstalled);
       } else {
-        showToast('📲 Chrome மெனு (⋮) → "Add to Home screen / Install app" தட்டவும்');
+        showToast(tr().toastInstallHint);
       }
     });
 
@@ -477,36 +831,75 @@
       document.getElementById('p1InlineReportBox').classList.toggle('open');
     });
 
+    document.getElementById('p1RepSheetBtn').addEventListener('click', async () => {
+      const title = (document.getElementById('p1RepTitle').value || '').trim();
+      const detail = (document.getElementById('p1RepDetail').value || '').trim();
+      if (!title && !detail) {
+        showToast(tr().toastEnterRep, true);
+        return;
+      }
+      if (!LIVE_API_URL) return;
+      try {
+        const res = await fetch(LIVE_API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'report',
+            catLabel: 'User Settings Report',
+            itemLabel: title || '-',
+            reasonLabel: detail || '-',
+            reporter: 'User App'
+          })
+        });
+        const out = await res.json();
+        if (out && out.ok) {
+          document.getElementById('p1RepTitle').value = '';
+          document.getElementById('p1RepDetail').value = '';
+          if (window.P1Sound) window.P1Sound.playNotification();
+          showToast(tr().toastRepSent);
+        } else {
+          showToast(tr().toastRepFail, true);
+        }
+      } catch (e) {
+        showToast(tr().toastRepFail, true);
+      }
+    });
+
     document.getElementById('p1RepWaBtn').addEventListener('click', () => {
       const title = (document.getElementById('p1RepTitle').value || '').trim();
       const detail = (document.getElementById('p1RepDetail').value || '').trim();
       if (!title && !detail) {
-        showToast('திருத்த விவரத்தை உள்ளிடவும்', true);
+        showToast(tr().toastEnterRep, true);
         return;
       }
       const msg = `Pallapatti One தகவல் திருத்தம்:\nபெயர்: ${title || '-'}\nவிவரம்: ${detail || '-'}`;
-      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+      const num = REPORT_WHATSAPP.replace(/\D/g, '');
+      const waUrl = num
+        ? `https://wa.me/${num}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank');
     });
 
     document.getElementById('p1RepCopyBtn').addEventListener('click', () => {
       const title = (document.getElementById('p1RepTitle').value || '').trim();
       const detail = (document.getElementById('p1RepDetail').value || '').trim();
       if (!title && !detail) {
-        showToast('திருத்த விவரத்தை உள்ளிடவும்', true);
+        showToast(tr().toastEnterRep, true);
         return;
       }
-      const msg = `Pallapatti One தகவல் திருத்தம் — ${title}: ${detail}`;
+      const msg = `Pallapatti One Correction — ${title}: ${detail}`;
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(msg).then(() => showToast('📋 நகலெடுக்கப்பட்டது!')).catch(() => showToast(msg));
+        navigator.clipboard.writeText(msg).then(() => showToast(tr().toastCopied)).catch(() => showToast(msg));
       } else {
-        showToast('📋 தகவல் தயார்');
+        showToast(tr().toastCopied);
       }
     });
 
     document.getElementById('p1ShareAppBtn').addEventListener('click', async () => {
       const shareData = {
         title: 'Pallapatti One — பள்ளப்பட்டி ஒன்',
-        text: 'பள்ளப்பட்டி பேருந்து நேரங்கள் (382), அவசர எண்கள் & ஊர் சேவைகள் — Pallapatti One செயலி:',
+        text: isTamilMode()
+          ? 'பள்ளப்பட்டி பேருந்து நேரங்கள் (382), அவசர எண்கள் & ஊர் சேவைகள் — Pallapatti One செயலி:'
+          : 'Pallapatti bus timings (382), emergency contacts & town services — Pallapatti One:',
         url: APP_URL
       };
       if (navigator.share) {
@@ -520,9 +913,10 @@
     const box = document.getElementById('p1AlertListBox');
     const clearWrap = document.getElementById('p1ClearAlertsWrap');
     if (!box) return;
+    const t = tr();
     const alerts = loadAlerts();
     if (!alerts.length) {
-      box.innerHTML = '<div class="p1-alert-item"><div class="p1-alert-item-meta">தற்போது எந்தப் பேருந்து அலர்ட்டும் அமைக்கப்படவில்லை. Buses பக்கத்தில் 🔔 அழுத்தி அலர்ட் அமைக்கலாம்.</div></div>';
+      box.innerHTML = `<div class="p1-alert-item"><div class="p1-alert-item-meta">${escapeHtml(t.noAlerts)}</div></div>`;
       if (clearWrap) clearWrap.style.display = 'none';
       return;
     }
@@ -531,7 +925,7 @@
       <div class="p1-alert-item">
         <div>
           <div class="p1-alert-item-title">${escapeHtml(a.title)}</div>
-          <div class="p1-alert-item-meta">புறப்பாடு: ${escapeHtml(a.depLabel)} • அலர்ட்: ${fmtTime(new Date(a.alertAt))} (${a.leadMins || 5} நிமிடம் முன்பு)</div>
+          <div class="p1-alert-item-meta">${t.depPrefix}: ${escapeHtml(a.depLabel)} • ${t.alertPrefix}: ${fmtTime(new Date(a.alertAt))} (${a.leadMins || 5} ${t.minBefore})</div>
         </div>
         <button type="button" class="p1-del-btn" data-del-idx="${i}">✕</button>
       </div>
@@ -543,12 +937,14 @@
         const list = loadAlerts();
         list.splice(idx, 1);
         saveAlerts(list);
-        showToast('🔕 அலர்ட் நீக்கப்பட்டது');
+        showToast(tr().toastAlertRemoved);
       });
     });
   }
 
   function renderSettingsState() {
+    applySettingsLanguage();
+    const t = tr();
     const clickBtn = document.getElementById('p1ClickToggle');
     const vibBtn = document.getElementById('p1VibToggle');
     const permDesc = document.getElementById('p1NotifPermDesc');
@@ -566,22 +962,22 @@
     }
     if (permDesc && permBtn) {
       if (!('Notification' in window)) {
-        permDesc.textContent = 'உலாவியில் ஆதரவு இல்லை';
+        permDesc.textContent = t.notifUnsupported;
         permBtn.textContent = 'N/A';
         permBtn.classList.add('off');
       } else {
         const p = Notification.permission;
         if (p === 'granted') {
-          permDesc.textContent = 'இயக்கப்பட்டுள்ளது (Allowed)';
-          permBtn.textContent = 'Allowed';
+          permDesc.textContent = t.notifAllowed;
+          permBtn.textContent = t.btnAllowed;
           permBtn.classList.remove('off');
         } else if (p === 'denied') {
-          permDesc.textContent = 'தடுக்கப்பட்டுள்ளது (Blocked — Chrome Settings-இல் திறக்கவும்)';
-          permBtn.textContent = 'Blocked';
+          permDesc.textContent = t.notifBlocked;
+          permBtn.textContent = t.btnBlocked;
           permBtn.classList.add('off');
         } else {
-          permDesc.textContent = 'அனுமதி தேவை — தட்டி இயக்கவும்';
-          permBtn.textContent = 'Allow';
+          permDesc.textContent = t.notifAsk;
+          permBtn.textContent = t.btnAllow;
           permBtn.classList.add('off');
         }
       }
@@ -597,35 +993,92 @@
 
   function openSettings() {
     ensureSettingsView();
-    renderSettingsState();
     const view = document.getElementById('p1SettingsView');
+    const wasOpen = view && view.classList.contains('open');
+    renderSettingsState();
     if (view) view.classList.add('open');
+
     const navBtn = document.getElementById('p1SettingsNavBtn');
     if (navBtn) {
       navBtn.classList.add('p1-nav-active');
       const bar = navBtn.parentElement;
-      if (bar) {
+      if (bar && !wasOpen) {
+        savedActiveTabs = [];
         Array.from(bar.children).forEach(ch => {
-          if (ch !== navBtn) ch.dataset.p1WasActive = ch.classList.contains('active') ? '1' : '';
+          if (ch !== navBtn && ch.classList.contains('active')) {
+            savedActiveTabs.push(ch);
+            ch.classList.remove('active');
+          }
         });
       }
     }
   }
 
-  function closeSettings() {
+  function closeSettings(restoreTab = true) {
     const view = document.getElementById('p1SettingsView');
     if (view) view.classList.remove('open');
+
     const navBtn = document.getElementById('p1SettingsNavBtn');
     if (navBtn) navBtn.classList.remove('p1-nav-active');
+
+    if (restoreTab && savedActiveTabs.length) {
+      savedActiveTabs.forEach(ch => ch.classList.add('active'));
+    }
+    savedActiveTabs = [];
   }
+
+  // --- Full All-Tab Android Back Guard + Double-Back Exit ---
+  function initBackGuard() {
+    if (backGuardReady) return;
+    backGuardReady = true;
+    try {
+      history.replaceState({ p1Base: true }, '');
+      history.pushState({ p1Guard: true }, '');
+    } catch (e) {}
+  }
+
+  window.addEventListener('popstate', () => {
+    // 1. Close open help/alarm modals first
+    const helpModal = document.getElementById('p1NotifHelpModal');
+    if (helpModal) {
+      helpModal.remove();
+      try { history.pushState({ p1Guard: true }, ''); } catch (e) {}
+      return;
+    }
+
+    // 2. If Settings is open, close Settings and stay in app
+    const view = document.getElementById('p1SettingsView');
+    if (view && view.classList.contains('open')) {
+      closeSettings(true);
+      try { history.pushState({ p1Guard: true }, ''); } catch (e) {}
+      return;
+    }
+
+    // 3. If on Buses / Directory / Town tab, go back to Home tab
+    if (!isOnHomeTab()) {
+      const homeBtn = findBottomNavHomeBtn();
+      if (homeBtn) {
+        homeBtn.click();
+        try { history.pushState({ p1Guard: true }, ''); } catch (e) {}
+        return;
+      }
+    }
+
+    // 4. On Home tab: Double-Back within 2.2 seconds to exit
+    const now = Date.now();
+    if (now - lastBackAt < 2200) {
+      // Allow real exit
+      return;
+    }
+    lastBackAt = now;
+    showToast(tr().toastExitHint);
+    try { history.pushState({ p1Guard: true }, ''); } catch (e) {}
+  });
 
   function updateSettingsNavLabel() {
     const lbl = document.querySelector('#p1SettingsNavBtn .p1-set-lbl');
     if (!lbl) return;
-    const bar = document.getElementById('p1SettingsNavBtn')?.parentElement;
-    const barText = bar ? bar.textContent : '';
-    const isTamilNav = /[அ-ஹ]/.test(barText.replace('அமைப்புகள்', ''));
-    const nextLbl = isTamilNav ? 'அமைப்புகள்' : 'Settings';
+    const nextLbl = tr().navLabel;
     if (lbl.textContent !== nextLbl) lbl.textContent = nextLbl;
   }
 
@@ -635,7 +1088,6 @@
       return;
     }
 
-    // Find bottom nav containing Town / ஊர் and Home / முகப்பு
     const allBtns = Array.from(document.querySelectorAll('nav button, nav a, [class*="nav" i] button, [class*="bottom" i] button, [class*="tab" i] button'));
     const townBtn = allBtns.find(b => {
       const t = (b.textContent || '').trim().toLowerCase();
@@ -675,26 +1127,23 @@
       e.preventDefault();
       e.stopPropagation();
       const view = document.getElementById('p1SettingsView');
-      if (view && view.classList.contains('open')) closeSettings();
+      if (view && view.classList.contains('open')) closeSettings(true);
       else openSettings();
     });
 
-    // Insert right after Town button
     if (townBtn.nextSibling) navBar.insertBefore(btn, townBtn.nextSibling);
     else navBar.appendChild(btn);
 
-    // Close Settings whenever any of the other bottom nav buttons are tapped
     navBar.addEventListener('click', (e) => {
       const clickedBtn = e.target && e.target.closest ? e.target.closest('button, a') : null;
       if (clickedBtn && clickedBtn.id !== 'p1SettingsNavBtn') {
-        closeSettings();
+        closeSettings(false);
       }
     }, true);
 
     updateSettingsNavLabel();
   }
 
-  // Hide Admin UI + Blink ONLY outer Notice Board + hide "+ Add" + apply Logo + Settings Nav
   function applyUserOnlyPatch() {
     if ((location.hash || '').toLowerCase().includes('admin')) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -741,6 +1190,11 @@
 
     applyHeaderLogo();
     injectSettingsNavButton();
+
+    const view = document.getElementById('p1SettingsView');
+    if (view && view.classList.contains('open')) {
+      applySettingsLanguage();
+    }
   }
 
   let patchTimer = null;
@@ -762,9 +1216,25 @@
     }, 150);
   }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', runPatchSafe, { once: true });
+    document.addEventListener('DOMContentLoaded', () => {
+      runPatchSafe();
+      initBackGuard();
+      syncWakeLock();
+      syncLiveNotices();
+    }, { once: true });
   } else {
     runPatchSafe();
+    initBackGuard();
+    syncWakeLock();
+    syncLiveNotices();
   }
-  window.addEventListener('load', runPatchSafe, { once: true });
+  window.addEventListener('load', () => {
+    runPatchSafe();
+    initBackGuard();
+    checkDueAlerts();
+    syncWakeLock();
+    syncLiveNotices();
+  }, { once: true });
+
+  setInterval(syncLiveNotices, 180000);
 })();
