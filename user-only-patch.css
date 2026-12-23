@@ -1434,3 +1434,262 @@ body[data-theme="dark"] .p1-dir-ex-hit-meta,
 html[data-theme="dark"] .p1-dir-ex-hit-meta {
   color: #94a3b8;
 }
+
+/* ==========================================================================
+   u24: Hide Printer Button + Quran & Hadith 3D Clay Tiles & Reader
+   ========================================================================== */
+.p1-printer-hidden,
+[id*="print" i]:not(#p1SettingsView):not(#p1IslamicReaderView),
+button[onclick*="print" i] {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+#p1IslamicTopTiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 14px;
+  font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif;
+}
+
+.p1-isl-tile {
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border-radius: 24px;
+  padding: 15px 12px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  color: #0f172a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  text-align: center;
+  font-family: inherit;
+  box-shadow:
+    0 12px 24px rgba(15, 23, 42, 0.08),
+    inset 0 -4px 8px rgba(15, 23, 42, 0.04),
+    inset 0 3px 6px rgba(255, 255, 255, 0.96);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.p1-isl-tile:active {
+  transform: scale(0.975);
+}
+
+.p1-isl-tile-ico {
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12), inset 0 2px 4px rgba(255, 255, 255, 0.55);
+}
+
+.p1-isl-tile-ico.quran {
+  background: linear-gradient(135deg, #34d399 0%, #0f766e 100%);
+}
+
+.p1-isl-tile-ico.hadith {
+  background: linear-gradient(135deg, #60a5fa 0%, #4f46e5 100%);
+}
+
+.p1-isl-tile-ico svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+
+.p1-isl-tile-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.p1-isl-tile-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  line-height: 1.25;
+}
+
+/* Full-screen Quran & Hadith Reader Modal */
+#p1IslamicReaderView {
+  position: fixed;
+  inset: 0;
+  z-index: 9530;
+  background: linear-gradient(180deg, #f2fbf8 0%, #f8fbff 52%, #f1f5f9 100%);
+  color: #0f172a;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 14px 108px;
+  display: none;
+  font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif;
+}
+
+#p1IslamicReaderView.open {
+  display: block;
+}
+
+.p1-ir-shell {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.p1-ir-header {
+  border-radius: 24px;
+  padding: 14px 16px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  box-shadow: 0 10px 24px rgba(15, 118, 110, 0.25), inset 0 2px 6px rgba(255, 255, 255, 0.45), inset 0 -4px 8px rgba(15, 23, 42, 0.14);
+}
+
+.p1-ir-header.quran {
+  background: linear-gradient(135deg, #10b981 0%, #0f766e 60%, #065f46 100%);
+}
+
+.p1-ir-header.hadith {
+  background: linear-gradient(135deg, #3b82f6 0%, #4f46e5 60%, #3730a3 100%);
+}
+
+.p1-ir-card {
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 15px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 20px rgba(15, 23, 42, 0.07), inset 0 -4px 8px rgba(15, 23, 42, 0.04), inset 0 3px 6px rgba(255, 255, 255, 0.95);
+}
+
+.p1-ir-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.p1-ir-card-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f766e;
+}
+
+.p1-ir-card-ref {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f0fdfa;
+  color: #0f766e;
+  border: 1px solid #99f6e4;
+  white-space: nowrap;
+}
+
+.p1-ir-arabic {
+  font-size: 21px;
+  line-height: 1.85;
+  text-align: right;
+  direction: rtl;
+  color: #0f172a;
+  font-weight: 700;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 10px;
+}
+
+.p1-ir-meaning {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.p1-ir-ext-link {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  text-decoration: none;
+  padding: 12px 14px;
+  border-radius: 18px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, #0d9488, #0f766e);
+  box-shadow: 0 8px 18px rgba(15, 118, 110, 0.25), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+  margin-top: 6px;
+}
+
+/* Dark Mode for Quran & Hadith Tiles + Reader */
+body.dark .p1-isl-tile,
+html.dark .p1-isl-tile,
+body[data-theme="dark"] .p1-isl-tile,
+html[data-theme="dark"] .p1-isl-tile {
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+body.dark .p1-isl-tile-title,
+html.dark .p1-isl-tile-title,
+body[data-theme="dark"] .p1-isl-tile-title,
+html[data-theme="dark"] .p1-isl-tile-title {
+  color: #f8fafc;
+}
+
+body.dark .p1-isl-tile-sub,
+html.dark .p1-isl-tile-sub,
+body[data-theme="dark"] .p1-isl-tile-sub,
+html[data-theme="dark"] .p1-isl-tile-sub {
+  color: #94a3b8;
+}
+
+body.dark #p1IslamicReaderView,
+html.dark #p1IslamicReaderView,
+body[data-theme="dark"] #p1IslamicReaderView,
+html[data-theme="dark"] #p1IslamicReaderView {
+  background: linear-gradient(180deg, #0b1220 0%, #111827 100%);
+  color: #f8fafc;
+}
+
+body.dark .p1-ir-card,
+html.dark .p1-ir-card,
+body[data-theme="dark"] .p1-ir-card,
+html[data-theme="dark"] .p1-ir-card {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+body.dark .p1-ir-card-title,
+html.dark .p1-ir-card-title,
+body[data-theme="dark"] .p1-ir-card-title,
+html[data-theme="dark"] .p1-ir-card-title {
+  color: #5eead4;
+}
+
+body.dark .p1-ir-arabic,
+html.dark .p1-ir-arabic,
+body[data-theme="dark"] .p1-ir-arabic,
+html[data-theme="dark"] .p1-ir-arabic {
+  background: #0f172a;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+body.dark .p1-ir-meaning,
+html.dark .p1-ir-meaning,
+body[data-theme="dark"] .p1-ir-meaning,
+html[data-theme="dark"] .p1-ir-meaning {
+  color: #e2e8f0;
+}

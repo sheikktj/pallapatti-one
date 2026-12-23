@@ -9,7 +9,7 @@
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const AURORA_KEY = 'p1_soft_aurora_v1';
   const EXTRA_SVC_CACHE_KEY = 'p1_extra_services_v1';
-  const APP_BUILD_VERSION = 'clay-v15-u23';
+  const APP_BUILD_VERSION = 'clay-v15-u24';
   const INSTALLED_FLAG_KEY = 'p1_pwa_installed_v1';
   const UPD_CHIME_KEY = 'p1_upd_chime_ver_v1';
   const APP_URL = 'https://sheikktj.github.io/pallapatti-one/';
@@ -1137,6 +1137,13 @@
       return;
     }
 
+    const islView = document.getElementById('p1IslamicReaderView');
+    if (islView && islView.classList.contains('open')) {
+      closeIslamicReader();
+      try { history.pushState({ p1Guard: true }, ''); } catch (e) {}
+      return;
+    }
+
     const extraView = document.getElementById('p1ExtraSvcView');
     if (extraView && extraView.classList.contains('open')) {
       closeExtraServiceView();
@@ -1237,6 +1244,7 @@
       if (clickedBtn && clickedBtn.id !== 'p1SettingsNavBtn') {
         closeSettings(false);
         closeExtraServiceView();
+        closeIslamicReader();
       }
     }, true);
 
@@ -2276,6 +2284,309 @@
     updateDirectoryExtraStripTexts();
   }
 
+
+  // --- u24: Hide Printer Button under 3D Clay v15 Bar ---
+  function hidePrinterButton() {
+    document.querySelectorAll('button, a, [role="button"]').forEach(el => {
+      if (el.closest('#p1SettingsView') || el.closest('#p1IslamicReaderView') || el.closest('#p1ExtraSvcView')) return;
+      const txt = (el.textContent || '').trim();
+      const meta = ((el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.getAttribute('title') || '') + ' ' + (el.getAttribute('onclick') || '')).toLowerCase();
+      if (txt.includes('🖨') || /\bprint\b|printer|window\.print/.test(meta)) {
+        el.classList.add('p1-printer-hidden');
+      }
+    });
+  }
+
+  // --- u24: Quran & Hadith 2-Tile Bar above Islamic Calendar (Hijri) + Offline Reader ---
+  let activeIslamicReaderMode = null;
+
+  const P1_QURAN_SVG = `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M10 18C18 14 26 15 32 20C38 15 46 14 54 18V46C46 42 38 43 32 48C26 43 18 42 10 46V18Z" fill="#ffffff"/>
+    <path d="M32 20V48" stroke="#0f766e" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M16 25H26M16 31H26M16 37H24M38 25H48M38 31H48M38 37H46" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M22 50L32 45L42 50L46 56H18L22 50Z" fill="#fde047"/>
+  </svg>`;
+
+  const P1_HADITH_SVG = `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="14" y="10" width="36" height="44" rx="8" fill="#ffffff"/>
+    <path d="M22 10V54" stroke="#6366f1" stroke-width="2.5"/>
+    <path d="M28 22H43M28 29H43M28 36H39" stroke="#3b82f6" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="38" cy="45" r="5" fill="#fbbf24"/>
+  </svg>`;
+
+  const P1_QURAN_ITEMS = [
+    {
+      titleTa: '1. ஸூரத்துல் ஃபாத்திஹா (Al-Fatiha)',
+      titleEn: '1. Surah Al-Fatiha (The Opening)',
+      ref: '1:1–7',
+      ar: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ',
+      ta: 'அளவற்ற அருளாளனும், நிகரற்ற அன்புடையோனுமாகிய அல்லாஹ்வின் பெயரால். அகிலங்களின் இறைவனான அல்லாஹ்வுக்கே எல்லாப் புகழும். உன்னையே நாங்கள் வணங்குகிறோம்; உன்னிடமே உதவி தேடுகிறோம். எங்களை நேரான வழியில் நடத்துவாயாக.',
+      en: 'In the name of Allah, the Most Gracious, the Most Merciful. All praise is due to Allah, Lord of the worlds. You alone we worship, and You alone we ask for help. Guide us to the straight path.'
+    },
+    {
+      titleTa: '2. ஆயத்துல் குர்ஸி (Ayat al-Kursi)',
+      titleEn: '2. Ayat al-Kursi (Verse of the Throne)',
+      ref: '2:255',
+      ar: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ',
+      ta: 'அல்லாஹ் — அவனைத் தவிர வணக்கத்திற்குரிய இறைவன் யாருமில்லை. அவன் என்றென்றும் உயிரோடிருப்பவன்; அனைத்தையும் நிர்வகிப்பவன். அவனுக்குச் சிறு தூக்கமோ, ஆழ்ந்த உறக்கமோ ஏற்படாது. வானங்களிலும் பூமியிலும் உள்ளவை அனைத்தும் அவனுக்கே உரியன.',
+      en: 'Allah — there is no deity except Him, the Ever-Living, the Sustainer of all existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth.'
+    },
+    {
+      titleTa: '3. ஸூரத்துல் இக்லாஸ் (Al-Ikhlas)',
+      titleEn: '3. Surah Al-Ikhlas (Sincerity)',
+      ref: '112:1–4',
+      ar: 'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ',
+      ta: 'நபியே! கூறுவீராக: அவன் அல்லாஹ் ஒருவனே. அல்லாஹ் எவரிடமும் தேவையற்றவன். அவன் யாரையும் பெறவில்லை; யாராலும் பெறப்படவும் இல்லை. அவனுக்கு நிகராக எவருமில்லை.',
+      en: 'Say, He is Allah, the One. Allah, the Eternal Refuge. He neither begets nor is born, nor is there to Him any equivalent.'
+    },
+    {
+      titleTa: '4. ஸூரத்துல் ஃபலக் (Al-Falaq)',
+      titleEn: '4. Surah Al-Falaq (The Daybreak)',
+      ref: '113:1–5',
+      ar: 'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ',
+      ta: 'அதிகாலையின் இறைவனிடம் நான் பாதுகாப்புத் தேடுகிறேன் — அவன் படைத்தவற்றின் தீங்கிலிருந்தும், இருள் சூழும் இரவின் தீங்கிலிருந்தும், பொறாமைக்காரன் பொறாமைப்படும்போது ஏற்படும் தீங்கிலிருந்தும்.',
+      en: 'Say, I seek refuge in the Lord of daybreak from the evil of that which He created, from the evil of darkness when it settles, and from the evil of an envier when he envies.'
+    },
+    {
+      titleTa: '5. ஸூரத்துன் நாஸ் (An-Nas)',
+      titleEn: '5. Surah An-Nas (Mankind)',
+      ref: '114:1–6',
+      ar: 'قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ',
+      ta: 'மனிதர்களின் இறைவனிடமும், மனிதர்களின் அரசனிடமும், மனிதர்களின் வணக்கத்திற்குரியவனிடமும், மனிதர்களின் உள்ளங்களில் தீய எண்ணங்களைப் போடும் ஷைத்தானின் தீங்கிலிருந்தும் நான் பாதுகாப்புத் தேடுகிறேன்.',
+      en: 'Say, I seek refuge in the Lord of mankind, the Sovereign of mankind, the God of mankind, from the evil of the retreating whisperer who whispers into the breasts of mankind.'
+    },
+    {
+      titleTa: '6. ஸூரத்துல் அஸ்ர் (Al-Asr)',
+      titleEn: '6. Surah Al-Asr (Time)',
+      ref: '103:1–3',
+      ar: 'وَالْعَصْرِ ۝ إِنَّ الْإِنْسَانَ لَفِي خُسْرٍ ۝ إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ',
+      ta: 'காலத்தின் மீது சத்தியமாக! நிச்சயமாக மனிதன் நஷ்டத்தில் இருக்கிறான் — இறைநம்பிக்கை கொண்டு, நற்செயல்கள் புரிந்து, சத்தியத்தையும் பொறுமையையும் ஒருவருக்கொருவர் அறிவுறுத்திக்கொண்டவர்களைத் தவிர.',
+      en: 'By time, indeed mankind is in loss, except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience.'
+    }
+  ];
+
+  const P1_HADITH_ITEMS = [
+    {
+      titleTa: '1. செயல்கள் அனைத்தும் எண்ணத்தைப் பொறுத்தே',
+      titleEn: '1. Actions Are Judged by Intentions',
+      ref: 'Bukhari 1',
+      ar: 'إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى',
+      ta: 'செயல்கள் அனைத்தும் எண்ணங்களைப் (நிய்யத்) பொறுத்தே அமைகின்றன. ஒவ்வொரு மனிதருக்கும் அவர் எண்ணியதே கிடைக்கும்.',
+      en: 'Actions are judged by intentions, and every person will be rewarded according to what they intended.'
+    },
+    {
+      titleTa: '2. தூய்மை ஈமானின் பாதி',
+      titleEn: '2. Cleanliness Is Half of Faith',
+      ref: 'Muslim 223',
+      ar: 'الطُّهُورُ شَطْرُ الإِيمَانِ',
+      ta: 'தூய்மை என்பது இறைநம்பிக்கையின் (ஈமானின்) பாதியாகும்.',
+      en: 'Purity (cleanliness) is half of faith.'
+    },
+    {
+      titleTa: '3. புன்னகையும் ஒரு தர்மம்',
+      titleEn: '3. Smiling Is Charity',
+      ref: 'Tirmidhi 1956',
+      ar: 'تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ',
+      ta: 'உங்கள் சகோதரரைப் பார்த்து நீங்கள் புன்னகைப்பது கூட உங்களுக்கு ஒரு தர்மமாகும் (ஸதகா).',
+      en: 'Your smiling in the face of your brother is an act of charity.'
+    },
+    {
+      titleTa: '4. நல்ல வார்த்தையும் தர்மமே',
+      titleEn: '4. A Good Word Is Charity',
+      ref: 'Bukhari 2989',
+      ar: 'وَالْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ',
+      ta: 'இனிமையான நல்ல வார்த்தை பேசுவதும் ஒரு தர்மமாகும்.',
+      en: 'And a good word is charity.'
+    },
+    {
+      titleTa: '5. இரக்கம் காட்டுபவர்களுக்கு இறைவன் இரக்கம் காட்டுவான்',
+      titleEn: '5. Show Mercy to Be Shown Mercy',
+      ref: 'Tirmidhi 1924',
+      ar: 'الرَّاحِمُونَ يَرْحَمُهُمُ الرَّحْمَنُ، ارْحَمُوا مَنْ فِي الأَرْضِ يَرْحَمْكُمْ مَنْ فِي السَّمَاءِ',
+      ta: 'பூமியில் உள்ளவர்களிடம் நீங்கள் கருணை காட்டுங்கள்; வானத்தில் உள்ள (அல்லாஹ்) உங்களுக்குக் கருணை காட்டுவான்.',
+      en: 'Those who are merciful will be shown mercy by the Most Merciful. Be merciful to those on the earth and the One in the heavens will have mercy upon you.'
+    },
+    {
+      titleTa: '6. மனிதர்களில் சிறந்தவர்',
+      titleEn: '6. The Best of People',
+      ref: 'Al-Mu\'jam Al-Awsat',
+      ar: 'خَيْرُ النَّاسِ أَنْفَعُهُمْ لِلنَّاسِ',
+      ta: 'மனிதர்களில் மிகவும் சிறந்தவர், பிற மனிதர்களுக்கு அதிகம் பயனளிப்பவரே ஆவார்.',
+      en: 'The best of people are those who are most beneficial to people.'
+    }
+  ];
+
+  function findIslamicCalendarCard() {
+    const byId = document.getElementById('tool-hijri');
+    if (byId && !byId.closest('#p1SettingsView')) return byId;
+
+    const headings = Array.from(document.querySelectorAll('h1, h2, h3, h4, div, span')).filter(el => {
+      if (el.closest('#p1SettingsView') || el.closest('#p1IslamicTopTiles') || el.closest('#p1IslamicReaderView')) return false;
+      const t = (el.textContent || '').trim();
+      if (!t || t.length > 60) return false;
+      return /(islamic\s*calendar\s*\(hijri\)|இஸ்லாமிய\s*காலண்டர்)/i.test(t);
+    });
+    for (const h of headings) {
+      const card = h.closest('.card, .clay-card, section, article, div[class*="card" i]');
+      if (card && card.parentElement && card.id !== 'p1IslamicTopTiles') return card;
+    }
+    return null;
+  }
+
+  function updateIslamicTopTilesLang() {
+    const wrap = document.getElementById('p1IslamicTopTiles');
+    if (!wrap) return;
+    const ta = isTamilMode();
+    const qt = document.getElementById('p1IslTileQuranTitle');
+    const qs = document.getElementById('p1IslTileQuranSub');
+    const ht = document.getElementById('p1IslTileHadithTitle');
+    const hs = document.getElementById('p1IslTileHadithSub');
+    if (qt) qt.textContent = ta ? 'குர்ஆன்' : 'Quran';
+    if (qs) qs.textContent = ta ? 'அரபி & தமிழ் பொருள்' : 'Arabic & Meaning';
+    if (ht) ht.textContent = ta ? 'ஹதீஸ்' : 'Hadith';
+    if (hs) hs.textContent = ta ? 'நபிமொழிகள் & விளக்கம்' : 'Sahih Sayings';
+  }
+
+  function ensureIslamicTopTiles() {
+    const calCard = findIslamicCalendarCard();
+    if (!calCard || !calCard.parentElement) {
+      updateIslamicTopTilesLang();
+      return;
+    }
+
+    let wrap = document.getElementById('p1IslamicTopTiles');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'p1IslamicTopTiles';
+      wrap.innerHTML = `
+        <button type="button" id="p1IslBtnQuran" class="p1-isl-tile">
+          <span class="p1-isl-tile-ico quran">${P1_QURAN_SVG}</span>
+          <span id="p1IslTileQuranTitle" class="p1-isl-tile-title">குர்ஆன்</span>
+          <span id="p1IslTileQuranSub" class="p1-isl-tile-sub">அரபி & தமிழ் பொருள்</span>
+        </button>
+        <button type="button" id="p1IslBtnHadith" class="p1-isl-tile">
+          <span class="p1-isl-tile-ico hadith">${P1_HADITH_SVG}</span>
+          <span id="p1IslTileHadithTitle" class="p1-isl-tile-title">ஹதீஸ்</span>
+          <span id="p1IslTileHadithSub" class="p1-isl-tile-sub">நபிமொழிகள் & விளக்கம்</span>
+        </button>
+      `;
+      wrap.querySelector('#p1IslBtnQuran').addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openIslamicReader('quran');
+      });
+      wrap.querySelector('#p1IslBtnHadith').addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openIslamicReader('hadith');
+      });
+    }
+
+    if (calCard.previousElementSibling !== wrap) {
+      calCard.insertAdjacentElement('beforebegin', wrap);
+    }
+    updateIslamicTopTilesLang();
+  }
+
+  function ensureIslamicReaderView() {
+    if (document.getElementById('p1IslamicReaderView')) return;
+    const view = document.createElement('section');
+    view.id = 'p1IslamicReaderView';
+    view.setAttribute('aria-label', 'Quran and Hadith');
+    view.innerHTML = `
+      <div class="p1-ir-shell">
+        <div id="p1IrHeader" class="p1-ir-header quran">
+          <div class="p1-esvc-head-left">
+            <span id="p1IrHeadIco" class="p1-esvc-head-ico"></span>
+            <div>
+              <div id="p1IrTitle" class="p1-esvc-title"></div>
+              <div id="p1IrSub" class="p1-esvc-sub"></div>
+            </div>
+          </div>
+          <button type="button" id="p1IrCloseBtn" class="p1-esvc-close" aria-label="Close">✕</button>
+        </div>
+        <div class="p1-esvc-search-wrap">
+          <input id="p1IrSearch" class="p1-esvc-search" type="search" placeholder="" />
+        </div>
+        <div id="p1IrList"></div>
+        <a id="p1IrExtLink" class="p1-ir-ext-link" target="_blank" rel="noopener" href="#"></a>
+      </div>
+    `;
+    document.body.appendChild(view);
+
+    document.getElementById('p1IrCloseBtn').addEventListener('click', closeIslamicReader);
+    document.getElementById('p1IrSearch').addEventListener('input', renderIslamicReaderList);
+  }
+
+  function renderIslamicReaderList() {
+    if (!activeIslamicReaderMode) return;
+    const ta = isTamilMode();
+    const isQ = activeIslamicReaderMode === 'quran';
+    const items = isQ ? P1_QURAN_ITEMS : P1_HADITH_ITEMS;
+    const q = ((document.getElementById('p1IrSearch') || {}).value || '').trim().toLowerCase();
+
+    const filtered = items.filter(it => {
+      if (!q) return true;
+      return `${it.titleTa} ${it.titleEn} ${it.ref} ${it.ta} ${it.en} ${it.ar}`.toLowerCase().includes(q);
+    });
+
+    const listEl = document.getElementById('p1IrList');
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="p1-esvc-empty"><div class="p1-esvc-empty-title">${ta ? 'பொருந்தும் முடிவுகள் இல்லை' : 'No matching results'}</div></div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(it => `
+      <div class="p1-ir-card">
+        <div class="p1-ir-card-top">
+          <div class="p1-ir-card-title">${escapeHtml(ta ? it.titleTa : it.titleEn)}</div>
+          <span class="p1-ir-card-ref">${escapeHtml(it.ref)}</span>
+        </div>
+        <div class="p1-ir-arabic">${escapeHtml(it.ar)}</div>
+        <div class="p1-ir-meaning">${escapeHtml(ta ? it.ta : it.en)}</div>
+      </div>
+    `).join('');
+  }
+
+  function openIslamicReader(mode) {
+    ensureIslamicReaderView();
+    activeIslamicReaderMode = mode;
+    const ta = isTamilMode();
+    const isQ = mode === 'quran';
+
+    const hdr = document.getElementById('p1IrHeader');
+    hdr.className = `p1-ir-header ${mode}`;
+    document.getElementById('p1IrHeadIco').innerHTML = isQ ? P1_QURAN_SVG : P1_HADITH_SVG;
+    document.getElementById('p1IrTitle').textContent = isQ ? (ta ? 'திருக்குர்ஆன் (Quran)' : 'Holy Quran') : (ta ? 'நபிமொழிகள் (Hadith)' : 'Sahih Hadith');
+    document.getElementById('p1IrSub').textContent = isQ
+      ? (ta ? 'முக்கிய அத்தியாயங்கள் • அரபி & தமிழ் பொருள்' : 'Essential Surahs • Arabic & Translation')
+      : (ta ? 'தினசரி ஸஹீஹ் ஹதீஸ்கள் • அரபி & தமிழ்' : 'Daily Authentic Hadiths • Arabic & Translation');
+
+    const search = document.getElementById('p1IrSearch');
+    search.value = '';
+    search.placeholder = isQ
+      ? (ta ? 'ஸூரா / வசனம் தேடு...' : 'Search Surah / Ayah...')
+      : (ta ? 'ஹதீஸ் / தலைப்பு தேடு...' : 'Search Hadith / Topic...');
+
+    const ext = document.getElementById('p1IrExtLink');
+    if (isQ) {
+      ext.href = 'https://quran.com/ta';
+      ext.textContent = ta ? '📖 முழு திருக்குர்ஆன் படிக்க (Quran.com)' : '📖 Read Full Quran (Quran.com)';
+    } else {
+      ext.href = 'https://sunnah.com/';
+      ext.textContent = ta ? '📚 முழு ஹதீஸ் தொகுப்பு (Sunnah.com)' : '📚 Browse Full Hadith Collection (Sunnah.com)';
+    }
+
+    renderIslamicReaderList();
+    document.getElementById('p1IslamicReaderView').classList.add('open');
+  }
+
+  function closeIslamicReader() {
+    activeIslamicReaderMode = null;
+    const view = document.getElementById('p1IslamicReaderView');
+    if (view) view.classList.remove('open');
+  }
+
   function applyUserOnlyPatch() {
     if ((location.hash || '').toLowerCase().includes('admin')) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -2325,7 +2636,9 @@
     applyBrandTagline();
     ensureInstallBarBelowSos();
     ensureUpdateBannerOnHome();
+    hidePrinterButton();
     hideQiblaSection();
+    ensureIslamicTopTiles();
     ensureExtraServiceTiles();
     ensureDirectoryExtraStrip();
     injectSettingsNavButton();

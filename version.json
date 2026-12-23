@@ -1,6 +1,6 @@
 {
-  "version": "clay-v15-u23",
+  "version": "clay-v15-u24",
   "updatedAt": "2026-12-23",
-  "notesTa": "ஆப் இன்ஸ்டால் ஆனதும் Install கார்டு தானாக மறையும்",
-  "notesEn": "Auto-hide Install App card once installed"
+  "notesTa": "பிரிண்டர் நீக்கம் + இஸ்லாமிய காலண்டர் மேலே குர்ஆன் & ஹதீஸ் டைல்கள்",
+  "notesEn": "Removed printer button + Added Quran & Hadith tiles above Islamic Calendar"
 }
