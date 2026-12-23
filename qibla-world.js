@@ -24,15 +24,16 @@
   let state = {
     lat: 10.7220,
     lon: 77.8950,
-    source: 'default', // 'gps' | 'preset' | 'default'
+    source: 'default',
     presetId: 'pallapatti',
     labelTa: 'பள்ளப்பட்டி (கரூர்)',
     labelEn: 'Pallapatti (Karur)',
     qiblaDeg: 291.2,
     distKm: 4225,
     compassOn: false,
-    hasAbsoluteSensor: false,
-    sensorKind: 'none', // 'abs' | 'webkit' | 'rel' | 'none'
+    hasTrueNorth: false,
+    sensorKind: 'none', // 'abs_quat' | 'abs_evt' | 'webkit' | 'rel' | 'none'
+    sensorDetail: '',
     rawHeading: null,
     smoothHeading: 0,
     hasHeading: false,
@@ -42,9 +43,11 @@
     gpsError: ''
   };
 
+  let absSensor = null;
   let absHandler = null;
   let relHandler = null;
-  let sensorCheckTimer = null;
+  let fallbackTimer = null;
+  let noSensorTimer = null;
 
   function toRad(d) { return d * Math.PI / 180; }
   function toDeg(r) { return r * 180 / Math.PI; }
@@ -177,12 +180,64 @@
     return 0;
   }
 
-  function handleHeading(rawDeg, kind) {
+  // Exact tilt-compensated heading from W3C AbsoluteOrientationSensor quaternion [x, y, z, w]
+  // Earth ENU: X=East, Y=North, Z=Up; Device screen frame: +Y=top edge, -Z=back of phone
+  function headingFromQuaternion(q) {
+    if (!q || q.length < 4) return null;
+    const x = q[0], y = q[1], z = q[2], w = q[3];
+    const r01 = 2 * (x * y - z * w);         // East component of +Y_dev
+    const r11 = 1 - 2 * (x * x + z * z);     // North component of +Y_dev
+    if (Math.hypot(r01, r11) >= 0.18) {
+      return (toDeg(Math.atan2(r01, r11)) + 360) % 360;
+    }
+    // Phone held almost straight vertical: use back-of-phone (-Z_dev)
+    const r02 = 2 * (x * z + y * w);
+    const r12 = 2 * (y * z - x * w);
+    return (toDeg(Math.atan2(-r02, -r12)) + 360) % 360;
+  }
+
+  // Exact tilt-compensated heading from W3C Z-X'-Y'' Euler angles (alpha, beta, gamma)
+  function headingFromEuler(alpha, beta, gamma) {
+    const a = toRad(alpha || 0);
+    const b = toRad(beta || 0);
+    const g = toRad(gamma || 0);
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const cb = Math.cos(b), sb = Math.sin(b);
+    const cg = Math.cos(g), sg = Math.sin(g);
+
+    // +Y_dev horizontal projection: East = -sa*cb, North = ca*cb
+    const yEast = -sa * cb;
+    const yNorth = ca * cb;
+    let h;
+    if (Math.hypot(yEast, yNorth) >= 0.18) {
+      h = (toDeg(Math.atan2(yEast, yNorth)) + 360) % 360;
+    } else {
+      // -Z_dev horizontal projection when phone is held near vertical
+      const bEast = -(ca * sg + sa * sb * cg);
+      const bNorth = -(sa * sg - ca * sb * cg);
+      h = (toDeg(Math.atan2(bEast, bNorth)) + 360) % 360;
+    }
+    return (h + getScreenAngle() + 360) % 360;
+  }
+
+  function handleHeading(rawDeg, kind, detail = '') {
     if (typeof rawDeg !== 'number' || Number.isNaN(rawDeg)) return;
     const norm = ((rawDeg % 360) + 360) % 360;
-    state.rawHeading = norm;
+
+    // If relative-only, do NOT spin the compass dial with fake North!
+    if (kind === 'rel') {
+      if (state.hasTrueNorth) return;
+      state.sensorKind = 'rel';
+      state.sensorDetail = detail || 'Relative gyro only (abs=false)';
+      state.hasHeading = false;
+      updateUI();
+      return;
+    }
+
+    state.hasTrueNorth = true;
     state.sensorKind = kind;
-    if (kind === 'abs' || kind === 'webkit') state.hasAbsoluteSensor = true;
+    state.sensorDetail = detail;
+    state.rawHeading = norm;
 
     if (!state.hasHeading) {
       state.smoothHeading = norm;
@@ -209,23 +264,61 @@
   }
 
   function stopCompass() {
+    if (absSensor) {
+      try { absSensor.stop(); } catch (e) {}
+      absSensor = null;
+    }
     if (absHandler) { window.removeEventListener('deviceorientationabsolute', absHandler, true); absHandler = null; }
     if (relHandler) { window.removeEventListener('deviceorientation', relHandler, true); relHandler = null; }
-    if (sensorCheckTimer) { clearTimeout(sensorCheckTimer); sensorCheckTimer = null; }
+    if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+    if (noSensorTimer) { clearTimeout(noSensorTimer); noSensorTimer = null; }
     state.compassOn = false;
     state.alignedNow = false;
     updateUI();
   }
 
+  function attachEventFallback() {
+    if (absHandler || relHandler) return;
+
+    absHandler = (ev) => {
+      if (state.sensorKind === 'abs_quat') return;
+      // STRICT CHECK: only treat as True North when ev.absolute === true!
+      if (ev.absolute === true && typeof ev.alpha === 'number') {
+        const h = headingFromEuler(ev.alpha, ev.beta, ev.gamma);
+        handleHeading(h, 'abs_evt', `AbsEvent (α:${Math.round(ev.alpha)}°)`);
+      } else if (typeof ev.alpha === 'number' && !state.hasTrueNorth) {
+        handleHeading(ev.alpha, 'rel', `No magnetometer (abs:${String(ev.absolute)})`);
+      }
+    };
+
+    relHandler = (ev) => {
+      if (state.sensorKind === 'abs_quat') return;
+      if (typeof ev.webkitCompassHeading === 'number' && !Number.isNaN(ev.webkitCompassHeading)) {
+        handleHeading(ev.webkitCompassHeading, 'webkit', 'iOS Compass');
+        return;
+      }
+      if (ev.absolute === true && typeof ev.alpha === 'number') {
+        const h = headingFromEuler(ev.alpha, ev.beta, ev.gamma);
+        handleHeading(h, 'abs_evt', `AbsEvent (α:${Math.round(ev.alpha)}°)`);
+      } else if (typeof ev.alpha === 'number' && !state.hasTrueNorth) {
+        handleHeading(ev.alpha, 'rel', 'Relative only (no North)');
+      }
+    };
+
+    window.addEventListener('deviceorientationabsolute', absHandler, true);
+    window.addEventListener('deviceorientation', relHandler, true);
+  }
+
   async function startCompass() {
     stopCompass();
     state.compassOn = true;
-    state.hasAbsoluteSensor = false;
+    state.hasTrueNorth = false;
     state.hasHeading = false;
     state.sensorKind = 'none';
+    state.sensorDetail = '';
     updateUI();
 
-    // iOS 13+ permission flow
+    // iOS 13+ explicit permission request
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
       try {
         const perm = await DeviceOrientationEvent.requestPermission();
@@ -238,39 +331,48 @@
       } catch (e) {}
     }
 
-    absHandler = (ev) => {
-      if (typeof ev.alpha === 'number') {
-        const h = (360 - ev.alpha + getScreenAngle()) % 360;
-        handleHeading(h, 'abs');
+    // Priority 1: Android Chrome Hardware-Fused AbsoluteOrientationSensor (same sensor as Google Maps!)
+    let startedQuat = false;
+    if ('AbsoluteOrientationSensor' in window) {
+      try {
+        absSensor = new AbsoluteOrientationSensor({ frequency: 30, referenceFrame: 'screen' });
+        absSensor.addEventListener('reading', () => {
+          const h = headingFromQuaternion(absSensor.quaternion);
+          if (h !== null) {
+            handleHeading(h, 'abs_quat', '3D Magnetic Fusion (Google Maps Sensor)');
+          }
+        });
+        absSensor.addEventListener('error', (ev) => {
+          const errName = (ev && ev.error && ev.error.name) ? ev.error.name : 'SensorError';
+          state.sensorDetail = `AbsSensor ${errName}`;
+          try { absSensor.stop(); } catch (e) {}
+          absSensor = null;
+          attachEventFallback();
+          updateUI();
+        });
+        absSensor.start();
+        startedQuat = true;
+      } catch (e) {
+        absSensor = null;
       }
-    };
+    }
 
-    relHandler = (ev) => {
-      // iOS Safari true magnetic heading
-      if (typeof ev.webkitCompassHeading === 'number' && !Number.isNaN(ev.webkitCompassHeading)) {
-        handleHeading(ev.webkitCompassHeading, 'webkit');
-        return;
-      }
-      // If deviceorientationabsolute already works, ignore relative event
-      if (state.hasAbsoluteSensor) return;
-      if (ev.absolute === true && typeof ev.alpha === 'number') {
-        const h = (360 - ev.alpha + getScreenAngle()) % 360;
-        handleHeading(h, 'abs');
-      } else if (typeof ev.alpha === 'number') {
-        // Relative-only fallback (mark as 'rel' so UI warns user!)
-        const h = (360 - ev.alpha + getScreenAngle()) % 360;
-        handleHeading(h, 'rel');
-      }
-    };
+    // If AbsoluteOrientationSensor isn't available or doesn't emit within 1.2s, attach event fallback
+    if (!startedQuat) {
+      attachEventFallback();
+    } else {
+      fallbackTimer = setTimeout(() => {
+        if (state.compassOn && !state.hasTrueNorth) {
+          attachEventFallback();
+        }
+      }, 1200);
+    }
 
-    window.addEventListener('deviceorientationabsolute', absHandler, true);
-    window.addEventListener('deviceorientation', relHandler, true);
-
-    sensorCheckTimer = setTimeout(() => {
-      if (state.compassOn && !state.hasHeading) {
+    noSensorTimer = setTimeout(() => {
+      if (state.compassOn && !state.hasTrueNorth) {
         updateUI();
       }
-    }, 2200);
+    }, 2600);
   }
 
   function ensureStyles() {
@@ -290,7 +392,15 @@
         color: #0f172a;
       }
       .p1q-title { font-size: 17px; font-weight: 800; color: #065f46; margin-bottom: 4px; }
-      .p1q-loc { font-size: 12.5px; font-weight: 700; color: #475569; margin-bottom: 10px; line-height: 1.35; }
+      .p1q-loc { font-size: 12.5px; font-weight: 700; color: #475569; margin-bottom: 8px; line-height: 1.35; }
+      .p1q-sensor-pill {
+        display: inline-block; font-size: 11px; font-weight: 800; padding: 4px 10px;
+        border-radius: 999px; margin-bottom: 10px;
+        background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;
+      }
+      .p1q-sensor-pill.ok { background: #dcfce7; color: #166534; border-color: #86efac; }
+      .p1q-sensor-pill.warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+
       .p1q-stats {
         display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
       }
@@ -386,6 +496,16 @@
       .p1q-btn.stop {
         background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
       }
+      .p1q-btn.amber {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      }
+
+      .p1q-cal-box {
+        display: none; background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 16px;
+        padding: 11px 12px; margin-bottom: 10px; text-align: left; font-size: 12px;
+        line-height: 1.5; color: #78350f; font-weight: 700;
+      }
+      .p1q-cal-box.open { display: block; }
 
       .p1q-picker-wrap {
         background: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px; padding: 10px 12px;
@@ -417,6 +537,34 @@
     document.head.appendChild(st);
   }
 
+  function updateSensorPill() {
+    const pill = document.getElementById('p1qSensorPill');
+    if (!pill) return;
+    const ta = isTamil();
+    pill.classList.remove('ok', 'warn');
+
+    if (!state.compassOn) {
+      pill.textContent = ta ? '⚪ திசைகாட்டி நிறுத்தப்பட்டுள்ளது' : '⚪ Compass Idle';
+      return;
+    }
+    if (state.sensorKind === 'abs_quat') {
+      pill.classList.add('ok');
+      pill.textContent = ta ? '🟢 3D காந்த சென்சார் (Absolute Fusion)' : '🟢 3D Magnetic Compass (Absolute Fusion)';
+    } else if (state.sensorKind === 'webkit') {
+      pill.classList.add('ok');
+      pill.textContent = ta ? '🟢 iOS காந்த சென்சார்' : '🟢 iOS Magnetic Compass';
+    } else if (state.sensorKind === 'abs_evt') {
+      pill.classList.add('ok');
+      pill.textContent = ta ? '🟢 Absolute சென்சார் இயக்கத்தில்' : '🟢 Absolute Compass Active';
+    } else if (state.sensorKind === 'rel') {
+      pill.classList.add('warn');
+      pill.textContent = ta ? '⚠️ காந்த சென்சார் இல்லை (Relative Only)' : '⚠️ No Magnetic Sensor (Relative Only)';
+    } else {
+      pill.classList.add('warn');
+      pill.textContent = ta ? '⏳ காந்த சென்சார் தேடுகிறது...' : '⏳ Connecting Magnetic Sensor...';
+    }
+  }
+
   function updateDialOnly(heading, delta, aligned) {
     const dial = document.getElementById('p1qDial');
     const arm = document.getElementById('p1qKaabaArm');
@@ -426,6 +574,8 @@
     const guide = document.getElementById('p1qGuide');
     const ta = isTamil();
 
+    updateSensorPill();
+
     if (dial) dial.style.transform = `rotate(${(-state.smoothHeading).toFixed(1)}deg)`;
     if (arm) arm.style.transform = `rotate(${state.qiblaDeg.toFixed(1)}deg)`;
     if (badge) badge.style.transform = `rotate(${(state.smoothHeading - state.qiblaDeg).toFixed(1)}deg)`;
@@ -434,12 +584,7 @@
 
     if (guide) {
       guide.classList.remove('ok', 'warn');
-      if (state.sensorKind === 'rel') {
-        guide.classList.add('warn');
-        guide.textContent = ta
-          ? `⚠️ காந்த சென்சார் இல்லை (Relative mode). வடக்கை (N) நோக்கி நின்று ${state.qiblaDeg}° (${compassDir(state.qiblaDeg, true)}) திசையைப் பார்க்கவும்.`
-          : `⚠️ No magnetic sensor detected (Relative mode). Face North (N) and turn to ${state.qiblaDeg}° (${compassDir(state.qiblaDeg, false)}).`;
-      } else if (aligned) {
+      if (aligned) {
         guide.classList.add('ok');
         guide.textContent = ta
           ? `✅ கிப்லா திசை சரியாக உள்ளது! (${state.qiblaDeg}°)`
@@ -473,9 +618,13 @@
     const guide = document.getElementById('p1qGuide');
     const gpsBtn = document.getElementById('p1qGpsBtn');
     const cmpBtn = document.getElementById('p1qCmpBtn');
+    const calBtn = document.getElementById('p1qCalBtn');
+    const calBox = document.getElementById('p1qCalBox');
     const pickLbl = document.getElementById('p1qPickerLbl');
     const sel = document.getElementById('p1qCitySelect');
     const tip = document.getElementById('p1qTip');
+
+    updateSensorPill();
 
     if (title) title.textContent = ta ? '🧭 உலகளாவிய கிப்லா திசைகாட்டி' : '🧭 Worldwide Live Qibla Compass';
     if (loc) {
@@ -508,17 +657,30 @@
         ? (ta ? '⏹️ திசைகாட்டி நிறுத்து' : '⏹️ Stop Compass')
         : (ta ? '🧭 நேரடி திசைகாட்டி இயக்கு' : '🧭 Start Live Compass');
     }
+    if (calBtn) {
+      calBtn.textContent = ta ? '🔄 தவறாகக் காட்டினால் (Calibrate)' : '🔄 Wrong Direction? Calibrate';
+    }
+    if (calBox) {
+      calBox.innerHTML = ta
+        ? `1. போனில் <strong>காந்த உறை (Magnetic cover)</strong> இருந்தால் அகற்றவும்.<br>2. மின்விசிறி, ஸ்பீக்கர், இரும்புப் பொருட்களிலிருந்து விலகி, போனைக் காற்றில் <strong>'8' வடிவத்தில் (Figure-8)</strong> 4 முறை சுழற்றவும்.<br>3. மேலே உள்ள <strong>N (வடக்கு)</strong> உங்கள் ஊரின் உண்மையான வடக்கைக் காட்டுகிறதா எனப் பாருங்கள் (அல்லது Google Maps நீலப் புள்ளியுடன் ஒப்பிடுங்கள்).`
+        : `1. Remove any <strong>magnetic case/mount</strong> from your phone.<br>2. Step away from metal/speakers and wave your phone in a <strong>Figure-8 (∞)</strong> motion 4 times.<br>3. Check if the red <strong>N (North)</strong> on the dial points to real North (you can compare with Google Maps blue cone).`;
+    }
 
     if (guide) {
       guide.classList.remove('ok', 'warn');
       if (state.gpsError) {
         guide.classList.add('warn');
         guide.textContent = '⚠️ ' + state.gpsError;
+      } else if (state.compassOn && state.sensorKind === 'rel') {
+        guide.classList.add('warn');
+        guide.textContent = ta
+          ? `⚠️ இந்த மொபைலில் காந்த சென்சார் (Magnetometer) இல்லை / தடுக்கப்பட்டுள்ளது. உண்மையான வடக்கை (N) நோக்கி நின்று ${state.qiblaDeg}° (${compassDir(state.qiblaDeg, true)}) திசையைப் பார்க்கவும்.`
+          : `⚠️ No magnetic compass sensor available on this browser/device. Face true North (N) and turn to ${state.qiblaDeg}° (${compassDir(state.qiblaDeg, false)}).`;
       } else if (state.compassOn && !state.hasHeading) {
         guide.classList.add('warn');
         guide.textContent = ta
-          ? 'போனைத் தரைக்குச் சமமாகப் பிடித்து 8 வடிவத்தில் சுழற்றவும். சென்சார் இல்லையென்றால் வடக்கை (N) நோக்கி நின்று கோணத்தைப் பார்க்கவும்.'
-          : 'Hold phone flat & move in a figure-8. If no compass sensor is found, face North and use the Qibla angle.';
+          ? 'காந்த சென்சார் இணைகிறது... போனைத் தரைக்குச் சமமாகப் பிடித்து 8 வடிவத்தில் சுழற்றவும்.'
+          : 'Connecting magnetic compass... Hold phone flat & wave in a figure-8.';
       } else if (!state.compassOn) {
         guide.textContent = ta
           ? `எந்த ஊரில் இருந்தாலும் 'என் ஊர் (GPS)' + 'நேரடி திசைகாட்டி' அழுத்தி துல்லியமாகப் பார்க்கவும்.`
@@ -538,8 +700,8 @@
     }
     if (tip) {
       tip.textContent = ta
-        ? 'குறிப்பு: காந்த உறை (magnetic cover) இருந்தால் அகற்றிவிட்டு, போனைத் தரைக்குச் சமமாகப் பிடித்துப் பார்க்கவும்.'
-        : 'Tip: Remove magnetic covers and hold your phone flat for highest accuracy.';
+        ? 'குறிப்பு: N (சிகப்பு) உண்மையான வடக்கைக் காட்டினால் மட்டுமே கிப்லா 100% துல்லியமாக இருக்கும்.'
+        : 'Tip: Qibla is 100% accurate only when the red N on the dial points to true North.';
     }
   }
 
@@ -564,13 +726,11 @@
     const qEls = qIds.map(id => document.getElementById(id)).filter(Boolean);
     if (!qEls.length) return;
 
-    // Find exact Lowest Common Ancestor of Qibla elements so other tools (Hijri, Zakat, Duas) are never touched
     const container = findLCA(qEls);
     if (!container) return;
 
     ensureStyles();
 
-    // Hide ONLY the direct children of container that belong to the legacy Qibla widget
     let firstHidden = null;
     Array.from(container.children).forEach(ch => {
       if (ch.id === 'p1WorldQiblaBox') return;
@@ -581,12 +741,12 @@
       }
     });
 
-    // Build new 3D Clay Worldwide Qibla Compass
     const box = document.createElement('div');
     box.id = 'p1WorldQiblaBox';
     box.innerHTML = `
       <div id="p1qTitle" class="p1q-title">🧭 உலகளாவிய கிப்லா திசைகாட்டி</div>
       <div id="p1qLoc" class="p1q-loc"></div>
+      <div id="p1qSensorPill" class="p1q-sensor-pill">⚪ Compass Idle</div>
 
       <div class="p1q-stats">
         <div class="p1q-stat">
@@ -628,6 +788,10 @@
         <button type="button" id="p1qGpsBtn" class="p1q-btn blue">📍 என் ஊர் (GPS)</button>
         <button type="button" id="p1qCmpBtn" class="p1q-btn">🧭 நேரடி திசைகாட்டி இயக்கு</button>
       </div>
+      <div class="p1q-btn-row">
+        <button type="button" id="p1qCalBtn" class="p1q-btn amber">🔄 Calibrate</button>
+      </div>
+      <div id="p1qCalBox" class="p1q-cal-box"></div>
 
       <div class="p1q-picker-wrap">
         <div id="p1qPickerLbl" class="p1q-picker-lbl"></div>
@@ -645,6 +809,10 @@
         startCompass();
       }
     });
+    document.getElementById('p1qCalBtn').addEventListener('click', () => {
+      const cb = document.getElementById('p1qCalBox');
+      if (cb) cb.classList.toggle('open');
+    });
     document.getElementById('p1qCitySelect').addEventListener('change', (e) => {
       const id = e.target.value;
       if (!id) {
@@ -658,7 +826,6 @@
     updateUI();
   }
 
-  // Safely neutralize legacy app.js startCompassListener so it won't fight with qibla-world.js
   window.startCompassListener = function() {
     mountWorldQibla();
     startCompass();
