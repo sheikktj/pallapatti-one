@@ -7,6 +7,7 @@
   const ALERT_STORE_KEY = 'p1_bus_alerts_5min_v1';
   const LEAD_KEY = 'p1_alert_lead_min_v1';
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
+  const AURORA_KEY = 'p1_soft_aurora_v1';
   const APP_URL = 'https://sheikktj.github.io/pallapatti-one/';
 
   let deferredInstallPrompt = null;
@@ -113,6 +114,8 @@
       alertPrefix: 'அலர்ட்',
       minBefore: 'நிமிடம் முன்பு',
       sec3: '🎨 3. தோற்றம் & மொழி',
+      auroraName: 'மென்மையான கலர் ஒளி (Soft Aurora)',
+      auroraDesc: 'பின்னணியில் மென்மையாக மாறும் பாஸ்டல் நிற ஒளி',
       btnLang: '🌐 English-க்கு மாற்று',
       btnFont: '🔤 எழுத்து அளவு (A+)',
       btnTheme: '🌙 Light / Dark',
@@ -135,6 +138,8 @@
       toastLangFallback: 'மேல் பட்டியில் உள்ள தமிழ்/EN பொத்தானைப் பயன்படுத்தவும்',
       toastFontSwitched: '🔤 எழுத்து அளவு மாற்றப்பட்டது',
       toastThemeSwitched: '🌙 தீம் மாற்றப்பட்டது',
+      toastAuroraOn: '✨ மென்மையான கலர் ஒளி இயக்கப்பட்டது',
+      toastAuroraOff: 'மென்மையான கலர் ஒளி நிறுத்தப்பட்டது',
       toastRefreshing: '🔄 தரவு புதுப்பிக்கப்படுகிறது...',
       toastClearing: '🧹 பழைய Cache நீக்கப்படுகிறது...',
       toastClearedAlerts: '🗑️ அனைத்து பேருந்து அலர்ட்களும் நீக்கப்பட்டன',
@@ -182,6 +187,8 @@
       alertPrefix: 'Alert',
       minBefore: 'min before',
       sec3: '🎨 3. Display & Language',
+      auroraName: 'Soft Aurora Glow',
+      auroraDesc: 'Gentle breathing pastel color glow in background',
       btnLang: '🌐 தமிழுக்கு மாற்று (Tamil)',
       btnFont: '🔤 Text Size (A+)',
       btnTheme: '🌙 Light / Dark',
@@ -204,6 +211,8 @@
       toastLangFallback: 'Use the தமிழ் / EN button in the top bar',
       toastFontSwitched: '🔤 Text size updated',
       toastThemeSwitched: '🌙 Theme updated',
+      toastAuroraOn: '✨ Soft Aurora Glow enabled',
+      toastAuroraOff: 'Soft Aurora Glow disabled',
       toastRefreshing: '🔄 Refreshing data...',
       toastClearing: '🧹 Clearing cache & updating...',
       toastClearedAlerts: '🗑️ All bus alerts cleared',
@@ -580,6 +589,8 @@
     setText('p1LeadHint', t.leadHint);
     setText('p1ClearAllAlertsBtn', t.clearAllAlerts);
     setText('p1Sec3Title', t.sec3);
+    setText('p1AuroraName', t.auroraName);
+    setText('p1AuroraDesc', t.auroraDesc);
     setText('p1LangSwitchBtn', t.btnLang);
     setText('p1FontSwitchBtn', t.btnFont);
     setText('p1ThemeSwitchBtn', t.btnTheme);
@@ -682,6 +693,13 @@
         <!-- 3. Display & Language -->
         <div class="p1-set-card">
           <div id="p1Sec3Title" class="p1-set-card-title">🎨 3. Display & Language</div>
+          <div class="p1-set-row" style="padding-top:0;margin-bottom:8px;">
+            <div class="p1-set-row-info">
+              <div id="p1AuroraName" class="p1-set-row-name">Soft Aurora Glow</div>
+              <div id="p1AuroraDesc" class="p1-set-row-desc"></div>
+            </div>
+            <button type="button" id="p1AuroraToggle" class="p1-toggle-btn">ON</button>
+          </div>
           <div class="p1-btn-row">
             <button type="button" id="p1LangSwitchBtn" class="p1-clay-btn">🌐 தமிழ் / English</button>
             <button type="button" id="p1FontSwitchBtn" class="p1-clay-btn teal">🔤 Text Size (A+)</button>
@@ -783,6 +801,12 @@
       if (b) b.click();
       else document.documentElement.classList.toggle('p1-large-text');
       showToast(tr().toastFontSwitched);
+    });
+
+    document.getElementById('p1AuroraToggle').addEventListener('click', () => {
+      const next = !isAuroraEnabled();
+      setAuroraEnabled(next);
+      showToast(next ? tr().toastAuroraOn : tr().toastAuroraOff);
     });
 
     document.getElementById('p1ThemeSwitchBtn').addEventListener('click', () => {
@@ -943,6 +967,12 @@
       const on = window.P1Sound.isClickEnabled();
       clickBtn.textContent = on ? 'ON' : 'OFF';
       clickBtn.classList.toggle('off', !on);
+    }
+    const auroraBtn = document.getElementById('p1AuroraToggle');
+    if (auroraBtn) {
+      const on = isAuroraEnabled();
+      auroraBtn.textContent = on ? 'ON' : 'OFF';
+      auroraBtn.classList.toggle('off', !on);
     }
     if (vibBtn && window.P1Sound) {
       const on = window.P1Sound.isVibrateEnabled();
@@ -1333,6 +1363,69 @@
     }
   }
 
+
+  // --- Ultra-Soft Gemini-Style Breathing Pastel Aurora ---
+  function isAuroraEnabled() {
+    const v = localStorage.getItem(AURORA_KEY);
+    return v === null ? true : v === '1';
+  }
+
+  function setAuroraEnabled(on) {
+    try { localStorage.setItem(AURORA_KEY, on ? '1' : '0'); } catch (e) {}
+    applySoftAurora();
+    renderSettingsState();
+  }
+
+  function ensureAuroraBackdrop() {
+    if (!document.body) return;
+    let bg = document.getElementById('p1AuroraBg');
+    if (!bg) {
+      bg = document.createElement('div');
+      bg.id = 'p1AuroraBg';
+      bg.setAttribute('aria-hidden', 'true');
+      bg.innerHTML =
+        '<div class="p1-aurora-orb o1"></div>' +
+        '<div class="p1-aurora-orb o2"></div>' +
+        '<div class="p1-aurora-orb o3"></div>' +
+        '<div class="p1-aurora-orb o4"></div>' +
+        '<div class="p1-aurora-veil"></div>';
+      document.body.insertBefore(bg, document.body.firstChild);
+    }
+  }
+
+  function makeOuterShellsTransparent(enable) {
+    if (!document.body) return;
+    const vw = window.innerWidth || 360;
+    const vh = window.innerHeight || 640;
+    const candidates = Array.from(document.body.children).filter(el => {
+      if (!el || el.nodeType !== 1) return false;
+      const id = (el.id || '').toLowerCase();
+      if (id === 'p1aurorabg' || id === 'p1settingsview' || id === 'p1alerttoast' || id === 'p1stopalertbtn') return false;
+      if (/^(SCRIPT|STYLE|LINK|META|AUDIO|HEADER|NAV)$/.test(el.tagName)) return false;
+      return true;
+    });
+
+    candidates.forEach(el => {
+      const cls = ((el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '')).toLowerCase();
+      if (cls.includes('modal') || cls.includes('dialog') || cls.includes('toast') || cls.includes('nav') || cls.includes('header')) return;
+      const cs = window.getComputedStyle(el);
+      if (cs.position === 'fixed') return;
+      const rect = el.getBoundingClientRect();
+      // Only touch full-page outer app wrappers, never small cards or banners
+      if (rect.width >= vw * 0.85 && rect.height >= vh * 0.5) {
+        if (enable) el.classList.add('p1-aurora-transparent');
+        else el.classList.remove('p1-aurora-transparent');
+      }
+    });
+  }
+
+  function applySoftAurora() {
+    ensureAuroraBackdrop();
+    const on = isAuroraEnabled();
+    document.documentElement.classList.toggle('p1-aurora-on', on);
+    makeOuterShellsTransparent(on);
+  }
+
   function applyUserOnlyPatch() {
     if ((location.hash || '').toLowerCase().includes('admin')) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -1377,6 +1470,7 @@
       });
     });
 
+    applySoftAurora();
     applyHeaderLogo();
     applyBrandTagline();
     ensureInstallBarBelowSos();

@@ -587,3 +587,230 @@ html[data-theme="dark"] .p1-about-title {
   display: none !important;
   visibility: hidden !important;
 }
+
+/* ==========================================================================
+   Ultra-Soft Gemini-Style Breathing Pastel Aurora Background (u18)
+   ========================================================================== */
+html.p1-aurora-on {
+  background: #f8fbff !important;
+}
+
+html.p1-aurora-on body {
+  background: transparent !important;
+}
+
+html.p1-aurora-on.dark,
+html.p1-aurora-on[data-theme="dark"],
+html.p1-aurora-on:has(body.dark),
+html.p1-aurora-on:has(body[data-theme="dark"]) {
+  background: #0b1220 !important;
+}
+
+html.p1-aurora-on .p1-aurora-transparent {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+#p1AuroraBg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  background: linear-gradient(180deg, rgba(248, 252, 255, 0.25) 0%, rgba(255, 255, 255, 0.88) 62%, #ffffff 100%);
+}
+
+html.p1-aurora-on #p1AuroraBg {
+  opacity: 1;
+}
+
+.p1-aurora-orb {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+/* Soft Mint Green (Top-Left to Center) */
+.p1-aurora-orb.o1 {
+  width: 115vw;
+  height: 72vh;
+  top: -28vh;
+  left: -26vw;
+  background: radial-gradient(circle at 50% 50%,
+    rgba(110, 231, 183, 0.44) 0%,
+    rgba(167, 243, 208, 0.24) 42%,
+    rgba(167, 243, 208, 0) 72%);
+  animation: p1AuroraDrift1 18s ease-in-out infinite alternate;
+}
+
+/* Soft Aqua / Sky Blue (Top-Right) */
+.p1-aurora-orb.o2 {
+  width: 110vw;
+  height: 68vh;
+  top: -24vh;
+  right: -28vw;
+  background: radial-gradient(circle at 50% 50%,
+    rgba(103, 232, 249, 0.42) 0%,
+    rgba(147, 197, 253, 0.22) 44%,
+    rgba(147, 197, 253, 0) 72%);
+  animation: p1AuroraDrift2 22s ease-in-out infinite alternate;
+}
+
+/* Soft Pastel Lavender / Periwinkle (Mid-Top Whisper) */
+.p1-aurora-orb.o3 {
+  width: 105vw;
+  height: 64vh;
+  top: -12vh;
+  left: 8vw;
+  background: radial-gradient(circle at 50% 50%,
+    rgba(196, 181, 253, 0.34) 0%,
+    rgba(221, 214, 254, 0.16) 46%,
+    rgba(221, 214, 254, 0) 72%);
+  animation: p1AuroraDrift3 25s ease-in-out infinite alternate;
+}
+
+/* Whisper Warm Rose / Peach Breath (Gentle Color Shift) */
+.p1-aurora-orb.o4 {
+  width: 96vw;
+  height: 58vh;
+  top: -16vh;
+  left: -8vw;
+  background: radial-gradient(circle at 50% 50%,
+    rgba(251, 207, 232, 0.30) 0%,
+    rgba(253, 230, 138, 0.14) 45%,
+    rgba(253, 230, 138, 0) 72%);
+  animation: p1AuroraDrift4 28s ease-in-out infinite alternate;
+}
+
+/* Soft Ambient Veil at bottom so cards always stay airy & readable */
+.p1-aurora-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.36) 36%,
+    rgba(248, 251, 255, 0.86) 72%,
+    rgba(248, 251, 255, 0.96) 100%);
+}
+
+@keyframes p1AuroraDrift1 {
+  0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 0.92; }
+  50%  { transform: translate3d(18vw, 6vh, 0) scale(1.12); opacity: 0.55; }
+  100% { transform: translate3d(30vw, -3vh, 0) scale(1.04); opacity: 0.85; }
+}
+
+@keyframes p1AuroraDrift2 {
+  0%   { transform: translate3d(0, 0, 0) scale(1.05); opacity: 0.58; }
+  50%  { transform: translate3d(-20vw, 8vh, 0) scale(1.14); opacity: 0.94; }
+  100% { transform: translate3d(-12vw, -4vh, 0) scale(0.98); opacity: 0.65; }
+}
+
+@keyframes p1AuroraDrift3 {
+  0%   { transform: translate3d(-14vw, 2vh, 0) scale(0.95); opacity: 0.32; }
+  50%  { transform: translate3d(12vw, -4vh, 0) scale(1.12); opacity: 0.88; }
+  100% { transform: translate3d(-6vw, 10vh, 0) scale(1.02); opacity: 0.48; }
+}
+
+@keyframes p1AuroraDrift4 {
+  0%   { transform: translate3d(14vw, 4vh, 0) scale(1.02); opacity: 0.25; }
+  50%  { transform: translate3d(-10vw, 2vh, 0) scale(1.10); opacity: 0.78; }
+  100% { transform: translate3d(20vw, 8vh, 0) scale(0.96); opacity: 0.35; }
+}
+
+/* Dark Mode Nocturnal Soft Aurora */
+body.dark #p1AuroraBg,
+html.dark #p1AuroraBg,
+body[data-theme="dark"] #p1AuroraBg,
+html[data-theme="dark"] #p1AuroraBg {
+  background: linear-gradient(180deg, #0b1220 0%, #0f172a 100%);
+}
+
+body.dark .p1-aurora-orb.o1,
+html.dark .p1-aurora-orb.o1,
+body[data-theme="dark"] .p1-aurora-orb.o1,
+html[data-theme="dark"] .p1-aurora-orb.o1 {
+  background: radial-gradient(circle at 50% 50%,
+    rgba(20, 184, 166, 0.32) 0%,
+    rgba(16, 185, 129, 0.14) 45%,
+    rgba(16, 185, 129, 0) 72%);
+}
+
+body.dark .p1-aurora-orb.o2,
+html.dark .p1-aurora-orb.o2,
+body[data-theme="dark"] .p1-aurora-orb.o2,
+html[data-theme="dark"] .p1-aurora-orb.o2 {
+  background: radial-gradient(circle at 50% 50%,
+    rgba(56, 189, 248, 0.28) 0%,
+    rgba(59, 130, 246, 0.12) 45%,
+    rgba(59, 130, 246, 0) 72%);
+}
+
+body.dark .p1-aurora-orb.o3,
+html.dark .p1-aurora-orb.o3,
+body[data-theme="dark"] .p1-aurora-orb.o3,
+html[data-theme="dark"] .p1-aurora-orb.o3 {
+  background: radial-gradient(circle at 50% 50%,
+    rgba(139, 92, 246, 0.28) 0%,
+    rgba(99, 102, 241, 0.12) 45%,
+    rgba(99, 102, 241, 0) 72%);
+}
+
+body.dark .p1-aurora-orb.o4,
+html.dark .p1-aurora-orb.o4,
+body[data-theme="dark"] .p1-aurora-orb.o4,
+html[data-theme="dark"] .p1-aurora-orb.o4 {
+  background: radial-gradient(circle at 50% 50%,
+    rgba(236, 72, 153, 0.20) 0%,
+    rgba(168, 85, 247, 0.08) 45%,
+    rgba(168, 85, 247, 0) 72%);
+}
+
+body.dark .p1-aurora-veil,
+html.dark .p1-aurora-veil,
+body[data-theme="dark"] .p1-aurora-veil,
+html[data-theme="dark"] .p1-aurora-veil {
+  background: linear-gradient(180deg,
+    rgba(11, 18, 32, 0.10) 0%,
+    rgba(11, 18, 32, 0.45) 42%,
+    rgba(11, 18, 32, 0.88) 78%,
+    rgba(11, 18, 32, 0.96) 100%);
+}
+
+/* Matching Soft Shifting Aurora inside Settings Overlay */
+html.p1-aurora-on #p1SettingsView {
+  background:
+    radial-gradient(ellipse 90% 45% at 15% 0%, rgba(110, 231, 183, 0.30) 0%, rgba(110, 231, 183, 0) 68%),
+    radial-gradient(ellipse 90% 45% at 85% 4%, rgba(103, 232, 249, 0.28) 0%, rgba(103, 232, 249, 0) 68%),
+    radial-gradient(ellipse 75% 40% at 50% 10%, rgba(196, 181, 253, 0.22) 0%, rgba(196, 181, 253, 0) 70%),
+    linear-gradient(180deg, #f7fcff 0%, #f8fafc 45%, #f4f7fb 100%);
+  background-size: 160% 160%;
+  animation: p1SettingsAuroraShift 20s ease-in-out infinite alternate;
+}
+
+@keyframes p1SettingsAuroraShift {
+  0%   { background-position: 0% 0%; }
+  50%  { background-position: 100% 15%; }
+  100% { background-position: 25% 0%; }
+}
+
+html.p1-aurora-on body.dark #p1SettingsView,
+html.p1-aurora-on.dark #p1SettingsView,
+html.p1-aurora-on body[data-theme="dark"] #p1SettingsView,
+html.p1-aurora-on[data-theme="dark"] #p1SettingsView {
+  background:
+    radial-gradient(ellipse 90% 42% at 20% 0%, rgba(20, 184, 166, 0.26) 0%, rgba(20, 184, 166, 0) 68%),
+    radial-gradient(ellipse 90% 42% at 80% 4%, rgba(99, 102, 241, 0.24) 0%, rgba(99, 102, 241, 0) 68%),
+    linear-gradient(180deg, #0b1220 0%, #111827 100%);
+  background-size: 160% 160%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p1-aurora-orb,
+  html.p1-aurora-on #p1SettingsView {
+    animation: none !important;
+  }
+}
