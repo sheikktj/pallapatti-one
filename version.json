@@ -1,6 +1,6 @@
 {
-  "version": "clay-v15-u22",
+  "version": "clay-v15-u23",
   "updatedAt": "2026-12-23",
-  "notesTa": "WhatsApp பகிர்வு கார்டு + பட்டியல் (Directory) புதிய சேவைகள்",
-  "notesEn": "WhatsApp link preview card + Directory new services"
+  "notesTa": "ஆப் இன்ஸ்டால் ஆனதும் Install கார்டு தானாக மறையும்",
+  "notesEn": "Auto-hide Install App card once installed"
 }

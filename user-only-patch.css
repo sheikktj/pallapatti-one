@@ -1167,7 +1167,7 @@ body[data-theme="dark"] .p1-esvc-submit-box textarea {
   display: none;
   width: 100%;
   box-sizing: border-box;
-  margin: 0 0 12px;
+  margin: 10px 0 12px;
   padding: 12px 14px;
   border: 1.5px solid rgba(255, 255, 255, 0.82);
   border-radius: 22px;

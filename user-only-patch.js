@@ -9,7 +9,8 @@
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const AURORA_KEY = 'p1_soft_aurora_v1';
   const EXTRA_SVC_CACHE_KEY = 'p1_extra_services_v1';
-  const APP_BUILD_VERSION = 'clay-v15-u22';
+  const APP_BUILD_VERSION = 'clay-v15-u23';
+  const INSTALLED_FLAG_KEY = 'p1_pwa_installed_v1';
   const UPD_CHIME_KEY = 'p1_upd_chime_ver_v1';
   const APP_URL = 'https://sheikktj.github.io/pallapatti-one/';
 
@@ -19,9 +20,43 @@
   let lastBackAt = 0;
   let backGuardReady = false;
 
+  function isAppInstalled() {
+    const standalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches ||
+      window.matchMedia('(display-mode: minimal-ui)').matches ||
+      window.navigator.standalone === true ||
+      (document.referrer && document.referrer.startsWith('android-app://'));
+    if (standalone) {
+      try { localStorage.setItem(INSTALLED_FLAG_KEY, '1'); } catch (e) {}
+      return true;
+    }
+    if (deferredInstallPrompt) return false;
+    try {
+      return localStorage.getItem(INSTALLED_FLAG_KEY) === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function hideInstallCardNow() {
+    const bar = document.getElementById('p1InstallSosBar');
+    if (bar) bar.remove();
+    if (typeof ensureUpdateBannerOnHome === 'function') ensureUpdateBannerOnHome();
+  }
+
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
+    try { localStorage.removeItem(INSTALLED_FLAG_KEY); } catch (err) {}
+    if (typeof ensureInstallBarBelowSos === 'function') ensureInstallBarBelowSos();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    try { localStorage.setItem(INSTALLED_FLAG_KEY, '1'); } catch (err) {}
+    hideInstallCardNow();
+    showToast(tr().toastInstallDone);
   });
 
   // --- Screen Wake Lock while bus alerts are active ---
@@ -1254,12 +1289,15 @@
         const choice = await deferredInstallPrompt.userChoice;
         deferredInstallPrompt = null;
         if (choice && choice.outcome === 'accepted') {
+          try { localStorage.setItem(INSTALLED_FLAG_KEY, '1'); } catch (e) {}
+          hideInstallCardNow();
           showToast(tr().toastInstallDone);
         }
       } catch (e) {}
       return;
     }
-    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+    if (isAppInstalled()) {
+      hideInstallCardNow();
       showToast(tr().toastInstalled);
       return;
     }
@@ -1319,6 +1357,11 @@
   }
 
   function ensureInstallBarBelowSos() {
+    if (isAppInstalled()) {
+      const existing = document.getElementById('p1InstallSosBar');
+      if (existing) existing.remove();
+      return;
+    }
     const sosBar = findEmergencySosBar();
     if (!sosBar || !sosBar.parentElement) return;
 
@@ -2068,7 +2111,7 @@
     // Fallback: locate a section/div with "dir" in id that is NOT Home/Buses/Settings
     const byId = Array.from(document.querySelectorAll('section[id*="dir" i], div[id*="dir" i], main[id*="dir" i]')).filter(el => {
       if (el.closest('#p1SettingsView') || el.closest('#p1ExtraSvcView') || el.id === 'p1DirExtraBar') return false;
-      if (el.querySelector('#p1TileCooks') || el.querySelector('#p1InstallSosBar')) return false;
+      if (el.querySelector('#p1TileCooks') || el.querySelector('#p1InstallSosBar') || el.querySelector('#p1UpdateBanner')) return false;
       return true;
     });
     if (byId.length) {
@@ -2080,7 +2123,7 @@
     // Secondary fallback: find a tab panel containing a search input + directory keywords (Doctors/Shops/Masjids)
     const panels = Array.from(document.querySelectorAll('section, div[class*="view" i], div[class*="tab" i], div[class*="page" i]')).filter(el => {
       if (el.closest('#p1SettingsView') || el.closest('#p1ExtraSvcView') || el.id === 'p1DirExtraBar') return false;
-      if (el.querySelector('#p1TileCooks') || el.querySelector('#p1InstallSosBar')) return false;
+      if (el.querySelector('#p1TileCooks') || el.querySelector('#p1InstallSosBar') || el.querySelector('#p1UpdateBanner')) return false;
       if (!el.querySelector('input[type="search"], input[type="text"]')) return false;
       const txt = (el.textContent || '').toLowerCase();
       return (txt.includes('doctors') || txt.includes('மருத்துவர்')) && (txt.includes('shops') || txt.includes('கடை'));
