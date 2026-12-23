@@ -9,6 +9,8 @@
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const AURORA_KEY = 'p1_soft_aurora_v1';
   const EXTRA_SVC_CACHE_KEY = 'p1_extra_services_v1';
+  const APP_BUILD_VERSION = 'clay-v15-u21';
+  const UPD_CHIME_KEY = 'p1_upd_chime_ver_v1';
   const APP_URL = 'https://sheikktj.github.io/pallapatti-one/';
 
   let deferredInstallPrompt = null;
@@ -47,8 +49,11 @@
     if (document.visibilityState === 'visible') {
       syncWakeLock();
       checkDueAlerts();
+      checkForAppUpdate(false);
     }
   });
+
+  window.addEventListener('online', () => checkForAppUpdate(false));
 
   function updateWakeLockNote() {
     const el = document.getElementById('p1WakeLockNote');
@@ -124,6 +129,10 @@
       btnRefresh: '🔄 தரவு புதுப்பி',
       btnCache: '🧹 Cache நீக்கி அப்டேட்',
       btnInstall: '📲 செயலி நிறுவு (Install)',
+      btnCheckUpdate: '♻️ அப்டேட் சரிபார்',
+      toastCheckingUpd: '♻️ புதிய அப்டேட் சரிபார்க்கப்படுகிறது...',
+      toastUpToDate: '✅ உங்கள் செயலி ஏற்கனவே புதிய பதிப்பில் உள்ளது',
+      toastUpdFound: '♻️ புதிய அப்டேட் உள்ளது — தட்டி அப்டேட் செய்க',
       sec5: 'ℹ️ 5. உதவி & தகவல்',
       btnReport: '📝 தவறு திருத்தம் (Report)',
       btnShare: '📤 செயலியைப் பகிர்',
@@ -197,6 +206,10 @@
       btnRefresh: '🔄 Refresh Data',
       btnCache: '🧹 Clear Cache & Update',
       btnInstall: '📲 Install App',
+      btnCheckUpdate: '♻️ Check Update',
+      toastCheckingUpd: '♻️ Checking for updates...',
+      toastUpToDate: '✅ You are already on the latest version',
+      toastUpdFound: '♻️ New update available — Tap to update',
       sec5: 'ℹ️ 5. Help & About',
       btnReport: '📝 Report Correction',
       btnShare: '📤 Share App',
@@ -608,6 +621,7 @@
     setText('p1Sec4Title', t.sec4);
     setText('p1RefreshDataBtn', t.btnRefresh);
     setText('p1ClearCacheBtn', t.btnCache);
+    setText('p1CheckUpdateBtn', t.btnCheckUpdate);
     setText('p1InstallAppBtn', t.btnInstall);
     setText('p1Sec5Title', t.sec5);
     setText('p1ReportToggleBtn', t.btnReport);
@@ -724,6 +738,7 @@
           <div class="p1-btn-row">
             <button type="button" id="p1RefreshDataBtn" class="p1-clay-btn teal">🔄 Refresh Data</button>
             <button type="button" id="p1ClearCacheBtn" class="p1-clay-btn amber">🧹 Clear Cache & Update</button>
+            <button type="button" id="p1CheckUpdateBtn" class="p1-clay-btn teal">♻️ Check Update</button>
             <button type="button" id="p1InstallAppBtn" class="p1-clay-btn">📲 Install App</button>
           </div>
         </div>
@@ -845,6 +860,10 @@
         }
       } catch (e) {}
       location.href = location.pathname + '?v=' + Date.now();
+    });
+
+    document.getElementById('p1CheckUpdateBtn').addEventListener('click', () => {
+      checkForAppUpdate(true);
     });
 
     document.getElementById('p1InstallAppBtn').addEventListener('click', () => {
@@ -1870,6 +1889,168 @@
     if (view) view.classList.remove('open');
   }
 
+
+  // --- Auto-Update Detection & Home Banner (♻️ புதிய அப்டேட் உள்ளது — தட்டி அப்டேட் செய்க) ---
+  let updateAvailableInfo = null;
+  let isApplyingUpdate = false;
+  let swUpdateHooked = false;
+
+  async function applyAppUpdateNow() {
+    if (isApplyingUpdate) return;
+    isApplyingUpdate = true;
+    const banner = document.getElementById('p1UpdateBanner');
+    const mainTxt = document.getElementById('p1UpdMainText');
+    const ta = isTamilMode();
+    if (banner) banner.classList.add('updating');
+    if (mainTxt) mainTxt.textContent = ta ? '⏳ புதிய பதிப்பு அப்டேட் ஆகிறது...' : '⏳ Updating to latest version...';
+    showToast(ta ? '♻️ புதிய பதிப்பு நிறுவப்படுகிறது...' : '♻️ Installing latest update...');
+
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.unregister()));
+      }
+    } catch (e) {}
+
+    const targetVer = (updateAvailableInfo && updateAvailableInfo.version) ? updateAvailableInfo.version : ('u' + Date.now());
+    location.replace(location.pathname + '?v=' + encodeURIComponent(targetVer) + '&t=' + Date.now());
+  }
+
+  function updateBannerTexts() {
+    const banner = document.getElementById('p1UpdateBanner');
+    if (!banner) return;
+    const ta = isTamilMode();
+    const mainTxt = document.getElementById('p1UpdMainText');
+    const subTxt = document.getElementById('p1UpdSubText');
+
+    if (isApplyingUpdate) return;
+
+    const label = ta
+      ? 'புதிய அப்டேட் உள்ளது — தட்டி அப்டேட் செய்க'
+      : 'New update available — Tap to update';
+    if (mainTxt && mainTxt.textContent !== label) mainTxt.textContent = label;
+
+    if (subTxt) {
+      const note = updateAvailableInfo
+        ? (ta ? (updateAvailableInfo.notesTa || '') : (updateAvailableInfo.notesEn || ''))
+        : '';
+      const verTag = (updateAvailableInfo && updateAvailableInfo.version) ? updateAvailableInfo.version : '';
+      const subLabel = note || (verTag ? (ta ? `புதிய பதிப்பு (${verTag})` : `New version (${verTag})`) : (ta ? 'தட்டினால் உடனே புதுப்பிக்கப்படும்' : 'Tap for instant update'));
+      if (subTxt.textContent !== subLabel) subTxt.textContent = subLabel;
+    }
+
+    banner.classList.toggle('open', Boolean(updateAvailableInfo));
+  }
+
+  function ensureUpdateBannerOnHome() {
+    const installBar = document.getElementById('p1InstallSosBar');
+    const sosBar = installBar ? null : findEmergencySosBar();
+    const anchor = installBar || sosBar;
+    if (!anchor || !anchor.parentElement) {
+      updateBannerTexts();
+      return;
+    }
+
+    let banner = document.getElementById('p1UpdateBanner');
+    if (!banner) {
+      banner = document.createElement('button');
+      banner.id = 'p1UpdateBanner';
+      banner.type = 'button';
+      banner.setAttribute('aria-live', 'polite');
+      banner.innerHTML = `
+        <span class="p1-upd-ico-badge" aria-hidden="true">♻️</span>
+        <span id="p1UpdMainText" class="p1-upd-main-text">புதிய அப்டேட் உள்ளது — தட்டி அப்டேட் செய்க</span>
+        <span id="p1UpdSubText" class="p1-upd-sub-text"></span>
+      `;
+      banner.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        applyAppUpdateNow();
+      });
+    }
+
+    if (anchor.nextElementSibling !== banner) {
+      anchor.insertAdjacentElement('afterend', banner);
+    }
+    updateBannerTexts();
+  }
+
+  function markUpdateAvailable(info, manual = false) {
+    const ver = (info && info.version) ? String(info.version) : 'new';
+    updateAvailableInfo = {
+      version: ver,
+      notesTa: (info && info.notesTa) || '',
+      notesEn: (info && info.notesEn) || ''
+    };
+    ensureUpdateBannerOnHome();
+    updateBannerTexts();
+
+    try {
+      const lastChimed = sessionStorage.getItem(UPD_CHIME_KEY) || '';
+      if (lastChimed !== ver || manual) {
+        sessionStorage.setItem(UPD_CHIME_KEY, ver);
+        if (window.P1Sound) window.P1Sound.playNotification();
+        showToast(tr().toastUpdFound);
+      }
+    } catch (e) {}
+  }
+
+  async function checkForAppUpdate(manual = false) {
+    if (manual) showToast(tr().toastCheckingUpd);
+
+    // 1. Trigger Service Worker update check if supported
+    if ('serviceWorker' in navigator) {
+      try {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) {
+          if (!swUpdateHooked) {
+            swUpdateHooked = true;
+            reg.addEventListener('updatefound', () => {
+              const nw = reg.installing;
+              if (!nw) return;
+              nw.addEventListener('statechange', () => {
+                if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                  markUpdateAvailable({ version: 'new-sw' }, false);
+                }
+              });
+            });
+          }
+          if (reg.waiting) {
+            markUpdateAvailable({ version: 'waiting-sw' }, manual);
+          }
+          reg.update().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    // 2. Live version.json check (works reliably even after skipWaiting or offline resume)
+    if (!navigator.onLine) {
+      if (manual) showToast(isTamilMode() ? '⚠️ இணைய இணைப்பு இல்லை' : '⚠️ You are offline', true);
+      return;
+    }
+
+    try {
+      const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) {
+        if (manual) showToast(tr().toastUpToDate);
+        return;
+      }
+      const data = await res.json();
+      const remoteVer = (data && data.version) ? String(data.version).trim() : '';
+      if (remoteVer && remoteVer !== APP_BUILD_VERSION) {
+        markUpdateAvailable(data, manual);
+      } else if (manual && !updateAvailableInfo) {
+        showToast(tr().toastUpToDate);
+      }
+    } catch (e) {
+      if (manual) showToast(tr().toastUpToDate);
+    }
+  }
+
   function applyUserOnlyPatch() {
     if ((location.hash || '').toLowerCase().includes('admin')) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -1918,6 +2099,7 @@
     applyHeaderLogo();
     applyBrandTagline();
     ensureInstallBarBelowSos();
+    ensureUpdateBannerOnHome();
     hideQiblaSection();
     ensureExtraServiceTiles();
     injectSettingsNavButton();
@@ -1967,7 +2149,9 @@
     checkDueAlerts();
     syncWakeLock();
     syncLiveNotices();
+    setTimeout(() => checkForAppUpdate(false), 1800);
   }, { once: true });
 
   setInterval(syncLiveNotices, 180000);
+  setInterval(() => checkForAppUpdate(false), 300000);
 })();

@@ -1159,3 +1159,104 @@ body[data-theme="dark"] .p1-esvc-submit-box textarea {
   border-color: #475569;
   color: #f8fafc;
 }
+
+/* ==========================================================================
+   Home Auto-Update Banner: ♻️ புதிய அப்டேட் உள்ளது — தட்டி அப்டேட் செய்க (u21)
+   ========================================================================== */
+#p1UpdateBanner {
+  display: none;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.82);
+  border-radius: 22px;
+  background: linear-gradient(135deg, #10b981 0%, #0ea5e9 55%, #3b82f6 100%);
+  color: #ffffff;
+  text-align: center;
+  cursor: pointer;
+  font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif;
+  box-shadow:
+    0 12px 24px rgba(14, 165, 233, 0.32),
+    inset 0 2px 6px rgba(255, 255, 255, 0.48),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.16);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  animation: p1UpdateSoftGlow 2.4s ease-in-out infinite;
+}
+
+#p1UpdateBanner.open {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+#p1UpdateBanner:active {
+  transform: scale(0.985);
+}
+
+.p1-upd-ico-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.24);
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  line-height: 1;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.45);
+  animation: p1UpdateIconSpin 5.5s linear infinite;
+}
+
+#p1UpdateBanner.updating .p1-upd-ico-badge {
+  animation: p1UpdateIconSpin 0.9s linear infinite;
+}
+
+.p1-upd-main-text {
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+.p1-upd-sub-text {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(240, 253, 250, 0.94);
+  background: rgba(255, 255, 255, 0.18);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+@keyframes p1UpdateSoftGlow {
+  0%, 100% {
+    box-shadow:
+      0 10px 22px rgba(14, 165, 233, 0.30),
+      0 0 0 0 rgba(16, 185, 129, 0.45),
+      inset 0 2px 6px rgba(255, 255, 255, 0.48),
+      inset 0 -4px 8px rgba(0, 0, 0, 0.16);
+  }
+  50% {
+    box-shadow:
+      0 12px 26px rgba(14, 165, 233, 0.42),
+      0 0 0 6px rgba(16, 185, 129, 0.08),
+      inset 0 2px 6px rgba(255, 255, 255, 0.55),
+      inset 0 -4px 8px rgba(0, 0, 0, 0.16);
+  }
+}
+
+@keyframes p1UpdateIconSpin {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #p1UpdateBanner,
+  .p1-upd-ico-badge {
+    animation: none !important;
+  }
+}

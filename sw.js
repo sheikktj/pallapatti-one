@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pallapatti-one-clay-v15-u20';
+const CACHE_NAME = 'pallapatti-one-clay-v15-u21';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -41,8 +41,14 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Skip cross-origin API calls (e.g. Google Apps Script live sync) from cache-first
+  // Skip cross-origin API calls (e.g. Google Apps Script live sync)
   if (url.origin !== self.location.origin) return;
+
+  // NEVER cache version.json so auto-update checks always hit the live server
+  if (url.pathname.endsWith('/version.json') || url.pathname === '/version.json') {
+    event.respondWith(fetch(req, { cache: 'no-store' }));
+    return;
+  }
 
   event.respondWith(
     fetch(req)
