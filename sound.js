@@ -1,8 +1,19 @@
 const P1Sound = (() => {
   let ctx = null, masterGain = null, alertGain = null, activeOscs = [], timer = null;
-  const KEY = 'p1_user_sound_v1';
-  const isEnabled = () => localStorage.getItem(KEY) !== 'false';
-  const setEnabled = (f) => localStorage.setItem(KEY, String(Boolean(f)));
+  const CLICK_KEY = 'p1_user_sound_v1';
+  const VIB_KEY = 'p1_user_vibrate_v1';
+
+  const isClickEnabled = () => localStorage.getItem(CLICK_KEY) !== 'false';
+  const setClickEnabled = (f) => localStorage.setItem(CLICK_KEY, String(Boolean(f)));
+  const isVibrateEnabled = () => localStorage.getItem(VIB_KEY) !== 'false';
+  const setVibrateEnabled = (f) => localStorage.setItem(VIB_KEY, String(Boolean(f)));
+
+  function vibrate(pattern) {
+    if (!isVibrateEnabled()) return;
+    if (navigator.vibrate) {
+      try { navigator.vibrate(pattern); } catch (e) {}
+    }
+  }
 
   function getCtx() {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -31,7 +42,7 @@ const P1Sound = (() => {
     btn.id = 'p1StopAlertBtn';
     btn.type = 'button';
     btn.textContent = '🔇 Stop Alert';
-    btn.style.cssText = 'position:fixed;right:14px;bottom:86px;z-index:99999;background:#dc2626;color:#fff;border:2px solid #fff;border-radius:999px;padding:10px 16px;font-weight:800;font-size:14px;box-shadow:0 8px 20px rgba(220,38,38,.55);cursor:pointer;';
+    btn.style.cssText = 'position:fixed;right:14px;bottom:96px;z-index:100005;background:#dc2626;color:#fff;border:2px solid #fff;border-radius:999px;padding:10px 16px;font-weight:800;font-size:14px;box-shadow:0 8px 20px rgba(220,38,38,.55);cursor:pointer;';
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       stopAlert();
@@ -40,7 +51,7 @@ const P1Sound = (() => {
   }
 
   function playSoftClick() {
-    if (!isEnabled()) return;
+    if (!isClickEnabled()) return;
     const c = getCtx(); if (!c || !masterGain) return;
     const run = () => {
       const now = c.currentTime, osc = c.createOscillator(), g = c.createGain();
@@ -61,7 +72,9 @@ const P1Sound = (() => {
     activeOscs.forEach(o => { try { o.stop(); } catch (e) {} });
     activeOscs = [];
     hideStopPill();
-    if (navigator.vibrate) navigator.vibrate(0);
+    if (navigator.vibrate) {
+      try { navigator.vibrate(0); } catch (e) {}
+    }
   }
 
   function startSiren(c) {
@@ -95,20 +108,18 @@ const P1Sound = (() => {
   }
 
   function playAlert() {
-    if (!isEnabled()) return;
     stopAlert();
     const c = getCtx(); if (!c || !alertGain) return;
     showStopPill();
     if (c.state === 'suspended') c.resume().then(() => startSiren(c)).catch(() => {});
     else startSiren(c);
-    if (navigator.vibrate) navigator.vibrate([350,90,350,90,450,90,450,90,500]);
+    vibrate([350, 90, 350, 90, 450, 90, 450, 90, 500]);
   }
 
   function playNotification() {
-    if (!isEnabled()) return;
     const c = getCtx(); if (!c || !masterGain) return;
     const run = () => {
-      [[880,0,0.18],[1174.66,0.14,0.22],[1567.98,0.30,0.34]].forEach(([f,st,du]) => {
+      [[880, 0, 0.18], [1174.66, 0.14, 0.22], [1567.98, 0.30, 0.34]].forEach(([f, st, du]) => {
         const now = c.currentTime + st, o = c.createOscillator(), g = c.createGain();
         o.type = 'triangle'; o.frequency.setValueAtTime(f, now);
         g.gain.setValueAtTime(0.001, now);
@@ -118,7 +129,7 @@ const P1Sound = (() => {
       });
     };
     if (c.state === 'suspended') c.resume().then(run).catch(() => {}); else run();
-    if (navigator.vibrate) navigator.vibrate([120,60,120]);
+    vibrate([120, 60, 120]);
   }
 
   document.addEventListener('pointerdown', () => getCtx(), { once: true });
@@ -129,7 +140,19 @@ const P1Sound = (() => {
     playSoftClick();
   }, true);
 
-  const api = { isEnabled, setEnabled, playSoftClick, playNotification, playAlert, stopAlert, unlock: getCtx };
+  const api = {
+    isEnabled: isClickEnabled,
+    setEnabled: setClickEnabled,
+    isClickEnabled,
+    setClickEnabled,
+    isVibrateEnabled,
+    setVibrateEnabled,
+    playSoftClick,
+    playNotification,
+    playAlert,
+    stopAlert,
+    unlock: getCtx
+  };
   window.P1Sound = api;
   return api;
 })();
