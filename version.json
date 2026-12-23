@@ -1,6 +1,6 @@
 {
-  "version": "clay-v15-u25",
+  "version": "clay-v15-u26",
   "updatedAt": "2026-12-23",
-  "notesTa": "Directory 3D ஐகான்கள் திருத்தம் + குர்ஆன் (QuranEnc) & ஹதீஸ் (HadeethEnc) தமிழ் இணைப்புகள்",
-  "notesEn": "Fixed Directory SVG icon IDs + QuranEnc (Tamil) & HadeethEnc (Tamil) links"
+  "notesTa": "Moon Adjust (-1 / 0 / +1) முழுத் திருத்தம் + இஸ்லாமிய பண்டிகைகள் Sync",
+  "notesEn": "Fixed Moon Adjust (-1 / 0 / +1) + Synced Hijri Calendar & Festivals"
 }

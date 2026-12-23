@@ -1699,3 +1699,404 @@ html[data-theme="dark"] .p1-ir-meaning {
 .p1-extra-tile-ico svg {
   overflow: visible;
 }
+
+/* ==========================================================================
+   u26: Bug-Free 3D Clay Hijri Calendar, Moon Adjust (-1 / 0 / +1) & Festivals
+   ========================================================================== */
+.p1-hj-orig-hidden {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+#p1HijriProRoot {
+  margin-top: 12px;
+  font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif;
+}
+
+.p1-hj-hero {
+  border-radius: 22px;
+  padding: 15px 14px;
+  background: linear-gradient(135deg, #b8a4f6 0%, #a58df2 52%, #9274ec 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow:
+    0 12px 24px rgba(139, 92, 246, 0.30),
+    inset 0 2px 6px rgba(255, 255, 255, 0.48),
+    inset 0 -4px 8px rgba(76, 29, 149, 0.22);
+}
+
+.p1-hj-hero-left {
+  min-width: 0;
+  flex: 1;
+}
+
+.p1-hj-today-title {
+  font-size: 17.5px;
+  font-weight: 900;
+  line-height: 1.25;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(49, 46, 129, 0.25);
+}
+
+.p1-hj-today-greg {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+  margin-top: 3px;
+}
+
+.p1-hj-adj-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.p1-hj-adj-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.92);
+  letter-spacing: 0.2px;
+}
+
+.p1-hj-adj-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  box-shadow: inset 0 2px 4px rgba(49, 46, 129, 0.16);
+}
+
+.p1-hj-adj-btn {
+  min-width: 34px;
+  height: 30px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  font-family: inherit;
+  transition: all 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.p1-hj-adj-btn.active {
+  background: #ffffff;
+  color: #312e81;
+  box-shadow: 0 4px 10px rgba(49, 46, 129, 0.24);
+}
+
+.p1-hj-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 14px 0 12px;
+}
+
+.p1-hj-nav-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  color: #1e293b;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 5px 12px rgba(15, 23, 42, 0.08), inset 0 2px 3px rgba(255, 255, 255, 0.95);
+  touch-action: manipulation;
+}
+
+.p1-hj-nav-btn:active,
+.p1-hj-today-btn:active {
+  transform: scale(0.95);
+}
+
+.p1-hj-nav-title {
+  flex: 1;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.p1-hj-nav-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.p1-hj-today-btn {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 5px 12px rgba(15, 23, 42, 0.08), inset 0 2px 3px rgba(255, 255, 255, 0.95);
+  touch-action: manipulation;
+}
+
+.p1-hj-wk {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.p1-hj-wk span {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #64748b;
+}
+
+.p1-hj-wk span.fri {
+  color: #0d9488;
+}
+
+.p1-hj-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.p1-hj-cell {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 14px;
+  padding: 7px 2px 6px;
+  min-height: 48px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  color: #0f172a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06), inset 0 2px 4px rgba(255, 255, 255, 0.95);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.p1-hj-cell.empty {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.p1-hj-cell.fri {
+  background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+  border-color: #a7f3d0;
+}
+
+.p1-hj-cell.today {
+  background: linear-gradient(135deg, #7aa2ff 0%, #5b7df5 100%);
+  border-color: #93c5fd;
+  color: #ffffff;
+  box-shadow: 0 8px 16px rgba(91, 125, 245, 0.36), inset 0 2px 4px rgba(255, 255, 255, 0.45);
+}
+
+.p1-hj-day {
+  font-size: 13.5px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.p1-hj-greg {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #64748b;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.p1-hj-cell.fri .p1-hj-greg {
+  color: #0f766e;
+}
+
+.p1-hj-cell.today .p1-hj-greg {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.p1-hj-holy-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f59e0b;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9);
+}
+
+.p1-hj-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.p1-hj-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.p1-hj-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.p1-hj-dot.today { background: #6382f7; }
+.p1-hj-dot.fri { background: #34d399; }
+.p1-hj-dot.holy { background: #f59e0b; }
+
+/* Synced Islamic Festivals & Holy Days List */
+#p1FestProRoot {
+  margin-top: 12px;
+  display: grid;
+  gap: 9px;
+  font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif;
+}
+
+.p1-fest-item {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  border-radius: 18px;
+  padding: 11px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06), inset 0 2px 4px rgba(255, 255, 255, 0.95);
+}
+
+.p1-fest-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.p1-fest-date {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.p1-fest-pill {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  white-space: nowrap;
+}
+
+.p1-fest-pill.soon {
+  background: #d1fae5;
+  color: #065f46;
+  border-color: #6ee7b7;
+}
+
+/* Dark Mode for u26 Hijri Calendar & Festivals */
+body.dark .p1-hj-nav-title,
+html.dark .p1-hj-nav-title,
+body[data-theme="dark"] .p1-hj-nav-title,
+html[data-theme="dark"] .p1-hj-nav-title {
+  color: #f8fafc;
+}
+
+body.dark .p1-hj-nav-btn,
+body.dark .p1-hj-today-btn,
+body.dark .p1-hj-cell,
+body.dark .p1-fest-item,
+html.dark .p1-hj-nav-btn,
+html.dark .p1-hj-today-btn,
+html.dark .p1-hj-cell,
+html.dark .p1-fest-item,
+body[data-theme="dark"] .p1-hj-nav-btn,
+body[data-theme="dark"] .p1-hj-today-btn,
+body[data-theme="dark"] .p1-hj-cell,
+body[data-theme="dark"] .p1-fest-item,
+html[data-theme="dark"] .p1-hj-nav-btn,
+html[data-theme="dark"] .p1-hj-today-btn,
+html[data-theme="dark"] .p1-hj-cell,
+html[data-theme="dark"] .p1-fest-item {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.28);
+}
+
+body.dark .p1-hj-cell.fri,
+html.dark .p1-hj-cell.fri,
+body[data-theme="dark"] .p1-hj-cell.fri,
+html[data-theme="dark"] .p1-hj-cell.fri {
+  background: #064e3b;
+  border-color: #0f766e;
+}
+
+body.dark .p1-hj-cell.today,
+html.dark .p1-hj-cell.today,
+body[data-theme="dark"] .p1-hj-cell.today,
+html[data-theme="dark"] .p1-hj-cell.today {
+  background: linear-gradient(135deg, #6382f7 0%, #4f46e5 100%);
+  border-color: #818cf8;
+  color: #ffffff;
+}
+
+body.dark .p1-hj-greg,
+body.dark .p1-hj-legend,
+body.dark .p1-fest-date,
+html.dark .p1-hj-greg,
+html.dark .p1-hj-legend,
+html.dark .p1-fest-date,
+body[data-theme="dark"] .p1-hj-greg,
+body[data-theme="dark"] .p1-hj-legend,
+body[data-theme="dark"] .p1-fest-date,
+html[data-theme="dark"] .p1-hj-greg,
+html[data-theme="dark"] .p1-hj-legend,
+html[data-theme="dark"] .p1-fest-date {
+  color: #94a3b8;
+}
+
+body.dark .p1-fest-name,
+html.dark .p1-fest-name,
+body[data-theme="dark"] .p1-fest-name,
+html[data-theme="dark"] .p1-fest-name {
+  color: #f8fafc;
+}

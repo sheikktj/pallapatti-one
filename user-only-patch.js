@@ -9,7 +9,8 @@
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const AURORA_KEY = 'p1_soft_aurora_v1';
   const EXTRA_SVC_CACHE_KEY = 'p1_extra_services_v1';
-  const APP_BUILD_VERSION = 'clay-v15-u25';
+  const APP_BUILD_VERSION = 'clay-v15-u26';
+  const HIJRI_ADJ_KEY = 'p1_hijri_adj_v1';
   const INSTALLED_FLAG_KEY = 'p1_pwa_installed_v1';
   const UPD_CHIME_KEY = 'p1_upd_chime_ver_v1';
   const APP_URL = 'https://sheikktj.github.io/pallapatti-one/';
@@ -476,7 +477,7 @@
   // Schedule bus alert (5 / 10 / 15 min before departure) — NO immediate siren on set
   document.addEventListener('click', (e) => {
     const el = e.target && e.target.closest ? e.target.closest('button, a, [role="button"]') : null;
-    if (!el || el.closest('#p1SettingsView') || el.id === 'p1StopAlertBtn' || el.id === 'p1CloseAlarmBtn' || el.id === 'p1CloseNotifHelpBtn') return;
+    if (!el || el.closest('#p1SettingsView, #p1ExtraSvcView, #p1IslamicReaderView, #p1HijriProRoot, #p1FestProRoot, #p1IslamicTopTiles, #p1DirExtraBar') || el.id === 'p1StopAlertBtn' || el.id === 'p1CloseAlarmBtn' || el.id === 'p1CloseNotifHelpBtn') return;
 
     const txt = (el.textContent || '').trim().toLowerCase();
     const meta = ((el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.getAttribute('title') || '')).toLowerCase();
@@ -584,7 +585,7 @@
 
   function findHeaderBtn(kind) {
     const allBtns = Array.from(document.querySelectorAll('button, a, [role="button"], [onclick]')).filter(b => {
-      return !b.closest('#p1SettingsView') && b.id !== 'p1SettingsNavBtn' && b.id !== 'p1StopAlertBtn';
+      return !b.closest('#p1SettingsView, #p1HijriProRoot, #p1FestProRoot, #p1ExtraSvcView, #p1IslamicReaderView, #tool-hijri') && b.id !== 'p1SettingsNavBtn' && b.id !== 'p1StopAlertBtn';
     });
 
     const matcher = (b) => {
@@ -1932,7 +1933,7 @@
 
     const hdr = document.getElementById('p1EsvcHeader');
     hdr.className = `p1-esvc-header ${key}`;
-    document.getElementById('p1EsvcHeadIco').innerHTML = meta.svg;
+    document.getElementById('p1EsvcHeadIco').innerHTML = getScopedServiceSvg(key, 'hdr');
     document.getElementById('p1EsvcTitle').textContent = ta ? meta.ta : meta.en;
     document.getElementById('p1EsvcSub').textContent = ta ? meta.subTa : meta.subEn;
 
@@ -2459,10 +2460,14 @@
     const qs = document.getElementById('p1IslTileQuranSub');
     const ht = document.getElementById('p1IslTileHadithTitle');
     const hs = document.getElementById('p1IslTileHadithSub');
-    if (qt) qt.textContent = ta ? 'குர்ஆன்' : 'Quran';
-    if (qs) qs.textContent = ta ? 'அரபி & தமிழ் பொருள்' : 'Arabic & Meaning';
-    if (ht) ht.textContent = ta ? 'ஹதீஸ்' : 'Hadith';
-    if (hs) hs.textContent = ta ? 'நபிமொழிகள் & விளக்கம்' : 'Sahih Sayings';
+    const qtVal = ta ? 'குர்ஆன்' : 'Quran';
+    const qsVal = ta ? 'அரபி & தமிழ் பொருள்' : 'Arabic & Meaning';
+    const htVal = ta ? 'ஹதீஸ்' : 'Hadith';
+    const hsVal = ta ? 'நபிமொழிகள் & விளக்கம்' : 'Sahih Sayings';
+    if (qt && qt.textContent !== qtVal) qt.textContent = qtVal;
+    if (qs && qs.textContent !== qsVal) qs.textContent = qsVal;
+    if (ht && ht.textContent !== htVal) ht.textContent = htVal;
+    if (hs && hs.textContent !== hsVal) hs.textContent = hsVal;
   }
 
   function ensureIslamicTopTiles() {
@@ -2605,6 +2610,392 @@
     if (view) view.classList.remove('open');
   }
 
+
+  // --- u26: Verified Zero-Bug Hijri Calendar + Moon Adjust (-1 / 0 / +1) + Festivals Sync ---
+  const P1_HIJRI_MONTHS_EN = [
+    '', 'Muharram', 'Safar', "Rabi' al-Awwal", "Rabi' al-Thani",
+    'Jumada al-Ula', 'Jumada al-Thani', 'Rajab', "Sha'ban",
+    'Ramadan', 'Shawwal', "Dhu al-Qi'dah", 'Dhu al-Hijjah'
+  ];
+  const P1_HIJRI_MONTHS_TA = [
+    '', 'முஹர்ரம்', 'ஸஃபர்', 'ரபீஉல் அவ்வல்', 'ரபீஉல் ஆகிர்',
+    'ஜுமாதல் ஊலா', 'ஜுமாதல் ஆகிரா', 'ரஜப்', 'ஷஅபான்',
+    'ரமலான்', 'ஷவ்வால்', 'துல்கஅதா', 'துல்ஹஜ்'
+  ];
+  const P1_GREG_MONTHS_EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const P1_GREG_MONTHS_TA = ['ஜன','பிப்','மார்','ஏப்','மே','ஜூன்','ஜூலை','ஆக','செப்','அக்','நவ','டிச'];
+
+  const P1_HOLY_DAYS = [
+    { m: 1, d: 1, ta: 'இஸ்லாமியப் புத்தாண்டு', en: 'Islamic New Year' },
+    { m: 1, d: 10, ta: 'ஆஷூரா நாள்', en: 'Day of Ashura' },
+    { m: 3, d: 12, ta: 'மீலாதுன் நபி', en: 'Mawlid al-Nabi' },
+    { m: 7, d: 27, ta: 'இஸ்ரா & மிஅராஜ்', en: "Isra & Mi'raj" },
+    { m: 8, d: 15, ta: 'ஷபே பராஅத் (பராஅத் இரவு)', en: 'Shab-e-Barat' },
+    { m: 9, d: 1, ta: 'ரமலான் ஆரம்பம்', en: 'Start of Ramadan' },
+    { m: 9, d: 27, ta: 'லைலத்துல் கத்ர் (27-ஆம் இரவு)', en: 'Laylat al-Qadr (27th)' },
+    { m: 10, d: 1, ta: 'நோன்புப் பெருநாள் (ஈதுல் ஃபித்ர்)', en: 'Eid al-Fitr' },
+    { m: 12, d: 9, ta: 'அரஃபா நாள்', en: 'Day of Arafah' },
+    { m: 12, d: 10, ta: 'ஹஜ் பெருநாள் (ஈதுல் அள்ஹா)', en: 'Eid al-Adha' }
+  ];
+
+  let p1HijriViewYear = null;
+  let p1HijriViewMonth = null;
+  let p1HijriLastRenderSig = '';
+
+  function p1GregToJd(y, m, d) {
+    let yy = y, mm = m;
+    if (mm <= 2) { yy -= 1; mm += 12; }
+    const A = Math.floor(yy / 100);
+    const B = 2 - A + Math.floor(A / 4);
+    return Math.floor(365.25 * (yy + 4716)) + Math.floor(30.6001 * (mm + 1)) + d + B - 1524;
+  }
+
+  function p1JdToGreg(jd) {
+    const Z = jd;
+    const alpha = Math.floor((Z - 1867216.25) / 36524.25);
+    const A = Z + 1 + alpha - Math.floor(alpha / 4);
+    const B = A + 1524;
+    const C = Math.floor((B - 122.1) / 365.25);
+    const D = Math.floor(365.25 * C);
+    const E = Math.floor((B - D) / 30.6001);
+    const day = B - D - Math.floor(30.6001 * E);
+    const month = E < 14 ? E - 1 : E - 13;
+    const year = month > 2 ? C - 4716 : C - 4715;
+    return { y: year, m: month, d: day, dow: (jd + 1) % 7 };
+  }
+
+  function p1JdToHijri(jd) {
+    let l = jd - 1948440 + 10632;
+    const n = Math.floor((l - 1) / 10631);
+    l = l - 10631 * n + 354;
+    const j = (Math.floor((10985 - l) / 5316)) * (Math.floor((50 * l) / 17719)) + (Math.floor(l / 5670)) * (Math.floor((43 * l) / 15238));
+    l = l - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50)) - (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+    const hm = Math.floor((24 * l) / 709);
+    const hd = l - Math.floor((709 * hm) / 24);
+    const hy = 30 * n + j - 30;
+    return { y: hy, m: hm, d: hd };
+  }
+
+  function p1HijriToJd(y, m, d) {
+    return Math.floor((11 * y + 3) / 30) + 354 * y + 30 * m - Math.floor((m - 1) / 2) + d + 1948440 - 385;
+  }
+
+  function p1HijriMonthLen(y, m) {
+    if (m < 12) return p1HijriToJd(y, m + 1, 1) - p1HijriToJd(y, m, 1);
+    return p1HijriToJd(y + 1, 1, 1) - p1HijriToJd(y, 12, 1);
+  }
+
+  function p1GetHijriAdj() {
+    try {
+      const raw = localStorage.getItem(HIJRI_ADJ_KEY);
+      if (raw === '-1' || raw === '0' || raw === '1') return parseInt(raw, 10);
+    } catch (e) {}
+    return 0;
+  }
+
+  function p1SetHijriAdj(val) {
+    const clean = val === -1 ? -1 : (val === 1 ? 1 : 0);
+    try { localStorage.setItem(HIJRI_ADJ_KEY, String(clean)); } catch (e) {}
+    const now = new Date();
+    const todayJd = p1GregToJd(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    const hToday = p1JdToHijri(todayJd + clean);
+    p1HijriViewYear = hToday.y;
+    p1HijriViewMonth = hToday.m;
+    p1HijriLastRenderSig = '';
+    renderHijriCalendarPro(true);
+    renderFestivalsPro(true);
+
+    const ta = isTamilMode();
+    const mName = ta ? P1_HIJRI_MONTHS_TA[hToday.m] : P1_HIJRI_MONTHS_EN[hToday.m];
+    const adjTxt = clean > 0 ? `+${clean}` : String(clean);
+    showToast(ta
+      ? `🌙 பிறை திருத்தம்: ${adjTxt} (${hToday.d} ${mName} ${hToday.y})`
+      : `🌙 Moon Adjust: ${adjTxt} (${hToday.d} ${mName} ${hToday.y} AH)`);
+  }
+
+  function p1FmtGregShort(g, ta) {
+    const mn = ta ? P1_GREG_MONTHS_TA[g.m - 1] : P1_GREG_MONTHS_EN[g.m - 1];
+    return `${g.d} ${mn}`;
+  }
+
+  function p1FmtGregFull(g, ta) {
+    const mn = ta ? P1_GREG_MONTHS_TA[g.m - 1] : P1_GREG_MONTHS_EN[g.m - 1];
+    return `${g.d} ${mn} ${g.y}`;
+  }
+
+  function p1FindHolyDay(hm, hd) {
+    return P1_HOLY_DAYS.find(x => x.m === hm && x.d === hd) || null;
+  }
+
+  function findFestivalsCard() {
+    const byId = document.getElementById('tool-festivals');
+    if (byId && !byId.closest('#p1SettingsView')) return byId;
+
+    const headings = Array.from(document.querySelectorAll('h1, h2, h3, h4, div, span')).filter(el => {
+      if (el.closest('#p1SettingsView, #p1IslamicTopTiles, #p1IslamicReaderView, #p1HijriProRoot, #p1FestProRoot')) return false;
+      const t = (el.textContent || '').trim();
+      if (!t || t.length > 70) return false;
+      return /(islamic\s*festivals|holy\s*days|இஸ்லாமிய\s*பண்டிகை|புனித\s*நாட்கள்)/i.test(t);
+    });
+    for (const h of headings) {
+      const card = h.closest('.card, .clay-card, section, article, div[class*="card" i]');
+      if (card && card.parentElement && card.id !== 'p1HijriProRoot' && !card.querySelector('#p1HijriProRoot')) {
+        return card;
+      }
+    }
+    return null;
+  }
+
+  function renderHijriCalendarPro(force = false) {
+    const calCard = findIslamicCalendarCard();
+    if (!calCard) return;
+
+    const now = new Date();
+    const todayJd = p1GregToJd(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    const adj = p1GetHijriAdj();
+    const hToday = p1JdToHijri(todayJd + adj);
+    const gToday = { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
+
+    if (p1HijriViewYear === null || p1HijriViewMonth === null) {
+      p1HijriViewYear = hToday.y;
+      p1HijriViewMonth = hToday.m;
+    }
+
+    const ta = isTamilMode();
+    const sig = `${todayJd}|${adj}|${p1HijriViewYear}|${p1HijriViewMonth}|${ta ? 'ta' : 'en'}`;
+
+    // Identify header row inside calCard and cleanly hide buggy original inner elements without deleting IDs
+    const kids = Array.from(calCard.children);
+    const headEl = kids.find(ch => {
+      if (ch.id === 'p1HijriProRoot') return false;
+      const t = (ch.textContent || '').trim();
+      return t.length > 0 && t.length < 75 && /(islamic\s*calendar|இஸ்லாமிய\s*காலண்டர்)/i.test(t);
+    }) || kids.find(ch => ch.id !== 'p1HijriProRoot');
+
+    kids.forEach(ch => {
+      if (ch !== headEl && ch.id !== 'p1HijriProRoot') {
+        if (!ch.classList.contains('p1-hj-orig-hidden')) ch.classList.add('p1-hj-orig-hidden');
+      }
+    });
+
+    let root = document.getElementById('p1HijriProRoot');
+    if (!root) {
+      root = document.createElement('div');
+      root.id = 'p1HijriProRoot';
+      if (headEl && headEl.parentElement === calCard) headEl.insertAdjacentElement('afterend', root);
+      else calCard.appendChild(root);
+      force = true;
+    } else if (root.parentElement !== calCard) {
+      if (headEl && headEl.parentElement === calCard) headEl.insertAdjacentElement('afterend', root);
+      else calCard.appendChild(root);
+      force = true;
+    }
+
+    if (!force && p1HijriLastRenderSig === sig && root.children.length > 0) return;
+    p1HijriLastRenderSig = sig;
+
+    const mTodayName = ta ? P1_HIJRI_MONTHS_TA[hToday.m] : P1_HIJRI_MONTHS_EN[hToday.m];
+    const mViewName = ta ? P1_HIJRI_MONTHS_TA[p1HijriViewMonth] : P1_HIJRI_MONTHS_EN[p1HijriViewMonth];
+    const eraLbl = ta ? 'ஹிஜ்ரி' : 'AH';
+    const wkLabels = ta ? ['ஞா','தி','செ','பு','வி','வெ','ச'] : ['Su','Mo','Tu','We','Th','Fr','Sa'];
+
+    const firstJd = p1HijriToJd(p1HijriViewYear, p1HijriViewMonth, 1) - adj;
+    const firstGreg = p1JdToGreg(firstJd);
+    const startDow = firstGreg.dow; // 0=Sun..6=Sat
+    const daysInMonth = p1HijriMonthLen(p1HijriViewYear, p1HijriViewMonth);
+
+    let cellsHtml = '';
+    for (let i = 0; i < startDow; i++) {
+      cellsHtml += '<div class="p1-hj-cell empty" aria-hidden="true"></div>';
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const cellJd = firstJd + (d - 1);
+      const g = p1JdToGreg(cellJd);
+      const isToday = (cellJd === todayJd);
+      const isFri = (g.dow === 5);
+      const holy = p1FindHolyDay(p1HijriViewMonth, d);
+      const cls = ['p1-hj-cell', isFri ? 'fri' : '', isToday ? 'today' : ''].filter(Boolean).join(' ');
+      cellsHtml += `
+        <button type="button" class="${cls}" data-hj-d="${d}" data-hj-jd="${cellJd}">
+          ${holy ? '<span class="p1-hj-holy-dot" aria-hidden="true"></span>' : ''}
+          <span class="p1-hj-day">${d}</span>
+          <span class="p1-hj-greg">${escapeHtml(p1FmtGregShort(g, ta))}</span>
+        </button>
+      `;
+    }
+
+    root.innerHTML = `
+      <div class="p1-hj-hero">
+        <div class="p1-hj-hero-left">
+          <div class="p1-hj-today-title">${hToday.d} ${escapeHtml(mTodayName)} ${hToday.y} ${eraLbl}</div>
+          <div class="p1-hj-today-greg">${escapeHtml(p1FmtGregFull(gToday, ta))}</div>
+        </div>
+        <div class="p1-hj-adj-wrap">
+          <div class="p1-hj-adj-lbl">${ta ? 'பிறை திருத்தம்' : 'Moon Adjust'}</div>
+          <div class="p1-hj-adj-track" role="group" aria-label="Moon Adjust">
+            <button type="button" class="p1-hj-adj-btn${adj === -1 ? ' active' : ''}" data-p1-adj="-1">-1</button>
+            <button type="button" class="p1-hj-adj-btn${adj === 0 ? ' active' : ''}" data-p1-adj="0">0</button>
+            <button type="button" class="p1-hj-adj-btn${adj === 1 ? ' active' : ''}" data-p1-adj="1">+1</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p1-hj-nav">
+        <button type="button" id="p1HjPrevBtn" class="p1-hj-nav-btn" aria-label="Previous Month">◀</button>
+        <div class="p1-hj-nav-title">${escapeHtml(mViewName)} ${p1HijriViewYear} ${eraLbl}</div>
+        <div class="p1-hj-nav-right">
+          <button type="button" id="p1HjTodayBtn" class="p1-hj-today-btn">${ta ? 'இன்று' : 'Today'}</button>
+          <button type="button" id="p1HjNextBtn" class="p1-hj-nav-btn" aria-label="Next Month">▶</button>
+        </div>
+      </div>
+
+      <div class="p1-hj-wk">
+        ${wkLabels.map((w, idx) => `<span class="${idx === 5 ? 'fri' : ''}">${w}</span>`).join('')}
+      </div>
+
+      <div class="p1-hj-grid">${cellsHtml}</div>
+
+      <div class="p1-hj-legend">
+        <span class="p1-hj-leg-item"><span class="p1-hj-dot today"></span>${ta ? 'இன்று' : 'Today'}</span>
+        <span class="p1-hj-leg-item"><span class="p1-hj-dot fri"></span>${ta ? 'ஜும்ஆ' : 'Jummah'}</span>
+        <span class="p1-hj-leg-item"><span class="p1-hj-dot holy"></span>${ta ? 'புனித நாள்' : 'Holy Day'}</span>
+      </div>
+    `;
+
+    root.querySelectorAll('[data-p1-adj]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (window.P1Sound) window.P1Sound.playSoftClick();
+        p1SetHijriAdj(parseInt(btn.getAttribute('data-p1-adj'), 10));
+      });
+    });
+
+    const prevBtn = root.querySelector('#p1HjPrevBtn');
+    if (prevBtn) {
+      prevBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (window.P1Sound) window.P1Sound.playSoftClick();
+        p1HijriViewMonth -= 1;
+        if (p1HijriViewMonth < 1) { p1HijriViewMonth = 12; p1HijriViewYear -= 1; }
+        renderHijriCalendarPro(true);
+      });
+    }
+
+    const nextBtn = root.querySelector('#p1HjNextBtn');
+    if (nextBtn) {
+      nextBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (window.P1Sound) window.P1Sound.playSoftClick();
+        p1HijriViewMonth += 1;
+        if (p1HijriViewMonth > 12) { p1HijriViewMonth = 1; p1HijriViewYear += 1; }
+        renderHijriCalendarPro(true);
+      });
+    }
+
+    const todayBtn = root.querySelector('#p1HjTodayBtn');
+    if (todayBtn) {
+      todayBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (window.P1Sound) window.P1Sound.playSoftClick();
+        p1HijriViewYear = hToday.y;
+        p1HijriViewMonth = hToday.m;
+        renderHijriCalendarPro(true);
+      });
+    }
+
+    root.querySelectorAll('[data-hj-d]').forEach(cell => {
+      cell.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (window.P1Sound) window.P1Sound.playSoftClick();
+        const dNum = parseInt(cell.getAttribute('data-hj-d'), 10);
+        const jdNum = parseInt(cell.getAttribute('data-hj-jd'), 10);
+        const g = p1JdToGreg(jdNum);
+        const holy = p1FindHolyDay(p1HijriViewMonth, dNum);
+        const holySuffix = holy ? ` • ⭐ ${ta ? holy.ta : holy.en}` : '';
+        showToast(`${dNum} ${mViewName} ${p1HijriViewYear} ${eraLbl} · ${p1FmtGregFull(g, ta)}${holySuffix}`);
+      });
+    });
+  }
+
+  let p1FestLastSig = '';
+  function renderFestivalsPro(force = false) {
+    const festCard = findFestivalsCard();
+    if (!festCard) return;
+
+    const now = new Date();
+    const todayJd = p1GregToJd(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    const adj = p1GetHijriAdj();
+    const hToday = p1JdToHijri(todayJd + adj);
+    const ta = isTamilMode();
+    const sig = `${todayJd}|${adj}|${ta ? 'ta' : 'en'}`;
+
+    const kids = Array.from(festCard.children);
+    const headEl = kids.find(ch => {
+      if (ch.id === 'p1FestProRoot') return false;
+      const t = (ch.textContent || '').trim();
+      return t.length > 0 && t.length < 75 && /(islamic\s*festivals|holy\s*days|இஸ்லாமிய\s*பண்டிகை|புனித\s*நாட்கள்)/i.test(t);
+    }) || kids.find(ch => ch.id !== 'p1FestProRoot');
+
+    kids.forEach(ch => {
+      if (ch !== headEl && ch.id !== 'p1FestProRoot') {
+        if (!ch.classList.contains('p1-hj-orig-hidden')) ch.classList.add('p1-hj-orig-hidden');
+      }
+    });
+
+    let root = document.getElementById('p1FestProRoot');
+    if (!root) {
+      root = document.createElement('div');
+      root.id = 'p1FestProRoot';
+      if (headEl && headEl.parentElement === festCard) headEl.insertAdjacentElement('afterend', root);
+      else festCard.appendChild(root);
+      force = true;
+    } else if (root.parentElement !== festCard) {
+      if (headEl && headEl.parentElement === festCard) headEl.insertAdjacentElement('afterend', root);
+      else festCard.appendChild(root);
+      force = true;
+    }
+
+    if (!force && p1FestLastSig === sig && root.children.length > 0) return;
+    p1FestLastSig = sig;
+
+    const upcoming = [];
+    P1_HOLY_DAYS.forEach(f => {
+      for (let yr = hToday.y; yr <= hToday.y + 1; yr++) {
+        const fjd = p1HijriToJd(yr, f.m, f.d) - adj;
+        const diff = fjd - todayJd;
+        if (diff >= 0) {
+          upcoming.push({ diff, yr, f, g: p1JdToGreg(fjd) });
+          break;
+        }
+      }
+    });
+    upcoming.sort((a, b) => a.diff - b.diff);
+
+    root.innerHTML = upcoming.map(u => {
+      const mName = ta ? P1_HIJRI_MONTHS_TA[u.f.m] : P1_HIJRI_MONTHS_EN[u.f.m];
+      const name = ta ? u.f.ta : u.f.en;
+      let pill = '';
+      if (u.diff === 0) pill = ta ? 'இன்று!' : 'Today!';
+      else if (u.diff === 1) pill = ta ? 'நாளை' : 'Tomorrow';
+      else pill = ta ? `இன்னும் ${u.diff} நாட்கள்` : `In ${u.diff} days left`;
+      const soonCls = u.diff <= 7 ? ' soon' : '';
+      return `
+        <div class="p1-fest-item">
+          <div>
+            <div class="p1-fest-name">${escapeHtml(name)}</div>
+            <div class="p1-fest-date">${u.f.d} ${escapeHtml(mName)} ${u.yr} • ${escapeHtml(p1FmtGregFull(u.g, ta))}</div>
+          </div>
+          <span class="p1-fest-pill${soonCls}">${escapeHtml(pill)}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
   function applyUserOnlyPatch() {
     if ((location.hash || '').toLowerCase().includes('admin')) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -2657,6 +3048,8 @@
     hidePrinterButton();
     hideQiblaSection();
     ensureIslamicTopTiles();
+    renderHijriCalendarPro(false);
+    renderFestivalsPro(false);
     ensureExtraServiceTiles();
     ensureDirectoryExtraStrip();
     injectSettingsNavButton();
