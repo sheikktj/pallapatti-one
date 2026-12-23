@@ -907,6 +907,10 @@ html.p1-aurora-on[data-theme="dark"] #p1SettingsView {
   background: linear-gradient(135deg, #ec4899 0%, #a855f7 55%, #6366f1 100%);
 }
 
+.p1-esvc-header.decor {
+  background: linear-gradient(135deg, #10b981 0%, #0d9488 55%, #0284c7 100%);
+}
+
 .p1-esvc-head-left {
   display: flex;
   align-items: center;
