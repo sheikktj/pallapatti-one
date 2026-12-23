@@ -9,11 +9,17 @@
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const AURORA_KEY = 'p1_soft_aurora_v1';
   const EXTRA_SVC_CACHE_KEY = 'p1_extra_services_v1';
-  const APP_BUILD_VERSION = 'clay-v15-u28';
+  const APP_BUILD_VERSION = 'clay-v15-u29';
   const HIJRI_ADJ_KEY = 'p1_hijri_adj_v1';
   const INSTALLED_FLAG_KEY = 'p1_pwa_installed_v1';
   const UPD_CHIME_KEY = 'p1_upd_chime_ver_v1';
   const APP_URL = 'https://sheikktj.github.io/pallapatti-one/';
+  function p1TargetEl(e) {
+    const t = e && e.target;
+    if (!t) return null;
+    return t.nodeType === 1 ? t : (t.parentElement || null);
+  }
+
 
   let deferredInstallPrompt = null;
   let savedActiveTabs = [];
@@ -476,7 +482,7 @@
 
   // Schedule bus alert (5 / 10 / 15 min before departure) — NO immediate siren on set
   document.addEventListener('click', (e) => {
-    const el = e.target && e.target.closest ? e.target.closest('button, a, [role="button"]') : null;
+    const el = (p1TargetEl(e) ? p1TargetEl(e).closest('button, a, [role="button"]') : null);
     if (!el || el.closest('#p1SettingsView, #p1ExtraSvcView, #p1IslamicReaderView, #p1HijriProRoot, #p1FestProRoot, #p1IslamicTopTiles, #p1DirExtraBar') || el.id === 'p1StopAlertBtn' || el.id === 'p1CloseAlarmBtn' || el.id === 'p1CloseNotifHelpBtn') return;
 
     const txt = (el.textContent || '').trim().toLowerCase();
@@ -585,7 +591,7 @@
 
   function findHeaderBtn(kind) {
     const allBtns = Array.from(document.querySelectorAll('button, a, [role="button"], [onclick]')).filter(b => {
-      return !b.closest('#p1SettingsView, #p1HijriProRoot, #p1FestProRoot, #p1ExtraSvcView, #p1IslamicReaderView, #tool-hijri') && b.id !== 'p1SettingsNavBtn' && b.id !== 'p1StopAlertBtn';
+      return !b.closest('#p1SettingsView, #p1HijriProRoot, #p1FestProRoot, #p1ExtraSvcView, #p1IslamicReaderView, #p1DirExtraBar, #p1IslamicTopTiles, #tool-hijri') && b.id !== 'p1SettingsNavBtn' && b.id !== 'p1StopAlertBtn' && b.id !== 'p1InstallSosBar' && b.id !== 'p1UpdateBanner';
     });
 
     const matcher = (b) => {
@@ -1241,7 +1247,7 @@
     else navBar.appendChild(btn);
 
     navBar.addEventListener('click', (e) => {
-      const clickedBtn = e.target && e.target.closest ? e.target.closest('button, a') : null;
+      const clickedBtn = (p1TargetEl(e) ? p1TargetEl(e).closest('button, a') : null);
       if (clickedBtn && clickedBtn.id !== 'p1SettingsNavBtn') {
         closeSettings(false);
         closeExtraServiceView();
@@ -1253,16 +1259,28 @@
   }
 
 
-  // --- Brand Tagline Guard: "நமது ஊர் பள்ளப்பட்டி" -> "நம்ம ஊர் நம்ம ஆப்" ---
+  // --- Brand Tagline & 18-Section Notice Guard ---
   function applyBrandTagline() {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let node;
     while ((node = walker.nextNode())) {
-      if (node.parentElement && node.parentElement.closest('#p1SettingsView')) continue;
-      const v = node.nodeValue;
-      if (v && /நமது\s*ஊர்[\s,•\-]*பள்ளப்பட்டி/.test(v)) {
-        node.nodeValue = v.replace(/நமது\s*ஊர்[\s,•\-]*பள்ளப்பட்டி/g, 'நம்ம ஊர் நம்ம ஆப்');
+      if (node.parentElement && node.parentElement.closest('#p1SettingsView, #p1HijriProRoot, #p1FestProRoot, #p1ExtraSvcView, #p1IslamicReaderView')) continue;
+      let v = node.nodeValue;
+      if (!v) continue;
+      let changed = false;
+      if (/நமது\s*ஊர்[\s,•\-]*பள்ளப்பட்டி/.test(v)) {
+        v = v.replace(/நமது\s*ஊர்[\s,•\-]*பள்ளப்பட்டி/g, 'நம்ம ஊர் நம்ம ஆப்');
+        changed = true;
       }
+      if (/\b15\s*3D\s*Town\s*Sections\b/i.test(v)) {
+        v = v.replace(/\b15\s*3D\s*Town\s*Sections\b/gi, '18 3D Town Sections');
+        changed = true;
+      }
+      if (/15\s*ஊர்\s*சேவைகள்/.test(v)) {
+        v = v.replace(/15\s*ஊர்\s*சேவைகள்/g, '18 ஊர் சேவைகள்');
+        changed = true;
+      }
+      if (changed) node.nodeValue = v;
     }
   }
 
@@ -2086,13 +2104,10 @@
               if (!nw) return;
               nw.addEventListener('statechange', () => {
                 if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-                  markUpdateAvailable({ version: 'new-sw' }, false);
+                  checkForAppUpdate(false);
                 }
               });
             });
-          }
-          if (reg.waiting) {
-            markUpdateAvailable({ version: 'waiting-sw' }, manual);
           }
           reg.update().catch(() => {});
         }
@@ -2137,7 +2152,7 @@
 
     // Fallback: locate a section/div with "dir" in id that is NOT Home/Buses/Settings
     const byId = Array.from(document.querySelectorAll('section[id*="dir" i], div[id*="dir" i], main[id*="dir" i]')).filter(el => {
-      if (el.closest('#p1SettingsView') || el.closest('#p1ExtraSvcView') || el.id === 'p1DirExtraBar' || el.querySelector('#p1DirExtraBar')) return false;
+      if (el.closest('#p1SettingsView, #p1ExtraSvcView, #p1DirExtraBar')) return false;
       if (el.querySelector('#p1TileCooks') || el.querySelector('#p1InstallSosBar') || el.querySelector('#p1UpdateBanner')) return false;
       return true;
     });
@@ -2149,7 +2164,7 @@
 
     // Secondary fallback: find a tab panel containing a search input + directory keywords (Doctors/Shops/Masjids)
     const panels = Array.from(document.querySelectorAll('section, div[class*="view" i], div[class*="tab" i], div[class*="page" i]')).filter(el => {
-      if (el.closest('#p1SettingsView') || el.closest('#p1ExtraSvcView') || el.id === 'p1DirExtraBar' || el.querySelector('#p1DirExtraBar')) return false;
+      if (el.closest('#p1SettingsView, #p1ExtraSvcView, #p1DirExtraBar')) return false;
       if (el.querySelector('#p1TileCooks') || el.querySelector('#p1InstallSosBar') || el.querySelector('#p1UpdateBanner')) return false;
       if (!el.querySelector('input[type="search"], input[type="text"]')) return false;
       const txt = (el.textContent || '').toLowerCase();
@@ -2852,7 +2867,7 @@
     if (!root.dataset.p1HjBound) {
       root.dataset.p1HjBound = '1';
       root.addEventListener('click', (e) => {
-        const adjBtn = e.target && e.target.closest ? e.target.closest('[data-p1-adj]') : null;
+        const adjBtn = (p1TargetEl(e) ? p1TargetEl(e).closest('[data-p1-adj]') : null);
         if (adjBtn) {
           e.preventDefault();
           e.stopPropagation();
@@ -2860,7 +2875,7 @@
           p1SetHijriAdj(adjBtn.getAttribute('data-p1-adj'));
           return;
         }
-        const navBtn = e.target && e.target.closest ? e.target.closest('#p1HjPrevBtn, #p1HjNextBtn, #p1HjTodayBtn') : null;
+        const navBtn = (p1TargetEl(e) ? p1TargetEl(e).closest('#p1HjPrevBtn, #p1HjNextBtn, #p1HjTodayBtn') : null);
         if (navBtn) {
           e.preventDefault();
           e.stopPropagation();
@@ -2881,7 +2896,7 @@
           renderHijriCalendarPro(true);
           return;
         }
-        const cell = e.target && e.target.closest ? e.target.closest('[data-hj-d]') : null;
+        const cell = (p1TargetEl(e) ? p1TargetEl(e).closest('[data-hj-d]') : null);
         if (cell) {
           e.preventDefault();
           e.stopPropagation();
@@ -2994,13 +3009,18 @@
       return t.length > 0 && t.length < 110 && /(islamic\s*festivals|holy\s*days|இஸ்லாமிய\s*பண்டிகை|புனித\s*நாட்கள்)/i.test(t);
     }) || kids.find(ch => ch.id !== 'p1FestProRoot');
 
-    // Hide any old Upcoming / All filter buttons inside headEl so our working 3D Clay pills replace them cleanly
+    // Hide any old Upcoming / All filter buttons (and their empty tab wrapper) inside headEl
     if (headEl) {
       headEl.querySelectorAll('button, a, [role="button"]').forEach(b => {
         const bt = (b.textContent || '').trim().toLowerCase();
         if (bt === 'upcoming' || bt === 'all' || bt === 'வரவிருப்பவை' || bt === 'அனைத்தும்') {
           if (!b.classList.contains('p1-hj-orig-hidden')) b.classList.add('p1-hj-orig-hidden');
           if (b.style.display !== 'none') b.style.setProperty('display', 'none', 'important');
+          const p = b.parentElement;
+          if (p && p !== headEl && p !== festCard && Array.from(p.children).every(c => c.classList.contains('p1-hj-orig-hidden'))) {
+            p.classList.add('p1-hj-orig-hidden');
+            p.style.setProperty('display', 'none', 'important');
+          }
         }
       });
     }
@@ -3028,7 +3048,7 @@
     if (!root.dataset.p1FestBound) {
       root.dataset.p1FestBound = '1';
       root.addEventListener('click', (e) => {
-        const tabBtn = e.target && e.target.closest ? e.target.closest('[data-p1-ftab]') : null;
+        const tabBtn = (p1TargetEl(e) ? p1TargetEl(e).closest('[data-p1-ftab]') : null);
         if (!tabBtn) return;
         e.preventDefault();
         e.stopPropagation();

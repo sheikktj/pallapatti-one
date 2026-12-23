@@ -1439,7 +1439,7 @@ html[data-theme="dark"] .p1-dir-ex-hit-meta {
    u24: Hide Printer Button + Quran & Hadith 3D Clay Tiles & Reader
    ========================================================================== */
 .p1-printer-hidden,
-[id*="print" i]:not(#p1SettingsView):not(#p1IslamicReaderView),
+[id*="print" i]:not(#p1SettingsView):not(#p1IslamicReaderView):not(#p1ExtraSvcView):not(#p1HijriProRoot):not(#p1FestProRoot),
 button[onclick*="print" i] {
   display: none !important;
   visibility: hidden !important;

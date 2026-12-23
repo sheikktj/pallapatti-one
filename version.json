@@ -1,6 +1,6 @@
 {
-  "version": "clay-v15-u28",
+  "version": "clay-v15-u29",
   "updatedAt": "2026-12-23",
-  "notesTa": "3D Clay இஸ்லாமிய பண்டிகைகள் வடிவமைப்பு + Moon Adjust (-1/0/+1) முழுத் திருத்தம்",
-  "notesEn": "3D Clay Islamic Festivals design + Moon Adjust (-1/0/+1) full fix"
+  "notesTa": "முழு Bug Fix: Cache திருத்தம், Directory தேடல், Moon Adjust & 18 சேவைகள்",
+  "notesEn": "Full Bug Fix: Cache revalidation, Directory search, Moon Adjust & 18 sections"
 }

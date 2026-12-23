@@ -284,7 +284,7 @@ function updateQiblaAngleFromGPS() {}
       water: 'Water / Gas',
       noticeTitle: 'Dashboard Notice Board',
       addNotice: '+ Add',
-      noticeBody: 'Islamic Hijri Calendar, Festivals, Daily Duas, Zakat Calculator & 15 3D Town Sections',
+      noticeBody: 'Islamic Hijri Calendar, Festivals, Daily Duas, Zakat Calculator & 18 3D Town Sections',
       todayBuses: "Today's Buses",
       viewAll: 'All →',
       busesPageTitle: 'Bus Timings',

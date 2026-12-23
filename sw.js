@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pallapatti-one-clay-v15-u28';
+const CACHE_NAME = 'pallapatti-one-clay-v15-u29';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -50,8 +50,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Revalidate HTML, JS, CSS, JSON against GitHub Pages ETag to avoid 10-min stale HTTP cache
+  const isCodeOrDoc =
+    req.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    /\.(?:html|js|css|json|webmanifest)$/i.test(url.pathname);
+
+  const netReq = isCodeOrDoc ? new Request(req, { cache: 'no-cache' }) : req;
+
   event.respondWith(
-    fetch(req)
+    fetch(netReq)
       .then((res) => {
         if (res && res.status === 200 && res.type === 'basic') {
           const clone = res.clone();
