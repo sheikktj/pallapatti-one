@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pallapatti-one-clay-v15-u8';
+const CACHE_NAME = 'pallapatti-one-clay-v15-u9';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const CORE_ASSETS = [
   './sound.js',
   './user-only-patch.css',
   './user-only-patch.js',
+  './qibla-world.js',
   './logo.png',
   './logo-192.png'
 ];
