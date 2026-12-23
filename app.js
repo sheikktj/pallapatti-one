@@ -13,11 +13,53 @@
 
 
 
-let QIBLA_DEG = 291.2;
+
+
+
+
+
+
+
+
+
+
+
+
+let QIBLA_DEG = 288.3;
 let QIBLA_DIR = 'WNW';
+let QIBLA_DIST_KM = 4389;
+let QIBLA_PLACE_TA = 'கோவளம், சென்னை';
+let QIBLA_PLACE_EN = 'Kovalam, Chennai';
+let QIBLA_LOC_SOURCE = 'default';
+let QIBLA_PRESET_ID = 'kovalam_chennai';
 let QIBLA_GPS_STATUS = '';
 let QIBLA_SENSOR_STATUS = '';
 let QIBLA_LAST_RAW_H = null;
+
+const P1_QIBLA_CITIES = [
+  { id: 'kovalam_chennai', ta: 'கோவளம், சென்னை', en: 'Kovalam, Chennai', lat: 12.7870, lon: 80.2500 },
+  { id: 'chennai', ta: 'சென்னை', en: 'Chennai', lat: 13.0827, lon: 80.2707 },
+  { id: 'pallapatti', ta: 'பள்ளப்பட்டி (கரூர்)', en: 'Pallapatti (Karur)', lat: 10.7220, lon: 77.8950 },
+  { id: 'karur', ta: 'கரூர்', en: 'Karur', lat: 10.9601, lon: 78.0766 },
+  { id: 'coimbatore', ta: 'கோயம்புத்தூர்', en: 'Coimbatore', lat: 11.0168, lon: 76.9558 },
+  { id: 'trichy', ta: 'திருச்சி', en: 'Trichy', lat: 10.7905, lon: 78.7047 },
+  { id: 'madurai', ta: 'மதுரை', en: 'Madurai', lat: 9.9252, lon: 78.1198 },
+  { id: 'erode', ta: 'ஈரோடு', en: 'Erode', lat: 11.3410, lon: 77.7172 },
+  { id: 'salem', ta: 'சேலம்', en: 'Salem', lat: 11.6643, lon: 78.1460 },
+  { id: 'bengaluru', ta: 'பெங்களூரு', en: 'Bengaluru', lat: 12.9716, lon: 77.5946 },
+  { id: 'hyderabad', ta: 'ஹைதராபாத்', en: 'Hyderabad', lat: 17.3850, lon: 78.4867 },
+  { id: 'mumbai', ta: 'மும்பை', en: 'Mumbai', lat: 19.0760, lon: 72.8777 },
+  { id: 'delhi', ta: 'டெல்லி', en: 'New Delhi', lat: 28.6139, lon: 77.2090 },
+  { id: 'dubai', ta: 'துபாய் (UAE)', en: 'Dubai (UAE)', lat: 25.2048, lon: 55.2708 },
+  { id: 'abudhabi', ta: 'அபுதாபி (UAE)', en: 'Abu Dhabi (UAE)', lat: 24.4539, lon: 54.3773 },
+  { id: 'riyadh', ta: 'ரியாத் (Saudi)', en: 'Riyadh (Saudi)', lat: 24.7136, lon: 46.6753 },
+  { id: 'doha', ta: 'தோஹா (Qatar)', en: 'Doha (Qatar)', lat: 25.2854, lon: 51.5310 },
+  { id: 'kuwait', ta: 'குவைத்', en: 'Kuwait City', lat: 29.3759, lon: 47.9774 },
+  { id: 'singapore', ta: 'சிங்கப்பூர்', en: 'Singapore', lat: 1.3521, lon: 103.8198 },
+  { id: 'kualalumpur', ta: 'கோலாலம்பூர்', en: 'Kuala Lumpur', lat: 3.1390, lon: 101.6869 },
+  { id: 'london', ta: 'லண்டன் (UK)', en: 'London (UK)', lat: 51.5074, lon: -0.1278 },
+  { id: 'newyork', ta: 'நியூயார்க் (USA)', en: 'New York (USA)', lat: 40.7128, lon: -74.0060 }
+];
 
 function p1GetQiblaOffset() {
   const v = parseFloat(localStorage.getItem('p1_qibla_offset_v1') || '0');
@@ -30,6 +72,18 @@ function p1SetQiblaOffset(val) {
   p1RenderQiblaTools();
 }
 
+function p1GetSensorMode() {
+  const m = localStorage.getItem('p1_qibla_smode_v1') || 'std';
+  return (m === 'inv' || m === 'fusion') ? m : 'std';
+}
+
+function p1SetSensorMode(mode) {
+  try { localStorage.setItem('p1_qibla_smode_v1', mode); } catch (e) {}
+  p1SetQiblaOffset(0);
+  if (typeof startCompassListener === 'function') startCompassListener();
+  p1RenderQiblaTools();
+}
+
 function p1CalcQiblaFromCoords(lat, lon) {
   const kLat = 21.422487 * Math.PI / 180;
   const kLon = 39.826206 * Math.PI / 180;
@@ -39,12 +93,100 @@ function p1CalcQiblaFromCoords(lat, lon) {
   const y = Math.sin(dLon) * Math.cos(kLat);
   const x = Math.cos(uLat) * Math.sin(kLat) - Math.sin(uLat) * Math.cos(kLat) * Math.cos(dLon);
   const deg = Math.round((((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360) * 10) / 10;
+  const dLat = kLat - uLat;
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(uLat) * Math.cos(kLat) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const km = Math.round(2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a))));
   const dirs = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
-  return { deg: deg, dir: dirs[Math.round(deg / 22.5) % 16] };
+  return { deg: deg, dir: dirs[Math.round(deg / 22.5) % 16], km: km };
+}
+
+function p1UpdateQiblaTopBadge() {
+  document.documentElement.style.setProperty('--qibla-deg', QIBLA_DEG + 'deg');
+  const titleEl = document.getElementById('qiblaTitle');
+  const card = titleEl ? (titleEl.closest('.card, .clay-card, section, div[id*="qibla" i]') || titleEl.parentElement && titleEl.parentElement.parentElement) : null;
+  if (!card) return;
+  const badgeText = QIBLA_DEG + '° ' + QIBLA_DIR;
+  let badge = document.getElementById('p1DynamicQiblaBadge');
+  if (!badge) {
+    const candidates = Array.from(card.querySelectorAll('span, div, b, strong'));
+    badge = candidates.find(function (el) {
+      if (el.id === 'qiblaInfo' || el.closest('#p1QiblaToolsBox') || el.children.length > 0) return false;
+      const t = (el.textContent || '').trim();
+      return /^\d+(?:\.\d+)?°\s*(?:N|NNE|NE|ENE|E|ESE|SE|SSE|S|SSW|SW|WSW|W|WNW|NW|NNW)$/i.test(t);
+    });
+    if (badge) badge.id = 'p1DynamicQiblaBadge';
+  }
+  if (badge && badge.textContent !== badgeText) {
+    badge.textContent = badgeText;
+  }
 }
 
 function p1SyncQiblaVar() {
-  document.documentElement.style.setProperty('--qibla-deg', QIBLA_DEG + 'deg');
+  p1UpdateQiblaTopBadge();
+}
+
+function p1ApplyQiblaLocation(lat, lon, source, placeTa, placeEn, presetId) {
+  const r = p1CalcQiblaFromCoords(lat, lon);
+  QIBLA_DEG = r.deg;
+  QIBLA_DIR = r.dir;
+  QIBLA_DIST_KM = r.km;
+  QIBLA_LOC_SOURCE = source;
+  QIBLA_PLACE_TA = placeTa;
+  QIBLA_PLACE_EN = placeEn;
+  QIBLA_PRESET_ID = presetId || '';
+  const ta = (typeof state !== 'undefined' && state.lang === 'ta');
+  const place = ta ? QIBLA_PLACE_TA : QIBLA_PLACE_EN;
+  QIBLA_GPS_STATUS = (source === 'gps' ? '📍 ' : '🌍 ') + place + ' (' + r.deg + '° ' + r.dir + ' • ' + r.km.toLocaleString() + ' km)';
+  try {
+    localStorage.setItem('p1_qibla_gps_v2', JSON.stringify({
+      lat: lat, lon: lon, source: source, placeTa: placeTa, placeEn: placeEn, presetId: QIBLA_PRESET_ID
+    }));
+  } catch (e) {}
+  p1UpdateQiblaTopBadge();
+  const info = document.getElementById('qiblaInfo');
+  if (info && !compassActive) {
+    info.textContent = QIBLA_DEG + '° ' + QIBLA_DIR + ' · ' + place;
+  }
+  p1RenderQiblaTools();
+}
+
+function p1ReverseGeocodePlace(lat, lon) {
+  const url = 'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lon) + '&localityLanguage=en';
+  fetch(url).then(function (res) { return res.ok ? res.json() : null; }).then(function (data) {
+    if (!data) return;
+    const parts = [];
+    const loc = (data.locality || '').trim();
+    const city = (data.city || '').trim();
+    const region = (data.principalSubdivision || '').trim();
+    if (loc) parts.push(loc);
+    if (city && city.toLowerCase() !== loc.toLowerCase()) parts.push(city);
+    else if (!city && region && region.toLowerCase() !== loc.toLowerCase()) parts.push(region);
+    if (!parts.length && data.countryName) parts.push(data.countryName);
+    const name = parts.join(', ');
+    if (name && QIBLA_LOC_SOURCE === 'gps') {
+      p1ApplyQiblaLocation(lat, lon, 'gps', name, name, '');
+    }
+  }).catch(function () {});
+}
+
+function p1LoadSavedQiblaGPS() {
+  try {
+    const raw = localStorage.getItem('p1_qibla_gps_v2');
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (typeof saved.lat === 'number' && typeof saved.lon === 'number') {
+        p1ApplyQiblaLocation(
+          saved.lat, saved.lon,
+          saved.source || 'gps',
+          saved.placeTa || (saved.lat.toFixed(3) + '°, ' + saved.lon.toFixed(3) + '°'),
+          saved.placeEn || (saved.lat.toFixed(3) + '°, ' + saved.lon.toFixed(3) + '°'),
+          saved.presetId || ''
+        );
+        return;
+      }
+    }
+  } catch (e) {}
+  p1ApplyQiblaLocation(12.7870, 80.2500, 'preset', 'கோவளம், சென்னை', 'Kovalam, Chennai', 'kovalam_chennai');
 }
 
 function p1RenderQiblaTools() {
@@ -62,12 +204,22 @@ function p1RenderQiblaTools() {
     wrap.className = 'p1-qibla-tools';
     wrap.innerHTML =
       '<div id="p1QiblaStatusText" class="p1-qibla-status-line"></div>' +
+      '<div class="p1-qibla-loc-row">' +
+        '<button type="button" id="p1QiblaGpsBtn" class="p1-qibla-mini-btn"></button>' +
+        '<select id="p1QiblaCitySel" class="p1-qibla-city-sel"></select>' +
+      '</div>' +
       '<div class="p1-qibla-action-row">' +
         '<button type="button" id="p1QiblaCalBtn" class="p1-qibla-mini-btn amber"></button>' +
         '<button type="button" id="p1QiblaGMapBtn" class="p1-qibla-mini-btn blue"></button>' +
       '</div>' +
       '<div id="p1QiblaOffBox" class="p1-qibla-offset-box">' +
         '<div id="p1QiblaOffTip"></div>' +
+        '<div id="p1QiblaModeLbl" style="margin-top:8px;font-size:11px;font-weight:800;"></div>' +
+        '<div class="p1-qibla-offset-controls">' +
+          '<button type="button" id="p1QModeStd" class="p1-qibla-off-btn">Std (360-α)</button>' +
+          '<button type="button" id="p1QModeInv" class="p1-qibla-off-btn">Direct (α)</button>' +
+          '<button type="button" id="p1QModeFus" class="p1-qibla-off-btn">3D Fusion</button>' +
+        '</div>' +
         '<div class="p1-qibla-offset-controls">' +
           '<button type="button" id="p1QOffM5" class="p1-qibla-off-btn">-5°</button>' +
           '<button type="button" id="p1QOffM1" class="p1-qibla-off-btn">-1°</button>' +
@@ -82,6 +234,18 @@ function p1RenderQiblaTools() {
       '</div>';
     info.insertAdjacentElement('afterend', wrap);
 
+    document.getElementById('p1QiblaGpsBtn').addEventListener('click', function () {
+      updateQiblaAngleFromGPS(true);
+    });
+    document.getElementById('p1QiblaCitySel').addEventListener('change', function (e) {
+      const id = e.target.value;
+      if (!id) {
+        updateQiblaAngleFromGPS(true);
+        return;
+      }
+      const c = P1_QIBLA_CITIES.find(function (x) { return x.id === id; });
+      if (c) p1ApplyQiblaLocation(c.lat, c.lon, 'preset', c.ta, c.en, c.id);
+    });
     document.getElementById('p1QiblaCalBtn').addEventListener('click', function () {
       const box = document.getElementById('p1QiblaOffBox');
       if (box) box.classList.toggle('open');
@@ -89,6 +253,9 @@ function p1RenderQiblaTools() {
     document.getElementById('p1QiblaGMapBtn').addEventListener('click', function () {
       window.open('https://qiblafinder.withgoogle.com/', '_blank');
     });
+    document.getElementById('p1QModeStd').addEventListener('click', function () { p1SetSensorMode('std'); });
+    document.getElementById('p1QModeInv').addEventListener('click', function () { p1SetSensorMode('inv'); });
+    document.getElementById('p1QModeFus').addEventListener('click', function () { p1SetSensorMode('fusion'); });
     document.getElementById('p1QOffM5').addEventListener('click', function () { p1SetQiblaOffset(p1GetQiblaOffset() - 5); });
     document.getElementById('p1QOffM1').addEventListener('click', function () { p1SetQiblaOffset(p1GetQiblaOffset() - 1); });
     document.getElementById('p1QOffP1').addEventListener('click', function () { p1SetQiblaOffset(p1GetQiblaOffset() + 1); });
@@ -99,24 +266,53 @@ function p1RenderQiblaTools() {
     });
   }
 
+  p1UpdateQiblaTopBadge();
+
   const stEl = document.getElementById('p1QiblaStatusText');
   const off = p1GetQiblaOffset();
   const parts = [];
-  if (QIBLA_GPS_STATUS) parts.push(QIBLA_GPS_STATUS);
+  const place = ta ? QIBLA_PLACE_TA : QIBLA_PLACE_EN;
+  parts.push((QIBLA_LOC_SOURCE === 'gps' ? '📍 ' : '🌍 ') + place + ' · ' + QIBLA_DEG + '° ' + QIBLA_DIR + ' (' + QIBLA_DIST_KM.toLocaleString() + ' km)');
   if (QIBLA_SENSOR_STATUS) parts.push(QIBLA_SENSOR_STATUS);
   if (off !== 0) parts.push((ta ? 'திருத்தம்: ' : 'Offset: ') + (off > 0 ? '+' : '') + off + '°');
-  if (stEl) stEl.textContent = parts.join(' • ') || (QIBLA_DEG + '° ' + QIBLA_DIR);
+  if (stEl) stEl.textContent = parts.join(' • ');
+
+  const gpsBtn = document.getElementById('p1QiblaGpsBtn');
+  if (gpsBtn) gpsBtn.textContent = ta ? '📍 என் இடம் (GPS)' : '📍 My GPS';
+
+  const sel = document.getElementById('p1QiblaCitySel');
+  if (sel) {
+    const langTag = ta ? 'ta' : 'en';
+    if (sel.dataset.lang !== langTag) {
+      sel.innerHTML = '<option value="">' + (ta ? '🌍 GPS (எந்த ஊரும்)' : '🌍 GPS (Worldwide)') + '</option>' +
+        P1_QIBLA_CITIES.map(function (c) {
+          return '<option value="' + c.id + '">' + (ta ? c.ta : c.en) + '</option>';
+        }).join('');
+      sel.dataset.lang = langTag;
+    }
+    if (sel.value !== (QIBLA_PRESET_ID || '')) sel.value = QIBLA_PRESET_ID || '';
+  }
 
   const calBtn = document.getElementById('p1QiblaCalBtn');
   if (calBtn) calBtn.textContent = ta ? '🔄 Calibrate / திருத்தம்' : '🔄 Calibrate / Offset';
   const gBtn = document.getElementById('p1QiblaGMapBtn');
-  if (gBtn) gBtn.textContent = ta ? '🕋 Google Qibla (100%)' : '🕋 Google Qibla (100%)';
+  if (gBtn) gBtn.textContent = '🕋 Google Qibla (100%)';
   const tipEl = document.getElementById('p1QiblaOffTip');
   if (tipEl) {
     tipEl.textContent = ta
-      ? 'காந்த உறை அகற்றி போனை 8 வடிவத்தில் சுழற்றவும். சிறிய விலகல் இருந்தால் கீழே டிகிரி சரிசெய்யலாம்:'
-      : 'Remove magnetic case & move phone in a figure-8. Fine-tune any magnetic offset below:';
+      ? 'காந்த உறை அகற்றி போனை 8 வடிவத்தில் சுழற்றவும். திசை அதிகம் விலகினால் கீழே சென்சார் முறையை (Direct / 3D Fusion) மாற்றிப் பார்க்கவும்:'
+      : 'Remove magnetic case & wave phone in a figure-8. If direction is far off, try switching Sensor Mode below:';
   }
+  const modeLbl = document.getElementById('p1QiblaModeLbl');
+  const sm = p1GetSensorMode();
+  if (modeLbl) modeLbl.textContent = (ta ? 'சென்சார் முறை: ' : 'Sensor Mode: ') + (sm === 'inv' ? 'Direct (α)' : (sm === 'fusion' ? '3D Fusion' : 'Std (360-α)'));
+  ['p1QModeStd', 'p1QModeInv', 'p1QModeFus'].forEach(function (id) {
+    const b = document.getElementById(id);
+    if (!b) return;
+    const active = (id === 'p1QModeStd' && sm === 'std') || (id === 'p1QModeInv' && sm === 'inv') || (id === 'p1QModeFus' && sm === 'fusion');
+    b.style.background = active ? '#16a34a' : '#64748b';
+  });
+
   const valEl = document.getElementById('p1QOffVal');
   if (valEl) valEl.textContent = (off > 0 ? '+' : '') + off + '°';
   const rBtn = document.getElementById('p1QOffReset');
@@ -125,61 +321,38 @@ function p1RenderQiblaTools() {
   if (reBtn) reBtn.textContent = ta ? 'சென்சார் மறுதொடக்கம்' : 'Restart Sensor';
 }
 
-function p1LoadSavedQiblaGPS() {
-  try {
-    const raw = localStorage.getItem('p1_qibla_gps_v1');
-    if (!raw) return;
-    const saved = JSON.parse(raw);
-    if (typeof saved.lat === 'number' && typeof saved.lon === 'number') {
-      const r = p1CalcQiblaFromCoords(saved.lat, saved.lon);
-      QIBLA_DEG = r.deg;
-      QIBLA_DIR = r.dir;
-      QIBLA_GPS_STATUS = '📍 GPS ' + r.deg + '° ' + r.dir;
-      p1SyncQiblaVar();
-    }
-  } catch (e) {}
-}
-
-function updateQiblaAngleFromGPS() {
-  p1LoadSavedQiblaGPS();
+function updateQiblaAngleFromGPS(forceUser) {
+  if (!forceUser) p1LoadSavedQiblaGPS();
   p1RenderQiblaTools();
-  if (!navigator.geolocation) {
-    QIBLA_GPS_STATUS = '291.2° WNW (Default)';
-    p1RenderQiblaTools();
-    return;
-  }
+  if (!navigator.geolocation) return;
+  const gpsBtn = document.getElementById('p1QiblaGpsBtn');
+  const ta = (typeof state !== 'undefined' && state.lang === 'ta');
+  if (forceUser && gpsBtn) gpsBtn.textContent = ta ? '⏳ GPS...' : '⏳ GPS...';
+
   navigator.geolocation.getCurrentPosition(function (pos) {
     const lat = pos.coords.latitude;
     const lon = pos.coords.longitude;
-    const r = p1CalcQiblaFromCoords(lat, lon);
-    QIBLA_DEG = r.deg;
-    QIBLA_DIR = r.dir;
-    try { localStorage.setItem('p1_qibla_gps_v1', JSON.stringify({ lat: lat, lon: lon })); } catch (e) {}
-    QIBLA_GPS_STATUS = '📍 GPS ' + r.deg + '° ' + r.dir;
-    p1SyncQiblaVar();
-    const info = document.getElementById('qiblaInfo');
-    if (info && !compassActive) {
-      info.textContent = QIBLA_DEG + '° ' + QIBLA_DIR + ' (GPS)';
-    }
-    p1RenderQiblaTools();
+    const coordLbl = lat.toFixed(3) + '°, ' + lon.toFixed(3) + '°';
+    p1ApplyQiblaLocation(lat, lon, 'gps', 'GPS (' + coordLbl + ')', 'GPS (' + coordLbl + ')', '');
+    p1ReverseGeocodePlace(lat, lon);
+    if (forceUser && window.P1Sound) window.P1Sound.playNotification();
   }, function (err) {
-    const ta = (typeof state !== 'undefined' && state.lang === 'ta');
     if (err && err.code === 1) {
-      QIBLA_GPS_STATUS = ta ? '⚠️ Location அனுமதி இல்லை' : '⚠️ Location blocked';
-    } else if (!QIBLA_GPS_STATUS) {
-      QIBLA_GPS_STATUS = '291.2° WNW';
+      QIBLA_SENSOR_STATUS = ta ? '⚠️ GPS அனுமதி இல்லை' : '⚠️ Location blocked';
     }
     p1RenderQiblaTools();
-  }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+  }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
 }
 
 if (typeof window !== 'undefined') {
   window.addEventListener('load', function () {
     p1LoadSavedQiblaGPS();
-    p1SyncQiblaVar();
     p1RenderQiblaTools();
+    updateQiblaAngleFromGPS(false);
   }, { once: true });
 }
+
+
 
 
   const REAL_QR_PATH = 'M4,4h7v1h-7zM16,4h4v1h-4zM22,4h2v1h-2zM26,4h7v1h-7zM4,5h1v1h-1zM10,5h1v1h-1zM12,5h3v1h-3zM16,5h2v1h-2zM19,5h1v1h-1zM23,5h2v1h-2zM26,5h1v1h-1zM32,5h1v1h-1zM4,6h1v1h-1zM6,6h3v1h-3zM10,6h1v1h-1zM14,6h3v1h-3zM22,6h1v1h-1zM26,6h1v1h-1zM28,6h3v1h-3zM32,6h1v1h-1zM4,7h1v1h-1zM6,7h3v1h-3zM10,7h1v1h-1zM13,7h2v1h-2zM16,7h1v1h-1zM19,7h2v1h-2zM23,7h2v1h-2zM26,7h1v1h-1zM28,7h3v1h-3zM32,7h1v1h-1zM4,8h1v1h-1zM6,8h3v1h-3zM10,8h1v1h-1zM12,8h2v1h-2zM17,8h3v1h-3zM21,8h3v1h-3zM26,8h1v1h-1zM28,8h3v1h-3zM32,8h1v1h-1zM4,9h1v1h-1zM10,9h1v1h-1zM15,9h5v1h-5zM22,9h2v1h-2zM26,9h1v1h-1zM32,9h1v1h-1zM4,10h7v1h-7zM12,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM18,10h1v1h-1zM20,10h1v1h-1zM22,10h1v1h-1zM24,10h1v1h-1zM26,10h7v1h-7zM13,11h1v1h-1zM15,11h7v1h-7zM23,11h1v1h-1zM4,12h1v1h-1zM6,12h1v1h-1zM8,12h1v1h-1zM10,12h1v1h-1zM13,12h1v1h-1zM16,12h2v1h-2zM21,12h1v1h-1zM23,12h2v1h-2zM28,12h1v1h-1zM31,12h1v1h-1zM7,13h1v1h-1zM9,13h1v1h-1zM12,13h1v1h-1zM15,13h2v1h-2zM20,13h1v1h-1zM24,13h3v1h-3zM29,13h1v1h-1zM32,13h1v1h-1zM4,14h4v1h-4zM9,14h2v1h-2zM12,14h1v1h-1zM14,14h2v1h-2zM17,14h1v1h-1zM22,14h1v1h-1zM24,14h1v1h-1zM27,14h2v1h-2zM30,14h3v1h-3zM4,15h1v1h-1zM9,15h1v1h-1zM11,15h1v1h-1zM15,15h1v1h-1zM17,15h3v1h-3zM21,15h4v1h-4zM26,15h3v1h-3zM31,15h1v1h-1zM4,16h4v1h-4zM9,16h3v1h-3zM13,16h1v1h-1zM15,16h1v1h-1zM17,16h1v1h-1zM20,16h2v1h-2zM25,16h2v1h-2zM29,16h1v1h-1zM31,16h2v1h-2zM4,17h1v1h-1zM11,17h1v1h-1zM15,17h2v1h-2zM20,17h1v1h-1zM24,17h3v1h-3zM29,17h1v1h-1zM32,17h1v1h-1zM4,18h1v1h-1zM6,18h2v1h-2zM9,18h3v1h-3zM14,18h4v1h-4zM20,18h2v1h-2zM27,18h3v1h-3zM31,18h2v1h-2zM4,19h3v1h-3zM9,19h1v1h-1zM11,19h2v1h-2zM15,19h3v1h-3zM19,19h1v1h-1zM21,19h3v1h-3zM26,19h1v1h-1zM29,19h1v1h-1zM31,19h1v1h-1zM4,20h1v1h-1zM6,20h5v1h-5zM13,20h2v1h-2zM17,20h1v1h-1zM21,20h6v1h-6zM29,20h1v1h-1zM31,20h2v1h-2zM5,21h4v1h-4zM14,21h1v1h-1zM16,21h2v1h-2zM20,21h1v1h-1zM24,21h1v1h-1zM26,21h1v1h-1zM29,21h2v1h-2zM32,21h1v1h-1zM4,22h1v1h-1zM7,22h4v1h-4zM13,22h1v1h-1zM16,22h1v1h-1zM21,22h1v1h-1zM25,22h2v1h-2zM28,22h1v1h-1zM31,22h2v1h-2zM5,23h2v1h-2zM9,23h1v1h-1zM11,23h1v1h-1zM16,23h4v1h-4zM21,23h2v1h-2zM24,23h2v1h-2zM27,23h3v1h-3zM31,23h1v1h-1zM4,24h1v1h-1zM6,24h2v1h-2zM9,24h5v1h-5zM16,24h3v1h-3zM20,24h2v1h-2zM24,24h5v1h-5zM12,25h1v1h-1zM20,25h5v1h-5zM28,25h1v1h-1zM30,25h3v1h-3zM4,26h7v1h-7zM15,26h1v1h-1zM17,26h1v1h-1zM20,26h1v1h-1zM22,26h3v1h-3zM26,26h1v1h-1zM28,26h2v1h-2zM31,26h2v1h-2zM4,27h1v1h-1zM10,27h1v1h-1zM13,27h1v1h-1zM16,27h6v1h-6zM24,27h1v1h-1zM28,27h2v1h-2zM31,27h2v1h-2zM4,28h1v1h-1zM6,28h3v1h-3zM10,28h1v1h-1zM12,28h1v1h-1zM14,28h1v1h-1zM18,28h4v1h-4zM24,28h5v1h-5zM4,29h1v1h-1zM6,29h3v1h-3zM10,29h1v1h-1zM14,29h2v1h-2zM20,29h2v1h-2zM23,29h2v1h-2zM27,29h2v1h-2zM30,29h3v1h-3zM4,30h1v1h-1zM6,30h3v1h-3zM10,30h1v1h-1zM12,30h1v1h-1zM14,30h2v1h-2zM17,30h2v1h-2zM20,30h1v1h-1zM22,30h2v1h-2zM27,30h3v1h-3zM32,30h1v1h-1zM4,31h1v1h-1zM10,31h1v1h-1zM14,31h2v1h-2zM19,31h8v1h-8zM28,31h1v1h-1zM31,31h1v1h-1zM4,32h7v1h-7zM12,32h1v1h-1zM15,32h2v1h-2zM19,32h3v1h-3zM24,32h1v1h-1zM28,32h2v1h-2zM31,32h2v1h-2z';
@@ -257,7 +430,7 @@ if (typeof window !== 'undefined') {
       townPageTitle: 'பள்ளப்பட்டி & கருவிகள்',
       townAbout: 'பள்ளப்பட்டி (கரூர் மாவட்டம், தமிழ்நாடு) — அஞ்சல் குறியீடு 639205 & 639207. பேருந்துகள், பள்ளிவாசல் நேரங்கள், இரத்த தானம், ஆட்டோ/டாக்ஸி, சேவைகள் மற்றும் அவசர உதவிகள் ஒரே செயலியில்.',
       qiblaTitle: 'கிப்லா திசை (Qibla)',
-      qiblaInfo: '291° WNW • பள்ளப்பட்டி (கரூர்)',
+      qiblaInfo: 'GPS / ஊர் தேர்ந்தெடுக்கவும்',
       compassBtn: '🧭 நேரடி திசைகாட்டி',
       compassActive: '🧭 திசைகாட்டி இயங்குகிறது',
       compassAligned: '✓ கிப்லா திசை சரியாக உள்ளது (291°)',
@@ -454,7 +627,7 @@ if (typeof window !== 'undefined') {
       townPageTitle: 'Pallapatti & Tools',
       townAbout: 'Pallapatti (Karur District, Tamil Nadu) — PIN 639205 & 639207. Buses, Masjid timings, blood donors, auto/taxi, services, and emergency contacts in one app.',
       qiblaTitle: 'Qibla Direction',
-      qiblaInfo: '291° WNW • Pallapatti (Karur)',
+      qiblaInfo: 'Tap GPS or select city',
       compassBtn: '🧭 Enable Live Compass',
       compassActive: '🧭 Live Compass Active',
       compassAligned: '✓ Aligned to Qibla (291° WNW)',
@@ -2086,7 +2259,7 @@ if (typeof window !== 'undefined') {
     setText('townPageTitle', t('townPageTitle'));
     setText('townAboutText', t('townAbout'));
     setText('qiblaTitle', t('qiblaTitle'));
-    if (!compassActive) setText('qiblaInfo', t('qiblaInfo'));
+    if (!compassActive) { const _p = state.lang === 'ta' ? QIBLA_PLACE_TA : QIBLA_PLACE_EN; setText('qiblaInfo', QIBLA_DEG + '° ' + QIBLA_DIR + ' · ' + _p); } p1RenderQiblaTools();
     setText('compassBtn', compassActive ? t('compassActive') : t('compassBtn'));
     setText('tasbeehTitle', t('tasbeehTitle'));
     setText('tasbeehCount', String(state.tasbeeh || 0));
@@ -2188,8 +2361,8 @@ if (typeof window !== 'undefined') {
   }
 
   function startCompassListener() {
-  updateQiblaAngleFromGPS();
-  p1SyncQiblaVar();
+  updateQiblaAngleFromGPS(false);
+  p1UpdateQiblaTopBadge();
   p1RenderQiblaTools();
 
   if (window._p1AbsOrientFn) {
@@ -2220,21 +2393,7 @@ if (typeof window !== 'undefined') {
     return 0;
   };
 
-  const onOrient = function (ev) {
-    let raw = null;
-    let isAbs = false;
-    let kind = '';
-
-    if (typeof ev.webkitCompassHeading === 'number' && !isNaN(ev.webkitCompassHeading)) {
-      raw = ev.webkitCompassHeading;
-      isAbs = true;
-      kind = 'iOS Compass ✓';
-    } else if (typeof ev.alpha === 'number' && !isNaN(ev.alpha)) {
-      raw = (360 - ev.alpha + getScreenAngle()) % 360;
-      isAbs = (ev.absolute === true || ev.type === 'deviceorientationabsolute');
-      kind = isAbs ? 'Absolute ✓' : 'Relative ⚠️';
-    }
-
+  const applyReading = function (raw, isAbs, kind) {
     if (raw === null || isNaN(raw)) return;
     QIBLA_LAST_RAW_H = raw;
 
@@ -2249,7 +2408,7 @@ if (typeof window !== 'undefined') {
     const heading = ((smoothH % 360) + 360) % 360;
 
     QIBLA_SENSOR_STATUS = '🧭 ' + kind;
-    p1SyncQiblaVar();
+    p1UpdateQiblaTopBadge();
 
     const dial = document.getElementById('qiblaDial');
     const kaaba = document.getElementById('qiblaKaabaIcon');
@@ -2290,8 +2449,52 @@ if (typeof window !== 'undefined') {
     p1RenderQiblaTools();
   };
 
+  const mode = p1GetSensorMode();
+
+  if (mode === 'fusion' && 'AbsoluteOrientationSensor' in window) {
+    try {
+      const s = new AbsoluteOrientationSensor({ frequency: 25, referenceFrame: 'screen' });
+      s.addEventListener('reading', function () {
+        const q = s.quaternion;
+        if (!q || q.length < 4) return;
+        const x = q[0], y = q[1], z = q[2], w = q[3];
+        const r01 = 2 * (x * y - z * w);
+        const r11 = 1 - 2 * (x * x + z * z);
+        let h;
+        if (Math.hypot(r01, r11) >= 0.2) {
+          h = (Math.atan2(r01, r11) * 180 / Math.PI + 360) % 360;
+        } else {
+          const r02 = 2 * (x * z + y * w);
+          const r12 = 2 * (y * z - x * w);
+          h = (Math.atan2(-r02, -r12) * 180 / Math.PI + 360) % 360;
+        }
+        applyReading(h, true, '3D Fusion ✓');
+      });
+      s.start();
+      window._p1AbsSensor = s;
+      return;
+    } catch (e) {}
+  }
+
+  const onOrient = function (ev) {
+    let raw = null;
+    let isAbs = false;
+    let kind = '';
+
+    if (typeof ev.webkitCompassHeading === 'number' && !isNaN(ev.webkitCompassHeading)) {
+      raw = ev.webkitCompassHeading;
+      isAbs = true;
+      kind = 'iOS Compass ✓';
+    } else if (typeof ev.alpha === 'number' && !isNaN(ev.alpha)) {
+      const base = (p1GetSensorMode() === 'inv') ? ev.alpha : (360 - ev.alpha);
+      raw = (base + getScreenAngle() + 360) % 360;
+      isAbs = (ev.absolute === true || ev.type === 'deviceorientationabsolute');
+      kind = isAbs ? (p1GetSensorMode() === 'inv' ? 'Direct α ✓' : 'Absolute ✓') : 'Relative ⚠️';
+    }
+    applyReading(raw, isAbs, kind);
+  };
+
   window._p1OrientFn = onOrient;
-  // IMPORTANT: Listen ONLY to deviceorientationabsolute on Android Chrome (never mix relative deviceorientation!)
   if ('ondeviceorientationabsolute' in window) {
     window.addEventListener('deviceorientationabsolute', onOrient, true);
   } else if ('ondeviceorientation' in window) {

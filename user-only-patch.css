@@ -672,3 +672,36 @@ body[data-theme="dark"] .p1-qibla-status-line, html[data-theme="dark"] .p1-qibla
   border-color: #134e4a;
   color: #5eead4;
 }
+
+.p1-qibla-loc-row {
+  display: flex;
+  gap: 7px;
+  width: 100%;
+  align-items: center;
+}
+
+.p1-qibla-loc-row .p1-qibla-mini-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.p1-qibla-city-sel {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1.5px solid #99f6e4;
+  border-radius: 13px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  background: #ffffff;
+  color: #0f172a;
+  outline: none;
+  font-family: inherit;
+}
+
+body.dark .p1-qibla-city-sel, html.dark .p1-qibla-city-sel,
+body[data-theme="dark"] .p1-qibla-city-sel, html[data-theme="dark"] .p1-qibla-city-sel {
+  background: #1e293b;
+  color: #f8fafc;
+  border-color: #334155;
+}
