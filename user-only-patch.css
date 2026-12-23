@@ -1693,3 +1693,9 @@ body[data-theme="dark"] .p1-ir-meaning,
 html[data-theme="dark"] .p1-ir-meaning {
   color: #e2e8f0;
 }
+
+/* u25: Ensure Directory & Home 3D SVG icons always render cleanly without ID collisions */
+.p1-dir-ex-ico svg,
+.p1-extra-tile-ico svg {
+  overflow: visible;
+}

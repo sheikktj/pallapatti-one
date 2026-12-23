@@ -9,7 +9,7 @@
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const AURORA_KEY = 'p1_soft_aurora_v1';
   const EXTRA_SVC_CACHE_KEY = 'p1_extra_services_v1';
-  const APP_BUILD_VERSION = 'clay-v15-u24';
+  const APP_BUILD_VERSION = 'clay-v15-u25';
   const INSTALLED_FLAG_KEY = 'p1_pwa_installed_v1';
   const UPD_CHIME_KEY = 'p1_upd_chime_ver_v1';
   const APP_URL = 'https://sheikktj.github.io/pallapatti-one/';
@@ -1712,6 +1712,24 @@
     return null;
   }
 
+
+  // --- u25: Scope SVG gradient/clip IDs per host so Home + Directory tiles never collide ---
+  function getScopedServiceSvg(key, scopeTag) {
+    const raw = (EXTRA_SVC_META[key] && EXTRA_SVC_META[key].svg) || '';
+    if (!scopeTag) return raw;
+    const ids = [];
+    const reId = /\bid="([^"]+)"/g;
+    let m;
+    while ((m = reId.exec(raw)) !== null) ids.push(m[1]);
+    let out = raw;
+    ids.forEach(id => {
+      const nextId = `${id}_${scopeTag}`;
+      out = out.replace(new RegExp(`id="${id}"`, 'g'), `id="${nextId}"`);
+      out = out.replace(new RegExp(`url\\(#${id}\\)`, 'g'), `url(#${nextId})`);
+    });
+    return out;
+  }
+
   function buildExtraTile(key, templateTile) {
     const meta = EXTRA_SVC_META[key];
     const el = document.createElement('button');
@@ -1722,7 +1740,7 @@
     el.className = tplCls ? `${tplCls} p1-extra-tile` : 'p1-extra-tile p1-extra-tile-fallback';
 
     el.innerHTML = `
-      <span class="p1-extra-tile-ico">${meta.svg}</span>
+      <span class="p1-extra-tile-ico">${getScopedServiceSvg(key, 'home')}</span>
       <span class="p1-extra-tile-lbl">${isTamilMode() ? meta.ta : meta.en}</span>
     `;
     el.addEventListener('click', (e) => {
@@ -2118,7 +2136,7 @@
 
     // Fallback: locate a section/div with "dir" in id that is NOT Home/Buses/Settings
     const byId = Array.from(document.querySelectorAll('section[id*="dir" i], div[id*="dir" i], main[id*="dir" i]')).filter(el => {
-      if (el.closest('#p1SettingsView') || el.closest('#p1ExtraSvcView') || el.id === 'p1DirExtraBar') return false;
+      if (el.closest('#p1SettingsView') || el.closest('#p1ExtraSvcView') || el.id === 'p1DirExtraBar' || el.querySelector('#p1DirExtraBar')) return false;
       if (el.querySelector('#p1TileCooks') || el.querySelector('#p1InstallSosBar') || el.querySelector('#p1UpdateBanner')) return false;
       return true;
     });
@@ -2130,7 +2148,7 @@
 
     // Secondary fallback: find a tab panel containing a search input + directory keywords (Doctors/Shops/Masjids)
     const panels = Array.from(document.querySelectorAll('section, div[class*="view" i], div[class*="tab" i], div[class*="page" i]')).filter(el => {
-      if (el.closest('#p1SettingsView') || el.closest('#p1ExtraSvcView') || el.id === 'p1DirExtraBar') return false;
+      if (el.closest('#p1SettingsView') || el.closest('#p1ExtraSvcView') || el.id === 'p1DirExtraBar' || el.querySelector('#p1DirExtraBar')) return false;
       if (el.querySelector('#p1TileCooks') || el.querySelector('#p1InstallSosBar') || el.querySelector('#p1UpdateBanner')) return false;
       if (!el.querySelector('input[type="search"], input[type="text"]')) return false;
       const txt = (el.textContent || '').toLowerCase();
@@ -2246,7 +2264,7 @@
             const meta = EXTRA_SVC_META[key];
             return `
               <button type="button" id="p1DirChip_${key}" class="p1-dir-ex-chip" data-dir-esvc="${key}">
-                <span class="p1-dir-ex-ico">${meta.svg}</span>
+                <span class="p1-dir-ex-ico">${getScopedServiceSvg(key, 'dir')}</span>
                 <span class="p1-dir-ex-lbl">${isTamilMode() ? meta.ta : meta.en}</span>
                 <span class="p1-dir-ex-cnt">New</span>
               </button>
@@ -2570,11 +2588,11 @@
 
     const ext = document.getElementById('p1IrExtLink');
     if (isQ) {
-      ext.href = 'https://quran.com/ta';
-      ext.textContent = ta ? '📖 முழு திருக்குர்ஆன் படிக்க (Quran.com)' : '📖 Read Full Quran (Quran.com)';
+      ext.href = 'https://quranenc.com/en/browse/tamil_baqavi';
+      ext.textContent = ta ? '📖 முழு திருக்குர்ஆன் (QuranEnc தமிழ்)' : '📖 Read Full Quran (QuranEnc Tamil)';
     } else {
-      ext.href = 'https://sunnah.com/';
-      ext.textContent = ta ? '📚 முழு ஹதீஸ் தொகுப்பு (Sunnah.com)' : '📚 Browse Full Hadith Collection (Sunnah.com)';
+      ext.href = 'https://hadeethenc.com/ta';
+      ext.textContent = ta ? '📚 முழு ஹதீஸ் தொகுப்பு (HadeethEnc தமிழ்)' : '📚 Browse Full Hadith (HadeethEnc Tamil)';
     }
 
     renderIslamicReaderList();
