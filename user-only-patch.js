@@ -625,7 +625,8 @@
     const bar = document.getElementById('p1SettingsNavBtn')?.parentElement;
     const barText = bar ? bar.textContent : '';
     const isTamilNav = /[அ-ஹ]/.test(barText.replace('அமைப்புகள்', ''));
-    lbl.textContent = isTamilNav ? 'அமைப்புகள்' : 'Settings';
+    const nextLbl = isTamilNav ? 'அமைப்புகள்' : 'Settings';
+    if (lbl.textContent !== nextLbl) lbl.textContent = nextLbl;
   }
 
   function injectSettingsNavButton() {
@@ -742,13 +743,28 @@
     injectSettingsNavButton();
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    ensureSettingsView();
-    applyUserOnlyPatch();
-  });
-  window.addEventListener('load', () => {
-    ensureSettingsView();
-    applyUserOnlyPatch();
-  });
-  new MutationObserver(applyUserOnlyPatch).observe(document.documentElement, { childList: true, subtree: true });
+  let patchTimer = null;
+  const obs = new MutationObserver(() => schedulePatch());
+  function runPatchSafe() {
+    obs.disconnect();
+    try {
+      ensureSettingsView();
+      applyUserOnlyPatch();
+    } finally {
+      if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+  function schedulePatch() {
+    if (patchTimer) return;
+    patchTimer = setTimeout(() => {
+      patchTimer = null;
+      runPatchSafe();
+    }, 150);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runPatchSafe, { once: true });
+  } else {
+    runPatchSafe();
+  }
+  window.addEventListener('load', runPatchSafe, { once: true });
 })();
