@@ -850,7 +850,7 @@ textarea.search-input, select.search-input {
 
 .compass-needle {
   font-size: 1.7rem;
-  transform: rotate(-69deg);
+  transform: rotate(var(--qibla-deg, 291.2deg));
 }
 
 /* Bottom Navigation (Clean Curved Floating 3D Clay Dock - Without Quick Search & NEW) */
@@ -1143,7 +1143,7 @@ body.dark .compass-ring {
 .compass-kaaba {
   position: absolute;
   inset: 0;
-  transform: rotate(291deg);
+  transform: rotate(var(--qibla-deg, 291.2deg));
   pointer-events: none;
 }
 

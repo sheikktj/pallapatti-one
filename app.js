@@ -5,7 +5,27 @@
   const BUILD_TAG = '3D Clay v15';
   const STORAGE_KEY = 'pallapatti_one_v4_state';
   const LIVE_URL = 'https://sheikktj.github.io/pallapatti-one/';
-  const QIBLA_DEG = 291;
+  let QIBLA_DEG = 291.2;
+let QIBLA_DIR = 'WNW';
+function updateQiblaAngleFromGPS() {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    const kLat = 21.422487 * Math.PI / 180, kLon = 39.826206 * Math.PI / 180;
+    const uLat = pos.coords.latitude * Math.PI / 180, uLon = pos.coords.longitude * Math.PI / 180;
+    const dLon = kLon - uLon;
+    const y = Math.sin(dLon) * Math.cos(kLat);
+    const x = Math.cos(uLat) * Math.sin(kLat) - Math.sin(uLat) * Math.cos(kLat) * Math.cos(dLon);
+    const deg = Math.round((((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360) * 10) / 10;
+    const dirs = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+    QIBLA_DEG = deg;
+    QIBLA_DIR = dirs[Math.round(deg / 22.5) % 16];
+    document.documentElement.style.setProperty('--qibla-deg', deg + 'deg');
+    const info = document.getElementById('qiblaInfo');
+    if (info && !compassActive) {
+      info.textContent = deg + '° ' + QIBLA_DIR + ' (GPS)';
+    }
+  }, function () {}, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+}
   const REAL_QR_PATH = 'M4,4h7v1h-7zM16,4h4v1h-4zM22,4h2v1h-2zM26,4h7v1h-7zM4,5h1v1h-1zM10,5h1v1h-1zM12,5h3v1h-3zM16,5h2v1h-2zM19,5h1v1h-1zM23,5h2v1h-2zM26,5h1v1h-1zM32,5h1v1h-1zM4,6h1v1h-1zM6,6h3v1h-3zM10,6h1v1h-1zM14,6h3v1h-3zM22,6h1v1h-1zM26,6h1v1h-1zM28,6h3v1h-3zM32,6h1v1h-1zM4,7h1v1h-1zM6,7h3v1h-3zM10,7h1v1h-1zM13,7h2v1h-2zM16,7h1v1h-1zM19,7h2v1h-2zM23,7h2v1h-2zM26,7h1v1h-1zM28,7h3v1h-3zM32,7h1v1h-1zM4,8h1v1h-1zM6,8h3v1h-3zM10,8h1v1h-1zM12,8h2v1h-2zM17,8h3v1h-3zM21,8h3v1h-3zM26,8h1v1h-1zM28,8h3v1h-3zM32,8h1v1h-1zM4,9h1v1h-1zM10,9h1v1h-1zM15,9h5v1h-5zM22,9h2v1h-2zM26,9h1v1h-1zM32,9h1v1h-1zM4,10h7v1h-7zM12,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM18,10h1v1h-1zM20,10h1v1h-1zM22,10h1v1h-1zM24,10h1v1h-1zM26,10h7v1h-7zM13,11h1v1h-1zM15,11h7v1h-7zM23,11h1v1h-1zM4,12h1v1h-1zM6,12h1v1h-1zM8,12h1v1h-1zM10,12h1v1h-1zM13,12h1v1h-1zM16,12h2v1h-2zM21,12h1v1h-1zM23,12h2v1h-2zM28,12h1v1h-1zM31,12h1v1h-1zM7,13h1v1h-1zM9,13h1v1h-1zM12,13h1v1h-1zM15,13h2v1h-2zM20,13h1v1h-1zM24,13h3v1h-3zM29,13h1v1h-1zM32,13h1v1h-1zM4,14h4v1h-4zM9,14h2v1h-2zM12,14h1v1h-1zM14,14h2v1h-2zM17,14h1v1h-1zM22,14h1v1h-1zM24,14h1v1h-1zM27,14h2v1h-2zM30,14h3v1h-3zM4,15h1v1h-1zM9,15h1v1h-1zM11,15h1v1h-1zM15,15h1v1h-1zM17,15h3v1h-3zM21,15h4v1h-4zM26,15h3v1h-3zM31,15h1v1h-1zM4,16h4v1h-4zM9,16h3v1h-3zM13,16h1v1h-1zM15,16h1v1h-1zM17,16h1v1h-1zM20,16h2v1h-2zM25,16h2v1h-2zM29,16h1v1h-1zM31,16h2v1h-2zM4,17h1v1h-1zM11,17h1v1h-1zM15,17h2v1h-2zM20,17h1v1h-1zM24,17h3v1h-3zM29,17h1v1h-1zM32,17h1v1h-1zM4,18h1v1h-1zM6,18h2v1h-2zM9,18h3v1h-3zM14,18h4v1h-4zM20,18h2v1h-2zM27,18h3v1h-3zM31,18h2v1h-2zM4,19h3v1h-3zM9,19h1v1h-1zM11,19h2v1h-2zM15,19h3v1h-3zM19,19h1v1h-1zM21,19h3v1h-3zM26,19h1v1h-1zM29,19h1v1h-1zM31,19h1v1h-1zM4,20h1v1h-1zM6,20h5v1h-5zM13,20h2v1h-2zM17,20h1v1h-1zM21,20h6v1h-6zM29,20h1v1h-1zM31,20h2v1h-2zM5,21h4v1h-4zM14,21h1v1h-1zM16,21h2v1h-2zM20,21h1v1h-1zM24,21h1v1h-1zM26,21h1v1h-1zM29,21h2v1h-2zM32,21h1v1h-1zM4,22h1v1h-1zM7,22h4v1h-4zM13,22h1v1h-1zM16,22h1v1h-1zM21,22h1v1h-1zM25,22h2v1h-2zM28,22h1v1h-1zM31,22h2v1h-2zM5,23h2v1h-2zM9,23h1v1h-1zM11,23h1v1h-1zM16,23h4v1h-4zM21,23h2v1h-2zM24,23h2v1h-2zM27,23h3v1h-3zM31,23h1v1h-1zM4,24h1v1h-1zM6,24h2v1h-2zM9,24h5v1h-5zM16,24h3v1h-3zM20,24h2v1h-2zM24,24h5v1h-5zM12,25h1v1h-1zM20,25h5v1h-5zM28,25h1v1h-1zM30,25h3v1h-3zM4,26h7v1h-7zM15,26h1v1h-1zM17,26h1v1h-1zM20,26h1v1h-1zM22,26h3v1h-3zM26,26h1v1h-1zM28,26h2v1h-2zM31,26h2v1h-2zM4,27h1v1h-1zM10,27h1v1h-1zM13,27h1v1h-1zM16,27h6v1h-6zM24,27h1v1h-1zM28,27h2v1h-2zM31,27h2v1h-2zM4,28h1v1h-1zM6,28h3v1h-3zM10,28h1v1h-1zM12,28h1v1h-1zM14,28h1v1h-1zM18,28h4v1h-4zM24,28h5v1h-5zM4,29h1v1h-1zM6,29h3v1h-3zM10,29h1v1h-1zM14,29h2v1h-2zM20,29h2v1h-2zM23,29h2v1h-2zM27,29h2v1h-2zM30,29h3v1h-3zM4,30h1v1h-1zM6,30h3v1h-3zM10,30h1v1h-1zM12,30h1v1h-1zM14,30h2v1h-2zM17,30h2v1h-2zM20,30h1v1h-1zM22,30h2v1h-2zM27,30h3v1h-3zM32,30h1v1h-1zM4,31h1v1h-1zM10,31h1v1h-1zM14,31h2v1h-2zM19,31h8v1h-8zM28,31h1v1h-1zM31,31h1v1h-1zM4,32h7v1h-7zM12,32h1v1h-1zM15,32h2v1h-2zM19,32h3v1h-3zM24,32h1v1h-1zM28,32h2v1h-2zM31,32h2v1h-2z';
 
   const I18N = {
@@ -2012,44 +2032,92 @@
   }
 
   function startCompassListener() {
-    const onOrient = function (ev) {
-      let heading = null;
-      if (typeof ev.webkitCompassHeading === 'number') {
-        heading = ev.webkitCompassHeading;
-      } else if (typeof ev.alpha === 'number') {
-        heading = (360 - ev.alpha) % 360;
-      }
-      if (heading === null || isNaN(heading)) return;
-      const dial = document.getElementById('qiblaDial');
-      const kaaba = document.getElementById('qiblaKaabaIcon');
-      const ring = document.getElementById('qiblaRing');
-      const info = document.getElementById('qiblaInfo');
-      if (dial) dial.style.transform = 'rotate(' + (-heading).toFixed(1) + 'deg)';
-      if (kaaba) kaaba.style.transform = 'rotate(' + (heading - QIBLA_DEG).toFixed(1) + 'deg)';
-      const diff = Math.abs((((heading - QIBLA_DEG) % 360) + 540) % 360 - 180);
-      const aligned = diff <= 10;
-      if (ring) ring.classList.toggle('aligned', aligned);
-      if (info) {
-        info.textContent = aligned
-          ? t('compassAligned')
-          : (state.lang === 'ta'
-              ? Math.round(heading) + '° → கிப்லா ' + QIBLA_DEG + '° WNW'
-              : Math.round(heading) + '° → Qibla ' + QIBLA_DEG + '° WNW');
-      }
-    };
-    if ('ondeviceorientationabsolute' in window) {
-      window.addEventListener('deviceorientationabsolute', onOrient, true);
-    } else if ('ondeviceorientation' in window) {
-      window.addEventListener('deviceorientation', onOrient, true);
+  updateQiblaAngleFromGPS();
+  if (window._p1OrientFn) {
+    window.removeEventListener('deviceorientationabsolute', window._p1OrientFn, true);
+    window.removeEventListener('deviceorientation', window._p1OrientFn, true);
+  }
+  let smoothH = null;
+  let gotAbsolute = false;
+
+  const computeHeading = function (ev) {
+    if (typeof ev.webkitCompassHeading === 'number' && !isNaN(ev.webkitCompassHeading)) {
+      return ev.webkitCompassHeading;
+    }
+    if (typeof ev.alpha !== 'number' || isNaN(ev.alpha)) return null;
+    const rad = Math.PI / 180;
+    const a = ev.alpha * rad;
+    const b = (typeof ev.beta === 'number' ? ev.beta : 0) * rad;
+    const g = (typeof ev.gamma === 'number' ? ev.gamma : 0) * rad;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const cb = Math.cos(b), sb = Math.sin(b);
+    const cg = Math.cos(g), sg = Math.sin(g);
+
+    const yE = -sa * cb, yN = ca * cb;
+    let h;
+    if (Math.hypot(yE, yN) >= 0.2) {
+      h = (Math.atan2(yE, yN) * 180 / Math.PI + 360) % 360;
     } else {
-      showToast(t('compassNoSensor'));
+      const bE = -(ca * sg + sa * sb * cg);
+      const bN = -(sa * sg - ca * sb * cg);
+      h = (Math.atan2(bE, bN) * 180 / Math.PI + 360) % 360;
+    }
+    const scr = (screen.orientation && typeof screen.orientation.angle === 'number')
+      ? screen.orientation.angle
+      : (typeof window.orientation === 'number' ? window.orientation : 0);
+    return (h + scr + 360) % 360;
+  };
+
+  const onOrient = function (ev) {
+    if (ev.type === 'deviceorientationabsolute' && ev.absolute === true) {
+      gotAbsolute = true;
+    } else if (ev.type === 'deviceorientation' && gotAbsolute) {
       return;
     }
-    compassActive = true;
-    const btn = document.getElementById('compassBtn');
-    if (btn) btn.textContent = t('compassActive');
-    showToast(t('compassActive'));
+    const raw = computeHeading(ev);
+    if (raw === null || isNaN(raw)) return;
+
+    if (smoothH === null) {
+      smoothH = raw;
+    } else {
+      const cur = ((smoothH % 360) + 360) % 360;
+      const step = ((raw - cur + 540) % 360) - 180;
+      smoothH += step * 0.25;
+    }
+    const heading = ((smoothH % 360) + 360) % 360;
+
+    const dial = document.getElementById('qiblaDial');
+    const kaaba = document.getElementById('qiblaKaabaIcon');
+    const ring = document.getElementById('qiblaRing');
+    const info = document.getElementById('qiblaInfo');
+    if (dial) dial.style.transform = 'rotate(' + (-heading).toFixed(1) + 'deg)';
+    if (kaaba) kaaba.style.transform = 'rotate(' + (heading - QIBLA_DEG).toFixed(1) + 'deg)';
+    const signedDiff = (((QIBLA_DEG - heading) % 360) + 540) % 360 - 180;
+    const diff = Math.abs(signedDiff);
+    const aligned = diff <= 3.5;
+    if (ring) ring.classList.toggle('aligned', aligned);
+    if (info) {
+      if (aligned) {
+        info.textContent = (state.lang === 'ta'
+          ? '✓ கிப்லா திசை சரியாக உள்ளது (' + QIBLA_DEG + '° ' + QIBLA_DIR + ')'
+          : '✓ Aligned to Qibla (' + QIBLA_DEG + '° ' + QIBLA_DIR + ')');
+      } else {
+        const turnTa = signedDiff > 0 ? 'வலது ' + Math.round(diff) + '°' : 'இடது ' + Math.round(diff) + '°';
+        const turnEn = signedDiff > 0 ? 'Right ' + Math.round(diff) + '°' : 'Left ' + Math.round(diff) + '°';
+        info.textContent = (state.lang === 'ta'
+          ? Math.round(heading) + '° → ' + turnTa + ' (கிப்லா ' + QIBLA_DEG + '° ' + QIBLA_DIR + ')'
+          : Math.round(heading) + '° → Turn ' + turnEn + ' (Qibla ' + QIBLA_DEG + '° ' + QIBLA_DIR + ')');
+      }
+    }
+  };
+
+  window._p1OrientFn = onOrient;
+  if ('ondeviceorientationabsolute' in window) {
+    window.addEventListener('deviceorientationabsolute', onOrient, true);
+  } else if ('ondeviceorientation' in window) {
+    window.addEventListener('deviceorientation', onOrient, true);
   }
+}
 
   function enableLiveCompass() {
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
