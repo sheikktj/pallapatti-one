@@ -9,7 +9,7 @@
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const AURORA_KEY = 'p1_soft_aurora_v1';
   const EXTRA_SVC_CACHE_KEY = 'p1_extra_services_v1';
-  const APP_BUILD_VERSION = 'clay-v15-u26';
+  const APP_BUILD_VERSION = 'clay-v15-u27';
   const HIJRI_ADJ_KEY = 'p1_hijri_adj_v1';
   const INSTALLED_FLAG_KEY = 'p1_pwa_installed_v1';
   const UPD_CHIME_KEY = 'p1_upd_chime_ver_v1';
@@ -2435,18 +2435,56 @@
     }
   ];
 
+  function p1IsCardHeaderSubElement(el) {
+    if (!el || el.nodeType !== 1) return false;
+    const idCls = ((el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '')).toLowerCase();
+    return /(head|header|title|top|icon|badge|lbl|label)/.test(idCls);
+  }
+
+  function p1WalkUpToOuterCard(headingEl, mustNotContainRe) {
+    let cur = headingEl ? headingEl.parentElement : null;
+    let best = null;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      if (cur.id === 'p1SettingsView' || cur.id === 'p1IslamicTopTiles' || cur.id === 'p1HijriProRoot' || cur.id === 'p1FestProRoot') break;
+      const txt = (cur.textContent || '');
+      if (mustNotContainRe && mustNotContainRe.test(txt)) {
+        break; // Reached the multi-card Town page wrapper — stop before it!
+      }
+      if (!p1IsCardHeaderSubElement(cur)) {
+        const cls = (typeof cur.className === 'string' ? cur.className : '').toLowerCase();
+        const tag = cur.tagName;
+        const looksLikeCard =
+          tag === 'SECTION' ||
+          tag === 'ARTICLE' ||
+          /\b(?:card|clay-card|tool-card|panel|box)\b/.test(cls) ||
+          (cls.includes('card') && !p1IsCardHeaderSubElement(cur)) ||
+          cur.children.length >= 2;
+        if (looksLikeCard) {
+          best = cur;
+          // If this container already wraps both the header and body siblings, we found the true outer card
+          if (cur.children.length >= 2 && txt.length > 80) {
+            return cur;
+          }
+        }
+      }
+      cur = cur.parentElement;
+    }
+    return best;
+  }
+
   function findIslamicCalendarCard() {
     const byId = document.getElementById('tool-hijri');
-    if (byId && !byId.closest('#p1SettingsView')) return byId;
+    if (byId && !byId.closest('#p1SettingsView') && !p1IsCardHeaderSubElement(byId)) return byId;
 
     const headings = Array.from(document.querySelectorAll('h1, h2, h3, h4, div, span')).filter(el => {
-      if (el.closest('#p1SettingsView') || el.closest('#p1IslamicTopTiles') || el.closest('#p1IslamicReaderView')) return false;
+      if (el.closest('#p1SettingsView, #p1IslamicTopTiles, #p1IslamicReaderView, #p1HijriProRoot')) return false;
+      if (el.children.length > 2) return false;
       const t = (el.textContent || '').trim();
       if (!t || t.length > 60) return false;
       return /(islamic\s*calendar\s*\(hijri\)|இஸ்லாமிய\s*காலண்டர்)/i.test(t);
     });
     for (const h of headings) {
-      const card = h.closest('.card, .clay-card, section, article, div[class*="card" i]');
+      const card = p1WalkUpToOuterCard(h, /(islamic\s*festivals|holy\s*days|இஸ்லாமிய\s*பண்டிகை|zakat\s*calculator|ஜகாத்)/i);
       if (card && card.parentElement && card.id !== 'p1IslamicTopTiles') return card;
     }
     return null;
@@ -2626,16 +2664,16 @@
   const P1_GREG_MONTHS_TA = ['ஜன','பிப்','மார்','ஏப்','மே','ஜூன்','ஜூலை','ஆக','செப்','அக்','நவ','டிச'];
 
   const P1_HOLY_DAYS = [
-    { m: 1, d: 1, ta: 'இஸ்லாமியப் புத்தாண்டு', en: 'Islamic New Year' },
-    { m: 1, d: 10, ta: 'ஆஷூரா நாள்', en: 'Day of Ashura' },
-    { m: 3, d: 12, ta: 'மீலாதுன் நபி', en: 'Mawlid al-Nabi' },
-    { m: 7, d: 27, ta: 'இஸ்ரா & மிஅராஜ்', en: "Isra & Mi'raj" },
-    { m: 8, d: 15, ta: 'ஷபே பராஅத் (பராஅத் இரவு)', en: 'Shab-e-Barat' },
-    { m: 9, d: 1, ta: 'ரமலான் ஆரம்பம்', en: 'Start of Ramadan' },
-    { m: 9, d: 27, ta: 'லைலத்துல் கத்ர் (27-ஆம் இரவு)', en: 'Laylat al-Qadr (27th)' },
-    { m: 10, d: 1, ta: 'நோன்புப் பெருநாள் (ஈதுல் ஃபித்ர்)', en: 'Eid al-Fitr' },
-    { m: 12, d: 9, ta: 'அரஃபா நாள்', en: 'Day of Arafah' },
-    { m: 12, d: 10, ta: 'ஹஜ் பெருநாள் (ஈதுல் அள்ஹா)', en: 'Eid al-Adha' }
+    { m: 1, d: 1, ico: '🌙', ta: 'இஸ்லாமியப் புத்தாண்டு', en: 'Islamic New Year' },
+    { m: 1, d: 10, ico: '✨', ta: 'ஆஷூரா நாள்', en: 'Day of Ashura' },
+    { m: 3, d: 12, ico: '🕌', ta: 'மீலாதுன் நபி', en: 'Mawlid al-Nabi' },
+    { m: 7, d: 27, ico: '✨', ta: 'இஸ்ரா & மிஅராஜ்', en: "Isra & Mi'raj" },
+    { m: 8, d: 15, ico: '🌟', ta: 'ஷபே பராஅத் (பராஅத் இரவு)', en: "Laylat al-Bara'ah (Mid-Sha'ban)" },
+    { m: 9, d: 1, ico: '🌙', ta: 'ரமலான் ஆரம்பம்', en: 'Start of Ramadan' },
+    { m: 9, d: 27, ico: '✨', ta: 'லைலத்துல் கத்ர் (27-ஆம் இரவு)', en: 'Laylat al-Qadr (27th Night)' },
+    { m: 10, d: 1, ico: '🎉', ta: 'நோன்புப் பெருநாள் (ஈதுல் ஃபித்ர்)', en: 'Eid al-Fitr' },
+    { m: 12, d: 9, ico: '🤲', ta: 'அரஃபா நாள்', en: 'Day of Arafah' },
+    { m: 12, d: 10, ico: '🕌', ta: 'ஹஜ் பெருநாள் (ஈதுல் அள்ஹா)', en: 'Eid al-Adha' }
   ];
 
   let p1HijriViewYear = null;
@@ -2729,16 +2767,17 @@
 
   function findFestivalsCard() {
     const byId = document.getElementById('tool-festivals');
-    if (byId && !byId.closest('#p1SettingsView')) return byId;
+    if (byId && !byId.closest('#p1SettingsView') && !p1IsCardHeaderSubElement(byId)) return byId;
 
     const headings = Array.from(document.querySelectorAll('h1, h2, h3, h4, div, span')).filter(el => {
       if (el.closest('#p1SettingsView, #p1IslamicTopTiles, #p1IslamicReaderView, #p1HijriProRoot, #p1FestProRoot')) return false;
+      if (el.children.length > 2) return false;
       const t = (el.textContent || '').trim();
       if (!t || t.length > 70) return false;
       return /(islamic\s*festivals|holy\s*days|இஸ்லாமிய\s*பண்டிகை|புனித\s*நாட்கள்)/i.test(t);
     });
     for (const h of headings) {
-      const card = h.closest('.card, .clay-card, section, article, div[class*="card" i]');
+      const card = p1WalkUpToOuterCard(h, /(islamic\s*calendar\s*\(hijri\)|இஸ்லாமிய\s*காலண்டர்|zakat\s*calculator|ஜகாத்)/i);
       if (card && card.parentElement && card.id !== 'p1HijriProRoot' && !card.querySelector('#p1HijriProRoot')) {
         return card;
       }
@@ -2773,8 +2812,9 @@
     }) || kids.find(ch => ch.id !== 'p1HijriProRoot');
 
     kids.forEach(ch => {
-      if (ch !== headEl && ch.id !== 'p1HijriProRoot') {
+      if (ch !== headEl && ch.id !== 'p1HijriProRoot' && ch.id !== 'p1IslamicTopTiles') {
         if (!ch.classList.contains('p1-hj-orig-hidden')) ch.classList.add('p1-hj-orig-hidden');
+        if (ch.style.display !== 'none') ch.style.setProperty('display', 'none', 'important');
       }
     });
 
@@ -2944,6 +2984,7 @@
     kids.forEach(ch => {
       if (ch !== headEl && ch.id !== 'p1FestProRoot') {
         if (!ch.classList.contains('p1-hj-orig-hidden')) ch.classList.add('p1-hj-orig-hidden');
+        if (ch.style.display !== 'none') ch.style.setProperty('display', 'none', 'important');
       }
     });
 
@@ -2987,7 +3028,7 @@
       return `
         <div class="p1-fest-item">
           <div>
-            <div class="p1-fest-name">${escapeHtml(name)}</div>
+            <div class="p1-fest-name">${u.f.ico ? u.f.ico + ' ' : ''}${escapeHtml(name)}</div>
             <div class="p1-fest-date">${u.f.d} ${escapeHtml(mName)} ${u.yr} • ${escapeHtml(p1FmtGregFull(u.g, ta))}</div>
           </div>
           <span class="p1-fest-pill${soonCls}">${escapeHtml(pill)}</span>

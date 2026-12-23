@@ -1,6 +1,6 @@
 {
-  "version": "clay-v15-u26",
+  "version": "clay-v15-u27",
   "updatedAt": "2026-12-23",
-  "notesTa": "Moon Adjust (-1 / 0 / +1) முழுத் திருத்தம் + இஸ்லாமிய பண்டிகைகள் Sync",
-  "notesEn": "Fixed Moon Adjust (-1 / 0 / +1) + Synced Hijri Calendar & Festivals"
+  "notesTa": "ஹிஜ்ரி காலண்டர் & பண்டிகைகள் இரட்டைத் தோற்றம் (Duplicate) முழு நீக்கம்",
+  "notesEn": "Removed duplicate Hijri Calendar & Festivals cards cleanly"
 }
