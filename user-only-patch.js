@@ -812,19 +812,8 @@
       location.href = location.pathname + '?v=' + Date.now();
     });
 
-    document.getElementById('p1InstallAppBtn').addEventListener('click', async () => {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        if (choice && choice.outcome === 'accepted') {
-          showToast(tr().toastInstallDone);
-        }
-      } else if (window.matchMedia('(display-mode: standalone)').matches) {
-        showToast(tr().toastInstalled);
-      } else {
-        showToast(tr().toastInstallHint);
-      }
+    document.getElementById('p1InstallAppBtn').addEventListener('click', () => {
+      triggerInstallAppAction();
     });
 
     document.getElementById('p1ReportToggleBtn').addEventListener('click', () => {
@@ -1039,6 +1028,12 @@
 
   window.addEventListener('popstate', () => {
     // 1. Close open help/alarm modals first
+    const instModal = document.getElementById('p1InstallGuideModal');
+    if (instModal) {
+      instModal.remove();
+      try { history.pushState({ p1Guard: true }, ''); } catch (e) {}
+      return;
+    }
     const helpModal = document.getElementById('p1NotifHelpModal');
     if (helpModal) {
       helpModal.remove();
@@ -1144,6 +1139,149 @@
     updateSettingsNavLabel();
   }
 
+
+  // --- Brand Tagline Guard: "நமது ஊர் பள்ளப்பட்டி" -> "நம்ம ஊர் நம்ம ஆப்" ---
+  function applyBrandTagline() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.parentElement && node.parentElement.closest('#p1SettingsView')) continue;
+      const v = node.nodeValue;
+      if (v && /நமது\s*ஊர்[\s,•\-]*பள்ளப்பட்டி/.test(v)) {
+        node.nodeValue = v.replace(/நமது\s*ஊர்[\s,•\-]*பள்ளப்பட்டி/g, 'நம்ம ஊர் நம்ம ஆப்');
+      }
+    }
+  }
+
+  // --- Install Help Modal (fallback if browser hasn't fired beforeinstallprompt) ---
+  function showInstallGuideModal() {
+    const old = document.getElementById('p1InstallGuideModal');
+    if (old) old.remove();
+    const ta = isTamilMode();
+    const wrap = document.createElement('div');
+    wrap.id = 'p1InstallGuideModal';
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:100007;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:16px;';
+    wrap.innerHTML = `
+      <div style="background:#fff;border:2px solid #0f766e;border-radius:24px;max-width:360px;width:100%;padding:20px;color:#0f172a;text-align:center;box-shadow:0 16px 40px rgba(15,23,42,.35);">
+        <img src="./logo.png" alt="Pallapatti One" style="width:58px;height:58px;border-radius:16px;object-fit:cover;margin-bottom:8px;box-shadow:0 4px 12px rgba(0,0,0,.18);" />
+        <div style="font-size:16px;font-weight:800;color:#0f766e;margin-bottom:8px;">${ta ? '📲 இன்ஸ்டால் ஆப் (Install App)' : '📲 Install Pallapatti One'}</div>
+        <div style="font-size:13px;line-height:1.55;text-align:left;background:#f0fdfa;border:1px solid #99f6e4;border-radius:14px;padding:11px 12px;margin-bottom:14px;">
+          ${ta
+            ? '1. Chrome மேல் வலது மூலையில் உள்ள <strong>⋮ (மூன்று புள்ளி)</strong> மெனுவைத் தட்டவும்.<br>2. <strong>"Install app"</strong> அல்லது <strong>"Add to Home screen"</strong> என்பதைத் தேர்ந்தெடுக்கவும்.<br>3. <strong>Install</strong> அழுத்தியதும் உங்கள் மொபைல் திரையில் ஆப் ஐகான் சேரும்.'
+            : '1. Tap the <strong>⋮ (3-dots menu)</strong> at the top-right corner of Chrome.<br>2. Select <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.<br>3. Tap <strong>Install</strong> to add the app icon to your phone.'}
+        </div>
+        <button id="p1CloseInstallGuideBtn" type="button" style="width:100%;padding:11px;border:none;border-radius:14px;background:linear-gradient(135deg,#14b8a6,#0f766e);color:#fff;font-size:14px;font-weight:800;cursor:pointer;">${ta ? 'புரிந்தது (Close)' : 'Got it (Close)'}</button>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+    document.getElementById('p1CloseInstallGuideBtn').addEventListener('click', () => wrap.remove());
+    wrap.addEventListener('click', (ev) => { if (ev.target === wrap) wrap.remove(); });
+  }
+
+  async function triggerInstallAppAction() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      try {
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === 'accepted') {
+          showToast(tr().toastInstallDone);
+        }
+      } catch (e) {}
+      return;
+    }
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+      showToast(tr().toastInstalled);
+      return;
+    }
+    showInstallGuideModal();
+  }
+
+  // --- Find Emergency SOS Bar and place 3D Clay "இன்ஸ்டால் ஆப்" Bar right BELOW it ---
+  function findEmergencySosBar() {
+    const byAttr = Array.from(document.querySelectorAll('[id*="sos" i], [class*="sos" i]')).filter(el => {
+      if (el.closest('#p1SettingsView') || el.id === 'p1InstallSosBar') return false;
+      const cls = ((el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '')).toLowerCase();
+      if (cls.includes('modal') || cls.includes('dialog') || cls.includes('sheet')) return false;
+      if (/^(SPAN|I|SVG|PATH|IMG)$/.test(el.tagName)) return false;
+      const txt = (el.textContent || '').trim();
+      return txt.length > 0 && txt.length < 220;
+    });
+    if (byAttr.length) {
+      // Pick the outermost bar-like SOS container (not a huge page wrapper)
+      const best = byAttr.find(el => {
+        const p = el.parentElement;
+        return !p || !byAttr.includes(p);
+      });
+      if (best) return best;
+    }
+
+    const candidates = Array.from(document.querySelectorAll('button, a, div, section')).filter(el => {
+      if (el.closest('#p1SettingsView') || el.id === 'p1InstallSosBar') return false;
+      const txt = (el.textContent || '').trim();
+      if (!txt || txt.length > 140) return false;
+      return /(emergency\s*sos|அவசர\s*sos|\bsos\b.*108|108.*\bsos\b|அவசர\s*உதவி.*sos)/i.test(txt);
+    });
+    if (!candidates.length) return null;
+    // Pick the tightest bar/button element
+    return candidates[candidates.length - 1].closest('button, a, [class*="bar" i], [class*="card" i], [class*="banner" i], [class*="sos" i]') || candidates[candidates.length - 1];
+  }
+
+  function updateInstallBarLanguage() {
+    const bar = document.getElementById('p1InstallSosBar');
+    if (!bar) return;
+    const ta = isTamilMode();
+    const tEl = document.getElementById('p1InstBarTitle');
+    const sEl = document.getElementById('p1InstBarSub');
+    const bEl = document.getElementById('p1InstBarAction');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+    const titleTxt = ta ? 'இன்ஸ்டால் ஆப்' : 'Install App';
+    const subTxt = isStandalone
+      ? (ta ? 'நம்ம ஊர் நம்ம ஆப் • நிறுவப்பட்டுள்ளது ✓' : 'Pallapatti One • Installed ✓')
+      : (ta ? 'நம்ம ஊர் நம்ம ஆப் • மொபைலில் நிறுவுங்கள்' : 'Install Pallapatti One on your phone');
+    const btnTxt = isStandalone
+      ? (ta ? 'நிறுவப்பட்டது ✓' : 'Installed ✓')
+      : (ta ? '📲 நிறுவு' : '📲 Install');
+
+    if (tEl && tEl.textContent !== titleTxt) tEl.textContent = titleTxt;
+    if (sEl && sEl.textContent !== subTxt) sEl.textContent = subTxt;
+    if (bEl && bEl.textContent !== btnTxt) bEl.textContent = btnTxt;
+  }
+
+  function ensureInstallBarBelowSos() {
+    const sosBar = findEmergencySosBar();
+    if (!sosBar || !sosBar.parentElement) return;
+
+    let bar = document.getElementById('p1InstallSosBar');
+    if (!bar) {
+      bar = document.createElement('button');
+      bar.id = 'p1InstallSosBar';
+      bar.type = 'button';
+      bar.className = 'p1-install-sos-bar';
+      bar.innerHTML = `
+        <span class="p1-inst-left">
+          <img src="./logo.png" alt="Pallapatti One" class="p1-inst-logo" />
+          <span class="p1-inst-text">
+            <span id="p1InstBarTitle" class="p1-inst-title">இன்ஸ்டால் ஆப்</span>
+            <span id="p1InstBarSub" class="p1-inst-sub">நம்ம ஊர் நம்ம ஆப் • மொபைலில் நிறுவுங்கள்</span>
+          </span>
+        </span>
+        <span id="p1InstBarAction" class="p1-inst-pill">📲 நிறுவு</span>
+      `;
+      bar.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        triggerInstallAppAction();
+      });
+    }
+
+    if (sosBar.nextElementSibling !== bar) {
+      sosBar.insertAdjacentElement('afterend', bar);
+    }
+    updateInstallBarLanguage();
+  }
+
   function applyUserOnlyPatch() {
     if ((location.hash || '').toLowerCase().includes('admin')) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -1189,6 +1327,8 @@
     });
 
     applyHeaderLogo();
+    applyBrandTagline();
+    ensureInstallBarBelowSos();
     injectSettingsNavButton();
 
     const view = document.getElementById('p1SettingsView');

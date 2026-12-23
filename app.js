@@ -5,10 +5,30 @@
   const BUILD_TAG = '3D Clay v15';
   const STORAGE_KEY = 'pallapatti_one_v4_state';
   const LIVE_URL = 'https://sheikktj.github.io/pallapatti-one/';
-  let QIBLA_DEG = 291.2;
+  
+
+
+
+
+
+
+
+let QIBLA_DEG = 291.2;
 let QIBLA_DIR = 'WNW';
 let QIBLA_GPS_STATUS = '';
 let QIBLA_SENSOR_STATUS = '';
+let QIBLA_LAST_RAW_H = null;
+
+function p1GetQiblaOffset() {
+  const v = parseFloat(localStorage.getItem('p1_qibla_offset_v1') || '0');
+  return isNaN(v) ? 0 : v;
+}
+
+function p1SetQiblaOffset(val) {
+  const norm = Math.round(((((val % 360) + 540) % 360) - 180) * 10) / 10;
+  try { localStorage.setItem('p1_qibla_offset_v1', String(norm)); } catch (e) {}
+  p1RenderQiblaTools();
+}
 
 function p1CalcQiblaFromCoords(lat, lon) {
   const kLat = 21.422487 * Math.PI / 180;
@@ -23,37 +43,86 @@ function p1CalcQiblaFromCoords(lat, lon) {
   return { deg: deg, dir: dirs[Math.round(deg / 22.5) % 16] };
 }
 
-function p1SyncQiblaNeedle() {
+function p1SyncQiblaVar() {
   document.documentElement.style.setProperty('--qibla-deg', QIBLA_DEG + 'deg');
-  const dial = document.getElementById('qiblaDial');
-  const kaaba = document.getElementById('qiblaKaabaIcon');
-  if (dial && kaaba && kaaba.parentElement && kaaba.parentElement !== dial && dial.contains(kaaba.parentElement)) {
-    const arm = kaaba.parentElement;
-    if (!arm.dataset.p1BaseRotChecked) {
-      arm.dataset.p1BaseRotChecked = '1';
-      const cs = window.getComputedStyle(arm).transform;
-      if (cs && cs !== 'none') arm.dataset.p1HasRot = '1';
-    }
-    if (arm.dataset.p1HasRot === '1') {
-      arm.style.transform = 'rotate(' + QIBLA_DEG.toFixed(1) + 'deg)';
-    }
-  }
 }
 
-function p1RenderQiblaStatus() {
+function p1RenderQiblaTools() {
   const info = document.getElementById('qiblaInfo');
   if (!info || !info.parentElement) return;
-  let badge = document.getElementById('p1QiblaStatusLine');
-  if (!badge) {
-    badge = document.createElement('div');
-    badge.id = 'p1QiblaStatusLine';
-    badge.style.cssText = 'font-size:11.5px;font-weight:700;color:#0f766e;margin-top:6px;line-height:1.4;text-align:center;';
-    info.insertAdjacentElement('afterend', badge);
+  const ta = (typeof state !== 'undefined' && state.lang === 'ta');
+
+  const oldLine = document.getElementById('p1QiblaStatusLine');
+  if (oldLine) oldLine.remove();
+
+  let wrap = document.getElementById('p1QiblaToolsBox');
+  if (!wrap) {
+    wrap = document.createElement('div');
+    wrap.id = 'p1QiblaToolsBox';
+    wrap.className = 'p1-qibla-tools';
+    wrap.innerHTML =
+      '<div id="p1QiblaStatusText" class="p1-qibla-status-line"></div>' +
+      '<div class="p1-qibla-action-row">' +
+        '<button type="button" id="p1QiblaCalBtn" class="p1-qibla-mini-btn amber"></button>' +
+        '<button type="button" id="p1QiblaGMapBtn" class="p1-qibla-mini-btn blue"></button>' +
+      '</div>' +
+      '<div id="p1QiblaOffBox" class="p1-qibla-offset-box">' +
+        '<div id="p1QiblaOffTip"></div>' +
+        '<div class="p1-qibla-offset-controls">' +
+          '<button type="button" id="p1QOffM5" class="p1-qibla-off-btn">-5°</button>' +
+          '<button type="button" id="p1QOffM1" class="p1-qibla-off-btn">-1°</button>' +
+          '<span id="p1QOffVal" style="min-width:52px;font-weight:900;">0°</span>' +
+          '<button type="button" id="p1QOffP1" class="p1-qibla-off-btn">+1°</button>' +
+          '<button type="button" id="p1QOffP5" class="p1-qibla-off-btn">+5°</button>' +
+        '</div>' +
+        '<div class="p1-qibla-offset-controls">' +
+          '<button type="button" id="p1QOffReset" class="p1-qibla-off-btn" style="background:#475569;"></button>' +
+          '<button type="button" id="p1QOffRestart" class="p1-qibla-off-btn" style="background:#0d9488;"></button>' +
+        '</div>' +
+      '</div>';
+    info.insertAdjacentElement('afterend', wrap);
+
+    document.getElementById('p1QiblaCalBtn').addEventListener('click', function () {
+      const box = document.getElementById('p1QiblaOffBox');
+      if (box) box.classList.toggle('open');
+    });
+    document.getElementById('p1QiblaGMapBtn').addEventListener('click', function () {
+      window.open('https://qiblafinder.withgoogle.com/', '_blank');
+    });
+    document.getElementById('p1QOffM5').addEventListener('click', function () { p1SetQiblaOffset(p1GetQiblaOffset() - 5); });
+    document.getElementById('p1QOffM1').addEventListener('click', function () { p1SetQiblaOffset(p1GetQiblaOffset() - 1); });
+    document.getElementById('p1QOffP1').addEventListener('click', function () { p1SetQiblaOffset(p1GetQiblaOffset() + 1); });
+    document.getElementById('p1QOffP5').addEventListener('click', function () { p1SetQiblaOffset(p1GetQiblaOffset() + 5); });
+    document.getElementById('p1QOffReset').addEventListener('click', function () { p1SetQiblaOffset(0); });
+    document.getElementById('p1QOffRestart').addEventListener('click', function () {
+      if (typeof startCompassListener === 'function') startCompassListener();
+    });
   }
+
+  const stEl = document.getElementById('p1QiblaStatusText');
+  const off = p1GetQiblaOffset();
   const parts = [];
   if (QIBLA_GPS_STATUS) parts.push(QIBLA_GPS_STATUS);
   if (QIBLA_SENSOR_STATUS) parts.push(QIBLA_SENSOR_STATUS);
-  badge.textContent = parts.join(' • ');
+  if (off !== 0) parts.push((ta ? 'திருத்தம்: ' : 'Offset: ') + (off > 0 ? '+' : '') + off + '°');
+  if (stEl) stEl.textContent = parts.join(' • ') || (QIBLA_DEG + '° ' + QIBLA_DIR);
+
+  const calBtn = document.getElementById('p1QiblaCalBtn');
+  if (calBtn) calBtn.textContent = ta ? '🔄 Calibrate / திருத்தம்' : '🔄 Calibrate / Offset';
+  const gBtn = document.getElementById('p1QiblaGMapBtn');
+  if (gBtn) gBtn.textContent = ta ? '🕋 Google Qibla (100%)' : '🕋 Google Qibla (100%)';
+  const tipEl = document.getElementById('p1QiblaOffTip');
+  if (tipEl) {
+    tipEl.textContent = ta
+      ? 'காந்த உறை அகற்றி போனை 8 வடிவத்தில் சுழற்றவும். சிறிய விலகல் இருந்தால் கீழே டிகிரி சரிசெய்யலாம்:'
+      : 'Remove magnetic case & move phone in a figure-8. Fine-tune any magnetic offset below:';
+  }
+  const valEl = document.getElementById('p1QOffVal');
+  if (valEl) valEl.textContent = (off > 0 ? '+' : '') + off + '°';
+  const rBtn = document.getElementById('p1QOffReset');
+  if (rBtn) rBtn.textContent = ta ? '0° மீட்டமை' : 'Reset 0°';
+  const reBtn = document.getElementById('p1QOffRestart');
+  if (reBtn) reBtn.textContent = ta ? 'சென்சார் மறுதொடக்கம்' : 'Restart Sensor';
 }
 
 function p1LoadSavedQiblaGPS() {
@@ -65,20 +134,18 @@ function p1LoadSavedQiblaGPS() {
       const r = p1CalcQiblaFromCoords(saved.lat, saved.lon);
       QIBLA_DEG = r.deg;
       QIBLA_DIR = r.dir;
-      QIBLA_GPS_STATUS = '📍 GPS (' + saved.lat.toFixed(2) + '°, ' + saved.lon.toFixed(2) + '°)';
-      p1SyncQiblaNeedle();
+      QIBLA_GPS_STATUS = '📍 GPS ' + r.deg + '° ' + r.dir;
+      p1SyncQiblaVar();
     }
   } catch (e) {}
 }
 
 function updateQiblaAngleFromGPS() {
   p1LoadSavedQiblaGPS();
-  p1RenderQiblaStatus();
+  p1RenderQiblaTools();
   if (!navigator.geolocation) {
-    QIBLA_GPS_STATUS = (typeof state !== 'undefined' && state.lang === 'ta')
-      ? 'GPS இல்லை (பள்ளப்பட்டி 291.2°)'
-      : 'No GPS (Pallapatti 291.2°)';
-    p1RenderQiblaStatus();
+    QIBLA_GPS_STATUS = '291.2° WNW (Default)';
+    p1RenderQiblaTools();
     return;
   }
   navigator.geolocation.getCurrentPosition(function (pos) {
@@ -88,32 +155,33 @@ function updateQiblaAngleFromGPS() {
     QIBLA_DEG = r.deg;
     QIBLA_DIR = r.dir;
     try { localStorage.setItem('p1_qibla_gps_v1', JSON.stringify({ lat: lat, lon: lon })); } catch (e) {}
-    QIBLA_GPS_STATUS = '📍 GPS (' + lat.toFixed(2) + '°, ' + lon.toFixed(2) + '°)';
-    p1SyncQiblaNeedle();
+    QIBLA_GPS_STATUS = '📍 GPS ' + r.deg + '° ' + r.dir;
+    p1SyncQiblaVar();
     const info = document.getElementById('qiblaInfo');
     if (info && !compassActive) {
       info.textContent = QIBLA_DEG + '° ' + QIBLA_DIR + ' (GPS)';
     }
-    p1RenderQiblaStatus();
+    p1RenderQiblaTools();
   }, function (err) {
     const ta = (typeof state !== 'undefined' && state.lang === 'ta');
     if (err && err.code === 1) {
-      QIBLA_GPS_STATUS = ta
-        ? '⚠️ Location அனுமதி தடுக்கப்பட்டுள்ளது (Allow செய்யவும்)'
-        : '⚠️ Location blocked — Allow in Chrome Site Settings';
+      QIBLA_GPS_STATUS = ta ? '⚠️ Location அனுமதி இல்லை' : '⚠️ Location blocked';
     } else if (!QIBLA_GPS_STATUS) {
-      QIBLA_GPS_STATUS = ta ? 'பள்ளப்பட்டி: 291.2° WNW' : 'Default: 291.2° WNW';
+      QIBLA_GPS_STATUS = '291.2° WNW';
     }
-    p1RenderQiblaStatus();
+    p1RenderQiblaTools();
   }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
 }
 
 if (typeof window !== 'undefined') {
   window.addEventListener('load', function () {
     p1LoadSavedQiblaGPS();
-    p1SyncQiblaNeedle();
+    p1SyncQiblaVar();
+    p1RenderQiblaTools();
   }, { once: true });
 }
+
+
   const REAL_QR_PATH = 'M4,4h7v1h-7zM16,4h4v1h-4zM22,4h2v1h-2zM26,4h7v1h-7zM4,5h1v1h-1zM10,5h1v1h-1zM12,5h3v1h-3zM16,5h2v1h-2zM19,5h1v1h-1zM23,5h2v1h-2zM26,5h1v1h-1zM32,5h1v1h-1zM4,6h1v1h-1zM6,6h3v1h-3zM10,6h1v1h-1zM14,6h3v1h-3zM22,6h1v1h-1zM26,6h1v1h-1zM28,6h3v1h-3zM32,6h1v1h-1zM4,7h1v1h-1zM6,7h3v1h-3zM10,7h1v1h-1zM13,7h2v1h-2zM16,7h1v1h-1zM19,7h2v1h-2zM23,7h2v1h-2zM26,7h1v1h-1zM28,7h3v1h-3zM32,7h1v1h-1zM4,8h1v1h-1zM6,8h3v1h-3zM10,8h1v1h-1zM12,8h2v1h-2zM17,8h3v1h-3zM21,8h3v1h-3zM26,8h1v1h-1zM28,8h3v1h-3zM32,8h1v1h-1zM4,9h1v1h-1zM10,9h1v1h-1zM15,9h5v1h-5zM22,9h2v1h-2zM26,9h1v1h-1zM32,9h1v1h-1zM4,10h7v1h-7zM12,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM18,10h1v1h-1zM20,10h1v1h-1zM22,10h1v1h-1zM24,10h1v1h-1zM26,10h7v1h-7zM13,11h1v1h-1zM15,11h7v1h-7zM23,11h1v1h-1zM4,12h1v1h-1zM6,12h1v1h-1zM8,12h1v1h-1zM10,12h1v1h-1zM13,12h1v1h-1zM16,12h2v1h-2zM21,12h1v1h-1zM23,12h2v1h-2zM28,12h1v1h-1zM31,12h1v1h-1zM7,13h1v1h-1zM9,13h1v1h-1zM12,13h1v1h-1zM15,13h2v1h-2zM20,13h1v1h-1zM24,13h3v1h-3zM29,13h1v1h-1zM32,13h1v1h-1zM4,14h4v1h-4zM9,14h2v1h-2zM12,14h1v1h-1zM14,14h2v1h-2zM17,14h1v1h-1zM22,14h1v1h-1zM24,14h1v1h-1zM27,14h2v1h-2zM30,14h3v1h-3zM4,15h1v1h-1zM9,15h1v1h-1zM11,15h1v1h-1zM15,15h1v1h-1zM17,15h3v1h-3zM21,15h4v1h-4zM26,15h3v1h-3zM31,15h1v1h-1zM4,16h4v1h-4zM9,16h3v1h-3zM13,16h1v1h-1zM15,16h1v1h-1zM17,16h1v1h-1zM20,16h2v1h-2zM25,16h2v1h-2zM29,16h1v1h-1zM31,16h2v1h-2zM4,17h1v1h-1zM11,17h1v1h-1zM15,17h2v1h-2zM20,17h1v1h-1zM24,17h3v1h-3zM29,17h1v1h-1zM32,17h1v1h-1zM4,18h1v1h-1zM6,18h2v1h-2zM9,18h3v1h-3zM14,18h4v1h-4zM20,18h2v1h-2zM27,18h3v1h-3zM31,18h2v1h-2zM4,19h3v1h-3zM9,19h1v1h-1zM11,19h2v1h-2zM15,19h3v1h-3zM19,19h1v1h-1zM21,19h3v1h-3zM26,19h1v1h-1zM29,19h1v1h-1zM31,19h1v1h-1zM4,20h1v1h-1zM6,20h5v1h-5zM13,20h2v1h-2zM17,20h1v1h-1zM21,20h6v1h-6zM29,20h1v1h-1zM31,20h2v1h-2zM5,21h4v1h-4zM14,21h1v1h-1zM16,21h2v1h-2zM20,21h1v1h-1zM24,21h1v1h-1zM26,21h1v1h-1zM29,21h2v1h-2zM32,21h1v1h-1zM4,22h1v1h-1zM7,22h4v1h-4zM13,22h1v1h-1zM16,22h1v1h-1zM21,22h1v1h-1zM25,22h2v1h-2zM28,22h1v1h-1zM31,22h2v1h-2zM5,23h2v1h-2zM9,23h1v1h-1zM11,23h1v1h-1zM16,23h4v1h-4zM21,23h2v1h-2zM24,23h2v1h-2zM27,23h3v1h-3zM31,23h1v1h-1zM4,24h1v1h-1zM6,24h2v1h-2zM9,24h5v1h-5zM16,24h3v1h-3zM20,24h2v1h-2zM24,24h5v1h-5zM12,25h1v1h-1zM20,25h5v1h-5zM28,25h1v1h-1zM30,25h3v1h-3zM4,26h7v1h-7zM15,26h1v1h-1zM17,26h1v1h-1zM20,26h1v1h-1zM22,26h3v1h-3zM26,26h1v1h-1zM28,26h2v1h-2zM31,26h2v1h-2zM4,27h1v1h-1zM10,27h1v1h-1zM13,27h1v1h-1zM16,27h6v1h-6zM24,27h1v1h-1zM28,27h2v1h-2zM31,27h2v1h-2zM4,28h1v1h-1zM6,28h3v1h-3zM10,28h1v1h-1zM12,28h1v1h-1zM14,28h1v1h-1zM18,28h4v1h-4zM24,28h5v1h-5zM4,29h1v1h-1zM6,29h3v1h-3zM10,29h1v1h-1zM14,29h2v1h-2zM20,29h2v1h-2zM23,29h2v1h-2zM27,29h2v1h-2zM30,29h3v1h-3zM4,30h1v1h-1zM6,30h3v1h-3zM10,30h1v1h-1zM12,30h1v1h-1zM14,30h2v1h-2zM17,30h2v1h-2zM20,30h1v1h-1zM22,30h2v1h-2zM27,30h3v1h-3zM32,30h1v1h-1zM4,31h1v1h-1zM10,31h1v1h-1zM14,31h2v1h-2zM19,31h8v1h-8zM28,31h1v1h-1zM31,31h1v1h-1zM4,32h7v1h-7zM12,32h1v1h-1zM15,32h2v1h-2zM19,32h3v1h-3zM24,32h1v1h-1zM28,32h2v1h-2zM31,32h2v1h-2z';
 
   const I18N = {
@@ -122,7 +190,7 @@ if (typeof window !== 'undefined') {
       appSub: 'பள்ளப்பட்டி ஒன்',
       statusText: BUILD_TAG + ' • பள்ளப்பட்டி ஒன் ' + APP_VERSION + ' நேரலை',
       qr: 'QR',
-      townTitle: 'நமது ஊர் பள்ளப்பட்டி',
+      townTitle: 'நம்ம ஊர் நம்ம ஆப்',
       townSub: 'கரூர் மாவட்டம் • 639205 • 639207',
       prayer: '🕌 தொழுகை',
       sosTitle: '🚨 அவசர SOS & நேரடி GPS',
@@ -2121,7 +2189,8 @@ if (typeof window !== 'undefined') {
 
   function startCompassListener() {
   updateQiblaAngleFromGPS();
-  p1SyncQiblaNeedle();
+  p1SyncQiblaVar();
+  p1RenderQiblaTools();
 
   if (window._p1AbsOrientFn) {
     window.removeEventListener('deviceorientationabsolute', window._p1AbsOrientFn, true);
@@ -2142,7 +2211,6 @@ if (typeof window !== 'undefined') {
   }
 
   let smoothH = null;
-  let gotAbsolute = false;
   let wasAligned = false;
   let lastChimeAt = 0;
 
@@ -2152,52 +2220,37 @@ if (typeof window !== 'undefined') {
     return 0;
   };
 
-  const computeEulerHeading = function (ev) {
+  const onOrient = function (ev) {
+    let raw = null;
+    let isAbs = false;
+    let kind = '';
+
     if (typeof ev.webkitCompassHeading === 'number' && !isNaN(ev.webkitCompassHeading)) {
-      return { h: ev.webkitCompassHeading, abs: true, kind: 'iOS Compass ✓' };
+      raw = ev.webkitCompassHeading;
+      isAbs = true;
+      kind = 'iOS Compass ✓';
+    } else if (typeof ev.alpha === 'number' && !isNaN(ev.alpha)) {
+      raw = (360 - ev.alpha + getScreenAngle()) % 360;
+      isAbs = (ev.absolute === true || ev.type === 'deviceorientationabsolute');
+      kind = isAbs ? 'Absolute ✓' : 'Relative ⚠️';
     }
-    if (typeof ev.alpha !== 'number' || isNaN(ev.alpha)) return null;
-    const beta = (typeof ev.beta === 'number' && !isNaN(ev.beta)) ? ev.beta : 0;
-    const gamma = (typeof ev.gamma === 'number' && !isNaN(ev.gamma)) ? ev.gamma : 0;
-    let h;
-    if (Math.abs(beta) < 75) {
-      h = (360 - ev.alpha) % 360;
-    } else {
-      const rad = Math.PI / 180;
-      const a = ev.alpha * rad, b = beta * rad, g = gamma * rad;
-      const ca = Math.cos(a), sa = Math.sin(a);
-      const cb = Math.cos(b), sb = Math.sin(b);
-      const cg = Math.cos(g), sg = Math.sin(g);
-      const bE = -(ca * sg + sa * sb * cg);
-      const bN = -(sa * sg - ca * sb * cg);
-      h = (Math.atan2(bE, bN) * 180 / Math.PI + 360) % 360;
-    }
-    h = (h + getScreenAngle() + 360) % 360;
-    const isAbs = (ev.absolute === true || ev.type === 'deviceorientationabsolute');
-    return { h: h, abs: isAbs, kind: isAbs ? 'Absolute ✓' : 'Relative ⚠️' };
-  };
 
-  const applyHeading = function (raw, isAbs, kindLabel) {
-    if (typeof raw !== 'number' || isNaN(raw)) return;
-    if (isAbs) gotAbsolute = true;
-    else if (gotAbsolute) return;
+    if (raw === null || isNaN(raw)) return;
+    QIBLA_LAST_RAW_H = raw;
 
-    QIBLA_SENSOR_STATUS = isAbs
-      ? ('🧭 ' + kindLabel)
-      : ((typeof state !== 'undefined' && state.lang === 'ta')
-          ? '⚠️ காந்த சென்சார் இல்லை (Relative)'
-          : '⚠️ No Magnetic Sensor (Relative)');
-
+    const adjRaw = (raw + p1GetQiblaOffset() + 360) % 360;
     if (smoothH === null) {
-      smoothH = raw;
+      smoothH = adjRaw;
     } else {
       const cur = ((smoothH % 360) + 360) % 360;
-      const step = ((raw - cur + 540) % 360) - 180;
-      smoothH += step * 0.28;
+      const step = ((adjRaw - cur + 540) % 360) - 180;
+      smoothH += step * 0.25;
     }
     const heading = ((smoothH % 360) + 360) % 360;
 
-    p1SyncQiblaNeedle();
+    QIBLA_SENSOR_STATUS = '🧭 ' + kind;
+    p1SyncQiblaVar();
+
     const dial = document.getElementById('qiblaDial');
     const kaaba = document.getElementById('qiblaKaabaIcon');
     const ring = document.getElementById('qiblaRing');
@@ -2208,7 +2261,7 @@ if (typeof window !== 'undefined') {
 
     const signedDiff = (((QIBLA_DEG - heading) % 360) + 540) % 360 - 180;
     const diff = Math.abs(signedDiff);
-    const aligned = isAbs && diff <= 4;
+    const aligned = isAbs && diff <= 5;
     if (ring) ring.classList.toggle('aligned', aligned);
 
     if (aligned && !wasAligned) {
@@ -2222,11 +2275,7 @@ if (typeof window !== 'undefined') {
 
     if (info) {
       const ta = (typeof state !== 'undefined' && state.lang === 'ta');
-      if (!isAbs) {
-        info.textContent = ta
-          ? '⚠️ காந்த சென்சார் இல்லை — வடக்கை (N) நோக்கி ' + QIBLA_DEG + '° ' + QIBLA_DIR + ' பார்க்கவும்'
-          : '⚠️ No magnetic sensor — Face North and turn to ' + QIBLA_DEG + '° ' + QIBLA_DIR;
-      } else if (aligned) {
+      if (aligned) {
         info.textContent = ta
           ? '✓ கிப்லா திசை சரியாக உள்ளது (' + QIBLA_DEG + '° ' + QIBLA_DIR + ')'
           : '✓ Aligned to Qibla (' + QIBLA_DEG + '° ' + QIBLA_DIR + ')';
@@ -2238,52 +2287,16 @@ if (typeof window !== 'undefined') {
           : Math.round(heading) + '° → Turn ' + turnEn + ' (Qibla ' + QIBLA_DEG + '° ' + QIBLA_DIR + ')';
       }
     }
-    p1RenderQiblaStatus();
+    p1RenderQiblaTools();
   };
 
-  const onAbs = function (ev) {
-    const res = computeEulerHeading(ev);
-    if (!res) return;
-    const trueAbs = (ev.absolute !== false);
-    applyHeading(res.h, trueAbs, trueAbs ? 'Absolute ✓' : 'Relative ⚠️');
-  };
-
-  const onRel = function (ev) {
-    if (gotAbsolute) return;
-    const res = computeEulerHeading(ev);
-    if (!res) return;
-    applyHeading(res.h, res.abs, res.kind);
-  };
-
-  window._p1AbsOrientFn = onAbs;
-  window._p1RelOrientFn = onRel;
-  window.addEventListener('deviceorientationabsolute', onAbs, true);
-  window.addEventListener('deviceorientation', onRel, true);
-
-  setTimeout(function () {
-    if (gotAbsolute || !('AbsoluteOrientationSensor' in window)) return;
-    try {
-      const s = new AbsoluteOrientationSensor({ frequency: 25, referenceFrame: 'screen' });
-      s.addEventListener('reading', function () {
-        const q = s.quaternion;
-        if (!q || q.length < 4) return;
-        const x = q[0], y = q[1], z = q[2], w = q[3];
-        const r01 = 2 * (x * y - z * w);
-        const r11 = 1 - 2 * (x * x + z * z);
-        let h;
-        if (Math.hypot(r01, r11) >= 0.2) {
-          h = (Math.atan2(r01, r11) * 180 / Math.PI + 360) % 360;
-        } else {
-          const r02 = 2 * (x * z + y * w);
-          const r12 = 2 * (y * z - x * w);
-          h = (Math.atan2(-r02, -r12) * 180 / Math.PI + 360) % 360;
-        }
-        applyHeading(h, true, '3D Fusion ✓');
-      });
-      s.start();
-      window._p1AbsSensor = s;
-    } catch (e) {}
-  }, 1500);
+  window._p1OrientFn = onOrient;
+  // IMPORTANT: Listen ONLY to deviceorientationabsolute on Android Chrome (never mix relative deviceorientation!)
+  if ('ondeviceorientationabsolute' in window) {
+    window.addEventListener('deviceorientationabsolute', onOrient, true);
+  } else if ('ondeviceorientation' in window) {
+    window.addEventListener('deviceorientation', onOrient, true);
+  }
 }
 
   function enableLiveCompass() {

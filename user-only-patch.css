@@ -498,3 +498,177 @@ html[data-theme="dark"] .p1-about-title {
 .p1-bottom-nav-elevated {
   z-index: 9600 !important;
 }
+
+/* 3D Clay Install App Bar below Emergency SOS */
+.p1-install-sos-bar {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 10px 0 12px;
+  padding: 11px 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  border-radius: 20px;
+  background: linear-gradient(135deg, #0d9488 0%, #0f766e 52%, #065f46 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif;
+  box-shadow: 0 10px 22px rgba(15, 118, 110, 0.30), inset 0 2px 5px rgba(255, 255, 255, 0.42), inset 0 -4px 8px rgba(0, 0, 0, 0.22);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.p1-install-sos-bar:active {
+  transform: scale(0.985);
+}
+
+.p1-inst-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.p1-inst-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+}
+
+.p1-inst-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.p1-inst-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.p1-inst-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(240, 253, 250, 0.92);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.p1-inst-pill {
+  flex-shrink: 0;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.45);
+}
+
+/* Qibla Helper Bar (Calibrate + Google Qibla Finder + Fine Offset) */
+.p1-qibla-tools {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.p1-qibla-status-line {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #0f766e;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 12px;
+  padding: 6px 10px;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.p1-qibla-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  width: 100%;
+  justify-content: center;
+}
+
+.p1-qibla-mini-btn {
+  flex: 1 1 115px;
+  border: none;
+  border-radius: 13px;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  color: #ffffff;
+  background: linear-gradient(135deg, #0d9488, #0f766e);
+  box-shadow: 0 4px 10px rgba(15, 118, 110, 0.24), inset 0 1px 3px rgba(255, 255, 255, 0.35);
+}
+
+.p1-qibla-mini-btn.blue {
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+}
+
+.p1-qibla-mini-btn.amber {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.p1-qibla-offset-box {
+  display: none;
+  width: 100%;
+  box-sizing: border-box;
+  background: #fffbeb;
+  border: 1.5px solid #f59e0b;
+  border-radius: 14px;
+  padding: 10px;
+  text-align: center;
+  font-size: 11.5px;
+  color: #78350f;
+  font-weight: 700;
+}
+
+.p1-qibla-offset-box.open {
+  display: block;
+}
+
+.p1-qibla-offset-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 7px;
+}
+
+.p1-qibla-off-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  background: #0f766e;
+  color: #fff;
+}
+
+body.dark .p1-qibla-status-line, html.dark .p1-qibla-status-line,
+body[data-theme="dark"] .p1-qibla-status-line, html[data-theme="dark"] .p1-qibla-status-line {
+  background: #0f172a;
+  border-color: #134e4a;
+  color: #5eead4;
+}
