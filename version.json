@@ -1,6 +1,6 @@
 {
   "version": "clay-v15-u31",
   "updatedAt": "2026-12-24",
-  "notesTa": "முழு Repo Line-by-Line Audit: 10 Bug-கள் முழுமையாகச் சரிசெய்யப்பட்டன",
-  "notesEn": "Full Repo Line-by-Line Audit: All 10 bugs fixed across app.js, sound.js & patch"
+  "notesTa": "முழு Repo Line-by-Line Audit: 12 Bug-கள் முழுமையாகச் சரிசெய்யப்பட்டன",
+  "notesEn": "Full Repo Line-by-Line Audit: All 12 bugs fixed across app.js, sound.js, buses.json & patch"
 }

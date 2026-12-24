@@ -503,8 +503,8 @@
     {
       "id": "bus-pdp-krr-044",
       "type": "out",
-      "chipTa": "பள்ளப்பட்டி → கரூர் • மதியம்",
-      "chipEn": "Pallapatti → Karur • Afternoon",
+      "chipTa": "பள்ளப்பட்டி → கரூர் • மாலை / இரவு",
+      "chipEn": "Pallapatti → Karur • Evening/Night",
       "titleTa": "பள்ளப்பட்டி → கரூர் (ARUNA)",
       "titleEn": "Pallapatti → Karur (ARUNA)",
       "subTa": "தனியார் பேருந்து (ARUNA)",
