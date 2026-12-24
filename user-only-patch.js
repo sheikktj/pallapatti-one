@@ -9,7 +9,7 @@
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const AURORA_KEY = 'p1_soft_aurora_v1';
   const EXTRA_SVC_CACHE_KEY = 'p1_extra_services_v1';
-  const APP_BUILD_VERSION = 'clay-v15-u29';
+  const APP_BUILD_VERSION = 'clay-v15-u30';
   const HIJRI_ADJ_KEY = 'p1_hijri_adj_v1';
   const INSTALLED_FLAG_KEY = 'p1_pwa_installed_v1';
   const UPD_CHIME_KEY = 'p1_upd_chime_ver_v1';
@@ -383,12 +383,12 @@
   }
 
   function parseDepartureTime(text) {
-    const m = String(text || '').match(/\b(1[0-2]|0?[1-9]|2[0-3]|00):([0-5]\d)\s*(AM|PM)?\b/i);
+    const m = String(text || '').match(/\b(2[0-3]|1\d|0?\d):([0-5]\d)\s*(AM|PM)?\b/i);
     if (!m) return null;
     let h = parseInt(m[1], 10);
     const min = parseInt(m[2], 10);
     const ampm = (m[3] || '').toUpperCase();
-    if (ampm === 'PM' && h < 12) h += 12;
+    if (ampm === 'PM' && h >= 1 && h < 12) h += 12;
     if (ampm === 'AM' && h === 12) h = 0;
 
     const now = new Date();
@@ -461,7 +461,11 @@
         if (activeExtraSvcKey) renderExtraSvcList();
       }
       const notices = Array.isArray(data.notices) ? data.notices : [];
-      if (!notices.length) return;
+      if (!notices.length) {
+        const oldBar = document.getElementById('p1LiveNoticeBar');
+        if (oldBar) oldBar.remove();
+        return;
+      }
       const latest = notices[notices.length - 1];
       const msg = (latest.titleTa || latest.titleEn || latest.message || latest.text || '').trim();
       const ts = (latest.info || '').trim();
@@ -546,6 +550,10 @@
     let changed = false;
 
     alerts = alerts.filter(a => {
+      if (now > a.depAt + 120000) {
+        changed = true;
+        return false; // Silently clear expired alert if bus already departed > 2 mins ago
+      }
       if (!a.fired && now >= a.alertAt) {
         a.fired = true;
         changed = true;
@@ -562,7 +570,7 @@
         }
         return false;
       }
-      return a.depAt > now - 60000;
+      return true;
     });
 
     if (changed) saveAlerts(alerts);
@@ -891,6 +899,10 @@
     });
 
     document.getElementById('p1ClearCacheBtn').addEventListener('click', async () => {
+      if (!navigator.onLine) {
+        showToast(isTamilMode() ? '⚠️ இணைய இணைப்பு இல்லை — ஆன்லைனில் வந்ததும் Cache நீக்கவும்' : '⚠️ Offline — connect to internet before clearing cache', true);
+        return;
+      }
       showToast(tr().toastClearing);
       try {
         if ('caches' in window) {
@@ -973,10 +985,25 @@
         return;
       }
       const msg = `Pallapatti One Correction — ${title}: ${detail}`;
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(msg).then(() => showToast(tr().toastCopied)).catch(() => showToast(msg));
+      const fallbackCopy = () => {
+        try {
+          const taEl = document.createElement('textarea');
+          taEl.value = msg;
+          taEl.setAttribute('readonly', '');
+          taEl.style.cssText = 'position:fixed;top:-9999px;opacity:0;';
+          document.body.appendChild(taEl);
+          taEl.select();
+          document.execCommand('copy');
+          taEl.remove();
+          showToast(tr().toastCopied);
+        } catch (err) {
+          showToast(msg);
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(() => showToast(tr().toastCopied)).catch(fallbackCopy);
       } else {
-        showToast(tr().toastCopied);
+        fallbackCopy();
       }
     });
 
@@ -989,7 +1016,7 @@
         url: APP_URL
       };
       if (navigator.share) {
-        try { await navigator.share(shareData); return; } catch (e) {}
+        try { await navigator.share(shareData); return; } catch (e) { if (e && e.name === 'AbortError') return; }
       }
       window.open('https://wa.me/?text=' + encodeURIComponent(shareData.text + ' ' + shareData.url), '_blank');
     });
@@ -1084,11 +1111,16 @@
   }
 
   function openSettings() {
+    closeExtraServiceView();
+    closeIslamicReader();
     ensureSettingsView();
     const view = document.getElementById('p1SettingsView');
     const wasOpen = view && view.classList.contains('open');
     renderSettingsState();
-    if (view) view.classList.add('open');
+    if (view) {
+      view.classList.add('open');
+      view.scrollTop = 0;
+    }
 
     const navBtn = document.getElementById('p1SettingsNavBtn');
     if (navBtn) {
@@ -1130,7 +1162,14 @@
   }
 
   window.addEventListener('popstate', () => {
-    // 1. Close open help/alarm modals first
+    // 1. Close open alarm/help modals first
+    const alarmModal = document.getElementById('p1AlarmModal');
+    if (alarmModal) {
+      if (window.P1Sound) window.P1Sound.stopAlert();
+      alarmModal.remove();
+      try { history.pushState({ p1Guard: true }, ''); } catch (e) {}
+      return;
+    }
     const instModal = document.getElementById('p1InstallGuideModal');
     if (instModal) {
       instModal.remove();
@@ -1944,6 +1983,8 @@
   }
 
   function openExtraServiceView(key) {
+    closeSettings(false);
+    closeIslamicReader();
     ensureExtraSvcView();
     activeExtraSvcKey = key;
     const meta = EXTRA_SVC_META[key];
@@ -1970,7 +2011,7 @@
     document.getElementById('p1EsvcAddWaBtn').textContent = ta ? 'WhatsApp-இல் அனுப்பு' : 'Send via WhatsApp';
 
     renderExtraSvcList();
-    document.getElementById('p1ExtraSvcView').classList.add('open');
+    const esView = document.getElementById('p1ExtraSvcView'); esView.classList.add('open'); esView.scrollTop = 0;
   }
 
   function closeExtraServiceView() {
@@ -1987,6 +2028,10 @@
 
   async function applyAppUpdateNow() {
     if (isApplyingUpdate) return;
+    if (!navigator.onLine) {
+      showToast(isTamilMode() ? '⚠️ இணைய இணைப்பு இல்லை — ஆன்லைனில் அப்டேட் செய்க' : '⚠️ You are offline — reconnect to update', true);
+      return;
+    }
     isApplyingUpdate = true;
     const banner = document.getElementById('p1UpdateBanner');
     const mainTxt = document.getElementById('p1UpdMainText');
@@ -2625,6 +2670,8 @@
   }
 
   function openIslamicReader(mode) {
+    closeSettings(false);
+    closeExtraServiceView();
     ensureIslamicReaderView();
     activeIslamicReaderMode = mode;
     const ta = isTamilMode();
@@ -2654,7 +2701,7 @@
     }
 
     renderIslamicReaderList();
-    document.getElementById('p1IslamicReaderView').classList.add('open');
+    const irView = document.getElementById('p1IslamicReaderView'); irView.classList.add('open'); irView.scrollTop = 0;
   }
 
   function closeIslamicReader() {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pallapatti-one-clay-v15-u29';
+const CACHE_NAME = 'pallapatti-one-clay-v15-u30';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -46,20 +46,23 @@ self.addEventListener('fetch', (event) => {
 
   // NEVER cache version.json so auto-update checks always hit the live server
   if (url.pathname.endsWith('/version.json') || url.pathname === '/version.json') {
-    event.respondWith(fetch(req, { cache: 'no-store' }));
+    event.respondWith(fetch(req.url, { cache: 'no-store' }));
     return;
   }
 
-  // Revalidate HTML, JS, CSS, JSON against GitHub Pages ETag to avoid 10-min stale HTTP cache
+  // Revalidate HTML, JS, CSS, JSON against GitHub Pages ETag safely using req.url
+  // (Passing req directly when req.mode === 'navigate' throws TypeError in Chrome!)
   const isCodeOrDoc =
     req.mode === 'navigate' ||
     url.pathname.endsWith('/') ||
     /\.(?:html|js|css|json|webmanifest)$/i.test(url.pathname);
 
-  const netReq = isCodeOrDoc ? new Request(req, { cache: 'no-cache' }) : req;
+  const fetchPromise = isCodeOrDoc
+    ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
+    : fetch(req);
 
   event.respondWith(
-    fetch(netReq)
+    fetchPromise
       .then((res) => {
         if (res && res.status === 200 && res.type === 'basic') {
           const clone = res.clone();

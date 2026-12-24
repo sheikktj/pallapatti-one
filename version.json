@@ -1,6 +1,6 @@
 {
-  "version": "clay-v15-u29",
-  "updatedAt": "2026-12-23",
-  "notesTa": "முழு Bug Fix: Cache திருத்தம், Directory தேடல், Moon Adjust & 18 சேவைகள்",
-  "notesEn": "Full Bug Fix: Cache revalidation, Directory search, Moon Adjust & 18 sections"
+  "version": "clay-v15-u30",
+  "updatedAt": "2026-12-24",
+  "notesTa": "முழு Audit Bug Fix: SW Navigation, 24h பேருந்து அலர்ட், Overlay, Back & Offline பாதுகாப்பு",
+  "notesEn": "Full Audit Bug Fix: SW navigation, 24h bus alert, overlays, Back guard & offline safety"
 }
