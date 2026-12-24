@@ -73,6 +73,7 @@ function updateQiblaAngleFromGPS() {}
       buses: 'பேருந்துகள்',
       emergency: 'அவசரம்',
       assocs: 'சங்கங்கள்',
+      legal: 'சட்ட சேவைகள்',
       shops: 'கடைகள்',
       doctors: 'மருத்துவர்கள்',
       tools: 'இஸ்லாமிய கருவிகள்',
@@ -87,7 +88,7 @@ function updateQiblaAngleFromGPS() {}
       water: 'குடிநீர் / கேஸ்',
       noticeTitle: 'முகப்பு அறிவிப்பு பலகை',
       addNotice: '+ சேர்',
-      noticeBody: 'இஸ்லாமிய ஹிஜ்ரி காலண்டர், பண்டிகை நாட்கள், அன்றாட துஆக்கள், ஸகாத் கணிப்பான் & 18 3D பிரிவுகள்',
+      noticeBody: 'இஸ்லாமிய ஹிஜ்ரி காலண்டர், பண்டிகை நாட்கள், அன்றாட துஆக்கள், ஸகாத் கணிப்பான் & 21 3D பிரிவுகள்',
       todayBuses: 'இன்றைய பேருந்துகள்',
       viewAll: 'அனைத்தும் →',
       busesPageTitle: 'பேருந்து நேரங்கள்',
@@ -111,6 +112,7 @@ function updateQiblaAngleFromGPS() {}
       dfGovt: '🏛️ நகராட்சி / EB',
       dfWater: '💧 குடிநீர் / கேஸ்',
       dfAssocs: '🤝 சங்கங்கள்',
+      dfLegal: '⚖️ சட்ட சேவைகள்',
       bloodBarTitle: '🩸 இரத்த வகை தேர்வு',
       addBloodBtn: '+ இரத்த தானம் பதிவு',
       bgAll: 'அனைத்தும்',
@@ -270,6 +272,7 @@ function updateQiblaAngleFromGPS() {}
       buses: 'Buses',
       emergency: 'Emergency',
       assocs: 'Assocs',
+      legal: 'Legal / Advocates',
       shops: 'Shops',
       doctors: 'Doctors',
       tools: 'Islamic Tools',
@@ -284,7 +287,7 @@ function updateQiblaAngleFromGPS() {}
       water: 'Water / Gas',
       noticeTitle: 'Dashboard Notice Board',
       addNotice: '+ Add',
-      noticeBody: 'Islamic Hijri Calendar, Festivals, Daily Duas, Zakat Calculator & 18 3D Town Sections',
+      noticeBody: 'Islamic Hijri Calendar, Festivals, Daily Duas, Zakat Calculator & 21 3D Town Sections',
       todayBuses: "Today's Buses",
       viewAll: 'All →',
       busesPageTitle: 'Bus Timings',
@@ -308,6 +311,7 @@ function updateQiblaAngleFromGPS() {}
       dfGovt: '🏛️ Govt / EB',
       dfWater: '💧 Water / Gas',
       dfAssocs: '🤝 Assocs',
+      dfLegal: '⚖️ Legal',
       bloodBarTitle: '🩸 Filter by Blood Group',
       addBloodBtn: '+ Register Donor',
       bgAll: 'All',
@@ -753,9 +757,46 @@ function updateQiblaAngleFromGPS() {}
       .replace(/'/g, '&#39;');
   }
 
+  const LIVE_CATALOG_KEY = 'p1_live_catalog_v1';
+  let liveCatalog = (function () {
+    try {
+      const p = JSON.parse(localStorage.getItem(LIVE_CATALOG_KEY) || '{}');
+      return p && typeof p === 'object' ? p : {};
+    } catch (e) { return {}; }
+  })();
+
+  function getHiddenIdSet() {
+    const set = {};
+    const arr = liveCatalog && Array.isArray(liveCatalog.hiddenIds) ? liveCatalog.hiddenIds : [];
+    arr.forEach(function (id) { if (id) set[String(id)] = true; });
+    return set;
+  }
+
+  function mergeWithLive(customArr, liveArr, defaultArr) {
+    const hidden = getHiddenIdSet();
+    const seen = {};
+    const out = [];
+    function pushList(arr, skipHiddenCheck) {
+      if (!Array.isArray(arr)) return;
+      arr.forEach(function (item) {
+        if (!item) return;
+        const id = item.id ? String(item.id) : '';
+        if (!skipHiddenCheck && id && hidden[id]) return;
+        if (id && seen[id]) return;
+        if (id) seen[id] = true;
+        out.push(item);
+      });
+    }
+    pushList(customArr, true);
+    pushList(liveArr, true);
+    pushList(defaultArr, false);
+    return out;
+  }
+
   function getAllBuses() {
     const base = Array.isArray(remoteBuses) && remoteBuses.length ? remoteBuses : DEFAULT_BUSES;
-    return (state.customBuses || []).concat(base);
+    const liveBuses = Array.isArray(liveCatalog.buses) ? liveCatalog.buses : [];
+    return mergeWithLive(state.customBuses || [], liveBuses, base);
   }
 
   function parseBusTimeToMinutes(timeStr) {
@@ -800,16 +841,32 @@ function updateQiblaAngleFromGPS() {}
   }
 
   function getAllContacts() {
-    return (state.customContacts || []).concat(DEFAULT_DIRECTORY);
+    return mergeWithLive(state.customContacts || [], liveCatalog.contacts || [], DEFAULT_DIRECTORY);
   }
 
   function getAllMasjids() {
-    return (state.customMasjids || []).concat(DEFAULT_MASJIDS);
+    return mergeWithLive(state.customMasjids || [], liveCatalog.masjids || [], DEFAULT_MASJIDS);
   }
 
   function getAllJobs() {
-    return (state.customJobs || []).concat(DEFAULT_JOBS);
+    return mergeWithLive(state.customJobs || [], liveCatalog.jobs || [], DEFAULT_JOBS);
   }
+
+  window.p1SyncLiveCatalog = function (payload) {
+    if (!payload || typeof payload !== 'object') return;
+    liveCatalog = {
+      contacts: Array.isArray(payload.contacts) ? payload.contacts : (liveCatalog.contacts || []),
+      masjids: Array.isArray(payload.masjids) ? payload.masjids : (liveCatalog.masjids || []),
+      jobs: Array.isArray(payload.jobs) ? payload.jobs : (liveCatalog.jobs || []),
+      buses: Array.isArray(payload.buses) ? payload.buses : (liveCatalog.buses || []),
+      hiddenIds: (payload.settings && Array.isArray(payload.settings.hidden_ids))
+        ? payload.settings.hidden_ids
+        : (liveCatalog.hiddenIds || [])
+    };
+    try { localStorage.setItem(LIVE_CATALOG_KEY, JSON.stringify(liveCatalog)); } catch (e) {}
+    try { renderDirectory(); } catch (e) {}
+    try { renderBuses(); } catch (e) {}
+  };
 
   // --- Tabular Islamic (Hijri) Calendar Engine (100% Offline & Accurate) ---
   function gregToJd(y, m, d) {
@@ -1421,6 +1478,7 @@ function updateQiblaAngleFromGPS() {}
       { key: 'water', icon: '💧', label: t('water'), items: dirItems('water').concat([otherItem]) },
       { key: 'jobs', icon: '💼', label: t('jobs'), items: jobItems.concat([otherItem]) },
       { key: 'assocs', icon: '🤝', label: t('assocs'), items: dirItems('assocs').concat([otherItem]) },
+      { key: 'legal', icon: '⚖️', label: t('legal'), items: dirItems('legal').concat([otherItem]) },
       { key: 'tools', icon: '🧭', label: t('tools'), items: toolItems.concat([otherItem]) }
     ];
   }
@@ -1791,8 +1849,9 @@ function updateQiblaAngleFromGPS() {}
                 '<div>' + bgBadge + '<strong>' + escapeHtml(isTa ? (item.nameTa || item.nameEn) : (item.nameEn || item.nameTa)) + '</strong></div>' +
                 '<div style="font-size:0.82rem;color:var(--muted);">' + escapeHtml(isTa ? (item.subTa || item.subEn) : (item.subEn || item.subTa)) + '</div>' +
               '</div>' +
-              '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
-                '<a class="dir-call" href="tel:' + escapeHtml(item.phone) + '">📞 ' + escapeHtml(t('callNow')) + '</a>' +
+              '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">' +
+                (item.phone ? '<a class="dir-call" href="tel:' + escapeHtml(item.phone) + '">📞 ' + escapeHtml(t('callNow')) + '</a>' : '') +
+                (item.mapUrl && /^https?:\/\//i.test(item.mapUrl) ? '<a class="btn-sm" href="' + escapeHtml(item.mapUrl) + '" target="_blank" rel="noopener">📍 Map</a>' : '') +
                 delBtn +
               '</div>' +
             '</div>'
@@ -1955,6 +2014,7 @@ function updateQiblaAngleFromGPS() {}
     setText('dfGovt', t('dfGovt'));
     setText('dfWater', t('dfWater'));
     setText('dfAssocs', t('dfAssocs'));
+    setText('dfLegal', t('dfLegal'));
     setText('bloodBarTitle', t('bloodBarTitle'));
     setText('addBloodBtn', t('addBloodBtn'));
     setText('bgAll', t('bgAll'));
@@ -2019,6 +2079,7 @@ function updateQiblaAngleFromGPS() {}
       buses: t('buses'),
       emergency: t('emergency'),
       assocs: t('assocs'),
+      legal: t('legal'),
       shops: t('shops'),
       doctors: t('doctors'),
       tools: t('tools'),
@@ -2352,7 +2413,7 @@ function updateQiblaAngleFromGPS() {}
       }
       case 'tile': {
         const tile = target.getAttribute('data-tile');
-        const dirCats = ['emergency', 'blood', 'doctors', 'labs', 'auto', 'services', 'shops', 'education', 'govt', 'water', 'assocs'];
+        const dirCats = ['emergency', 'blood', 'doctors', 'labs', 'auto', 'services', 'shops', 'education', 'govt', 'water', 'assocs', 'legal'];
         if (tile === 'buses') {
           switchTab('buses');
         } else if (tile === 'tools') {
@@ -2458,6 +2519,7 @@ function updateQiblaAngleFromGPS() {}
               '<option value="govt">' + escapeHtml(t('dfGovt')) + '</option>' +
               '<option value="water">' + escapeHtml(t('dfWater')) + '</option>' +
               '<option value="assocs">' + escapeHtml(t('dfAssocs')) + '</option>' +
+              '<option value="legal">' + escapeHtml(t('dfLegal')) + '</option>' +
               '<option value="emergency">' + escapeHtml(t('dfEmergency')) + '</option>' +
             '</select>' +
             '<input id="contactName" class="search-input" required placeholder="' + (state.lang === 'ta' ? 'பெயர் (எ.கா. நூர் மெடிக்கல்)' : 'Name (e.g. Noor Medical)') + '" />' +

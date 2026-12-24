@@ -2269,3 +2269,109 @@ html[data-theme="dark"] #p1LeadHint {
 [data-action="print-a4"] {
   display: none !important;
 }
+
+/* ==========================================================================
+   u33: 3D Clay WhatsApp Group / Channel Join Bar & Settings Button
+   ========================================================================== */
+.p1-clay-btn.wa-green {
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+  box-shadow: 0 6px 14px rgba(18, 140, 126, 0.28), inset 0 2px 4px rgba(255, 255, 255, 0.38);
+}
+
+.p1-wa-group-bar {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 8px 0 12px;
+  padding: 11px 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  border-radius: 20px;
+  background: linear-gradient(135deg, #25d366 0%, #16a34a 52%, #0f766e 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  font-family: system-ui, -apple-system, 'Noto Sans Tamil', sans-serif;
+  box-shadow:
+    0 10px 22px rgba(22, 163, 74, 0.28),
+    inset 0 2px 5px rgba(255, 255, 255, 0.45),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.18);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.p1-wa-group-bar:active {
+  transform: scale(0.985);
+}
+
+.p1-wa-grp-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.p1-wa-grp-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.42);
+}
+
+.p1-wa-grp-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.p1-wa-grp-title {
+  font-size: 14.2px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.p1-wa-grp-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(240, 253, 244, 0.94);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.p1-wa-grp-pill {
+  flex-shrink: 0;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.45);
+}
+
+/* u35: Header gradients for Teachers, Advocates & Tuition/Coaching */
+.p1-esvc-header.teachers {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #0284c7 100%);
+}
+
+.p1-esvc-header.advocates {
+  background: linear-gradient(135deg, #4338ca 0%, #7c3aed 52%, #b45309 100%);
+}
+
+.p1-esvc-header.tuition {
+  background: linear-gradient(135deg, #059669 0%, #0ea5e9 55%, #6366f1 100%);
+}

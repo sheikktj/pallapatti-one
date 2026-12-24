@@ -1,6 +1,6 @@
 {
-  "version": "clay-v15-u31",
+  "version": "clay-v15-u35",
   "updatedAt": "2026-12-24",
-  "notesTa": "முழு Repo Line-by-Line Audit: 12 Bug-கள் முழுமையாகச் சரிசெய்யப்பட்டன",
-  "notesEn": "Full Repo Line-by-Line Audit: All 12 bugs fixed across app.js, sound.js, buses.json & patch"
+  "notesTa": "முகப்பில் 3 புதிய 3D Clay டைல்கள் (ஆசிரியர்கள், வழக்கறிஞர்கள், டியூஷன்/கோச்சிங்) — மொத்தம் 21 ஊர் சேவைகள்",
+  "notesEn": "Added 3 new 3D Clay Home tiles (Teachers, Advocates, Tuition/Coaching) — 21 Town Services total"
 }

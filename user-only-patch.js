@@ -1,7 +1,8 @@
 (() => {
   // === USER CONFIGURATION (Can be set via apply_u8.py --wa / --api or edited directly) ===
-  const REPORT_WHATSAPP = ''; // e.g. '919876543210' (country code + number, without +)
-  const LIVE_API_URL = '';    // e.g. 'https://script.google.com/macros/s/.../exec'
+  const REPORT_WHATSAPP = '916383749002'; // e.g. '919876543210' (country code + number, without +)
+  const LIVE_API_URL = 'https://script.google.com/macros/s/AKfycbxAvBhrPhIWHEdHeSqckX0a6YU0chpqz5UyZnNEcN1pacpHDt-Y43qLhryOfC70igUh/exec';    // e.g. 'https://script.google.com/macros/s/.../exec'
+  const WA_GROUP_URL = '';    // Optional default https://chat.whatsapp.com/... (auto-synced from Admin Sheet)
   // =======================================================================================
 
   const ALERT_STORE_KEY = 'p1_bus_alerts_5min_v1';
@@ -9,10 +10,11 @@
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const AURORA_KEY = 'p1_soft_aurora_v1';
   const EXTRA_SVC_CACHE_KEY = 'p1_extra_services_v1';
-  const APP_BUILD_VERSION = 'clay-v15-u31';
+  const APP_BUILD_VERSION = 'clay-v15-u35';
   const HIJRI_ADJ_KEY = 'p1_hijri_adj_v1';
   const INSTALLED_FLAG_KEY = 'p1_pwa_installed_v1';
   const UPD_CHIME_KEY = 'p1_upd_chime_ver_v1';
+  const WA_GROUP_STORE_KEY = 'p1_live_wa_group_v1';
   const APP_URL = 'https://sheikktj.github.io/pallapatti-one/';
   function p1TargetEl(e) {
     const t = e && e.target;
@@ -449,16 +451,42 @@
       const res = await fetch(LIVE_API_URL + '?action=all&t=' + Date.now());
       if (!res.ok) return;
       const data = await res.json();
-      if (data.settings && data.settings.report_whatsapp) {
-        try { localStorage.setItem('p1_live_wa_v1', String(data.settings.report_whatsapp)); } catch (e) {}
+      if (data.settings) {
+        if (data.settings.report_whatsapp) {
+          try { localStorage.setItem('p1_live_wa_v1', String(data.settings.report_whatsapp)); } catch (e) {}
+        }
+        if (data.settings.whatsapp_group_url !== undefined) {
+          const gUrl = String(data.settings.whatsapp_group_url || '').trim();
+          try {
+            if (gUrl) localStorage.setItem(WA_GROUP_STORE_KEY, gUrl);
+            else localStorage.removeItem(WA_GROUP_STORE_KEY);
+          } catch (e) {}
+          ensureWaGroupBarOnHome();
+          updateSettingsWaGroupBtn();
+        }
       }
-      if (Array.isArray(data.cooks) || Array.isArray(data.halls) || Array.isArray(data.decor)) {
-        if (Array.isArray(data.cooks)) extraSvcData.cooks = data.cooks;
-        if (Array.isArray(data.halls)) extraSvcData.halls = data.halls;
-        if (Array.isArray(data.decor)) extraSvcData.decor = data.decor;
+      const hasExtraLive = EXTRA_SVC_KEYS.some(k => Array.isArray(data[k])) || Array.isArray(data.services);
+      if (hasExtraLive) {
+        EXTRA_SVC_KEYS.forEach(k => {
+          if (Array.isArray(data[k])) extraSvcData[k] = data[k];
+        });
+        if (Array.isArray(data.services)) {
+          ['teachers', 'advocates', 'tuition'].forEach(k => {
+            if (!Array.isArray(data[k])) {
+              const matched = data.services.filter(s => {
+                const c = String(s.category || '').toLowerCase();
+                return c === k || (k === 'advocates' && c === 'legal');
+              });
+              if (matched.length) extraSvcData[k] = matched;
+            }
+          });
+        }
         try { localStorage.setItem(EXTRA_SVC_CACHE_KEY, JSON.stringify(extraSvcData)); } catch (e) {}
         updateDirectoryExtraStripTexts();
         if (activeExtraSvcKey) renderExtraSvcList();
+      }
+      if (typeof window.p1SyncLiveCatalog === 'function') {
+        window.p1SyncLiveCatalog(data);
       }
       const notices = Array.isArray(data.notices) ? data.notices : [];
       if (!notices.length) {
@@ -487,7 +515,7 @@
   // Schedule bus alert (5 / 10 / 15 min before departure) — NO immediate siren on set
   document.addEventListener('click', (e) => {
     const el = (p1TargetEl(e) ? p1TargetEl(e).closest('button, a, [role="button"]') : null);
-    if (!el || el.closest('#p1SettingsView, #p1ExtraSvcView, #p1IslamicReaderView, #p1HijriProRoot, #p1FestProRoot, #p1IslamicTopTiles, #p1DirExtraBar') || el.id === 'p1StopAlertBtn' || el.id === 'p1CloseAlarmBtn' || el.id === 'p1CloseNotifHelpBtn') return;
+    if (!el || el.closest('#p1SettingsView, #p1ExtraSvcView, #p1IslamicReaderView, #p1HijriProRoot, #p1FestProRoot, #p1IslamicTopTiles, #p1DirExtraBar') || el.id === 'p1StopAlertBtn' || el.id === 'p1CloseAlarmBtn' || el.id === 'p1CloseNotifHelpBtn' || el.id === 'p1WaGroupBar') return;
 
     const txt = (el.textContent || '').trim().toLowerCase();
     const meta = ((el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.getAttribute('title') || '')).toLowerCase();
@@ -599,7 +627,7 @@
 
   function findHeaderBtn(kind) {
     const allBtns = Array.from(document.querySelectorAll('button, a, [role="button"], [onclick]')).filter(b => {
-      return !b.closest('#p1SettingsView, #p1HijriProRoot, #p1FestProRoot, #p1ExtraSvcView, #p1IslamicReaderView, #p1DirExtraBar, #p1IslamicTopTiles, #tool-hijri') && b.id !== 'p1SettingsNavBtn' && b.id !== 'p1StopAlertBtn' && b.id !== 'p1InstallSosBar' && b.id !== 'p1UpdateBanner';
+      return !b.closest('#p1SettingsView, #p1HijriProRoot, #p1FestProRoot, #p1ExtraSvcView, #p1IslamicReaderView, #p1DirExtraBar, #p1IslamicTopTiles, #tool-hijri') && b.id !== 'p1SettingsNavBtn' && b.id !== 'p1StopAlertBtn' && b.id !== 'p1InstallSosBar' && b.id !== 'p1UpdateBanner' && b.id !== 'p1WaGroupBar';
     });
 
     const matcher = (b) => {
@@ -699,6 +727,7 @@
     });
 
     updateWakeLockNote();
+    updateSettingsWaGroupBtn();
     updateSettingsNavLabel();
   }
 
@@ -800,6 +829,7 @@
           <div class="p1-btn-row">
             <button type="button" id="p1ReportToggleBtn" class="p1-clay-btn amber">📝 Report</button>
             <button type="button" id="p1ShareAppBtn" class="p1-clay-btn teal">📤 Share App</button>
+            <button type="button" id="p1WaGroupSettingsBtn" class="p1-clay-btn wa-green" style="display:none;">💬 WhatsApp குழு</button>
           </div>
           <div id="p1InlineReportBox" class="p1-report-box">
             <input id="p1RepTitle" placeholder="" />
@@ -1013,6 +1043,11 @@
       } else {
         fallbackCopy();
       }
+    });
+
+    document.getElementById('p1WaGroupSettingsBtn').addEventListener('click', () => {
+      const url = getWaGroupUrl();
+      if (url) window.open(url, '_blank', 'noopener');
     });
 
     document.getElementById('p1ShareAppBtn').addEventListener('click', async () => {
@@ -1587,8 +1622,9 @@
   }
 
 
-  // --- Extra Home 3D Clay Tiles: சமையல்காரர்கள் (Cooks) & திருமண மண்டபங்கள் (Marriage Halls) ---
-  let extraSvcData = { cooks: [], halls: [], decor: [] };
+  // --- Extra Home 3D Clay Tiles (6 Extra + 15 Base = 21 Services / 7x3 Grid) ---
+  const EXTRA_SVC_KEYS = ['cooks', 'halls', 'decor', 'teachers', 'advocates', 'tuition'];
+  let extraSvcData = { cooks: [], halls: [], decor: [], teachers: [], advocates: [], tuition: [] };
   let activeExtraSvcKey = null;
 
   const EXTRA_SVC_META = {
@@ -1729,15 +1765,153 @@
         <rect x="20" y="52" width="24" height="3.5" rx="1.75" fill="#d97706" opacity="0.55"/>
       </svg>`
     }
+,
+    teachers: {
+      id: 'p1TileTeachers',
+      ta: 'ஆசிரியர்கள்',
+      en: 'Teachers',
+      subTa: 'பள்ளப்பட்டி பள்ளி, கல்லூரி & தனிப்பட்ட பாட ஆசிரியர்கள்',
+      subEn: 'Pallapatti School, College & Subject Teachers',
+      phSearchTa: 'ஆசிரியர் பெயர் / பாடம் தேடு...',
+      phSearchEn: 'Search teacher name / subject...',
+      emptyTitleTa: 'ஆசிரியர்கள் பட்டியல் விரைவில் புதுப்பிக்கப்படும்',
+      emptyTitleEn: 'Teachers directory will be updated soon',
+      emptyDescTa: 'பள்ளப்பட்டி ஆசிரியர்கள் தங்கள் பெயர், பாடம் (கணிதம், ஆங்கிலம், அறிவியல், அரபி), வகுப்பு மற்றும் தொடர்பு எண்ணைக் கீழே அனுப்பி சேர்க்கலாம்.',
+      emptyDescEn: 'Teachers in Pallapatti can submit their name, subject, grade levels, and contact number below to get listed.',
+      addTitleTa: '➕ உங்கள் பெயரைச் சேர்க்க (ஆசிரியர்)',
+      addTitleEn: '➕ Add Your Listing (Teacher)',
+      phNameTa: 'ஆசிரியர் பெயர்',
+      phNameEn: 'Teacher Name',
+      phPhoneTa: 'மொபைல் எண் (எ.கா. 9876543210)',
+      phPhoneEn: 'Mobile Number',
+      phAreaTa: 'பகுதி & பாடம் (எ.கா. Maths, English, 10th/12th)',
+      phAreaEn: 'Area & Subject (e.g. Maths, English, 10th/12th)',
+      svg: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="p1TcBoard" x1="8" y1="12" x2="56" y2="44" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#2563eb"/>
+          </linearGradient>
+          <linearGradient id="p1TcFrame" x1="10" y1="10" x2="54" y2="48" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fde68a"/>
+            <stop offset="100%" stop-color="#f59e0b"/>
+          </linearGradient>
+          <linearGradient id="p1TcCap" x1="20" y1="6" x2="46" y2="24" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#818cf8"/>
+            <stop offset="100%" stop-color="#4338ca"/>
+          </linearGradient>
+        </defs>
+        <rect x="9" y="16" width="46" height="32" rx="7" fill="url(#p1TcFrame)"/>
+        <rect x="13" y="20" width="38" height="24" rx="4.5" fill="url(#p1TcBoard)"/>
+        <path d="M19 28H37M19 34H32M19 39H28" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" opacity="0.95"/>
+        <circle cx="43" cy="35" r="5" fill="#fde047"/>
+        <path d="M32 7L48 14L32 21L16 14L32 7Z" fill="url(#p1TcCap)"/>
+        <path d="M47 14V23" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="47" cy="24" r="2.4" fill="#fbbf24"/>
+        <rect x="24" y="48" width="16" height="6" rx="3" fill="#f59e0b"/>
+        <rect x="18" y="53" width="28" height="4" rx="2" fill="#d97706" opacity="0.65"/>
+      </svg>`
+    },
+    advocates: {
+      id: 'p1TileAdvocates',
+      ta: 'வழக்கறிஞர்கள்',
+      en: 'Advocates',
+      subTa: 'பள்ளப்பட்டி & கரூர் வழக்கறிஞர்கள் மற்றும் சட்ட ஆலோசனை',
+      subEn: 'Pallapatti & Karur Advocates & Legal Services',
+      phSearchTa: 'வழக்கறிஞர் பெயர் / வழக்கு வகை தேடு...',
+      phSearchEn: 'Search advocate name / legal area...',
+      emptyTitleTa: 'வழக்கறிஞர்கள் பட்டியல் விரைவில் புதுப்பிக்கப்படும்',
+      emptyTitleEn: 'Advocates directory will be updated soon',
+      emptyDescTa: 'பள்ளப்பட்டி & கரூர் வழக்கறிஞர்கள் தங்கள் பெயர், அலுவலக முகவரி, சட்டப் பிரிவு (சிவில், கிரிமினல், பத்திரப் பதிவு) மற்றும் தொடர்பு எண்ணைக் கீழே அனுப்பி சேர்க்கலாம்.',
+      emptyDescEn: 'Advocates & legal consultants serving Pallapatti can submit their name, practice area, office address, and phone below.',
+      addTitleTa: '➕ உங்கள் பெயரைச் சேர்க்க (வழக்கறிஞர்)',
+      addTitleEn: '➕ Add Your Listing (Advocate / Legal)',
+      phNameTa: 'வழக்கறிஞர் பெயர் (Adv.)',
+      phNameEn: 'Advocate Name',
+      phPhoneTa: 'மொபைல் எண் (எ.கா. 9876543210)',
+      phPhoneEn: 'Mobile Number',
+      phAreaTa: 'அலுவலகம் & பிரிவு (சிவில், கிரிமினல், பத்திரப் பதிவு)',
+      phAreaEn: 'Office & Practice Area (Civil, Criminal, Documentation)',
+      svg: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="p1AdGold" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fde047"/>
+            <stop offset="55%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#b45309"/>
+          </linearGradient>
+          <linearGradient id="p1AdPan" x1="10" y1="30" x2="54" y2="44" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#c084fc"/>
+            <stop offset="100%" stop-color="#6d28d9"/>
+          </linearGradient>
+          <linearGradient id="p1AdBase" x1="18" y1="48" x2="46" y2="58" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#475569"/>
+            <stop offset="100%" stop-color="#1e293b"/>
+          </linearGradient>
+        </defs>
+        <rect x="29.5" y="13" width="5" height="36" rx="2.5" fill="url(#p1AdGold)"/>
+        <circle cx="32" cy="12" r="4" fill="#fde047"/>
+        <rect x="13" y="17" width="38" height="4.5" rx="2.25" fill="url(#p1AdGold)"/>
+        <path d="M17 21.5L11.5 34H22.5L17 21.5Z" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M47 21.5L41.5 34H52.5L47 21.5Z" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M9.5 34H24.5C24.5 38.4 21.1 41.5 17 41.5C12.9 41.5 9.5 38.4 9.5 34Z" fill="url(#p1AdPan)"/>
+        <path d="M39.5 34H54.5C54.5 38.4 51.1 41.5 47 41.5C42.9 41.5 39.5 38.4 39.5 34Z" fill="url(#p1AdPan)"/>
+        <rect x="22" y="48" width="20" height="5" rx="2.5" fill="url(#p1AdBase)"/>
+        <rect x="16" y="52.5" width="32" height="5" rx="2.5" fill="url(#p1AdBase)"/>
+      </svg>`
+    },
+    tuition: {
+      id: 'p1TileTuition',
+      ta: 'டியூஷன் / கோச்சிங்',
+      en: 'Tuition / Coaching',
+      subTa: 'பள்ளப்பட்டி டியூஷன், NEET / JEE / TNPSC & Spoken English மையங்கள்',
+      subEn: 'Pallapatti Tuition, NEET / JEE / TNPSC & Coaching Centres',
+      phSearchTa: 'டியூஷன் / கோச்சிங் மையம் தேடு...',
+      phSearchEn: 'Search tuition / coaching centre...',
+      emptyTitleTa: 'டியூஷன் / கோச்சிங் மையங்கள் பட்டியல் விரைவில் புதுப்பிக்கப்படும்',
+      emptyTitleEn: 'Tuition & Coaching directory will be updated soon',
+      emptyDescTa: 'பள்ளப்பட்டி டியூஷன் சென்டர்கள், போட்டித் தேர்வு கோச்சிங் (NEET, TNPSC, Spoken English, Computer) மையங்கள் தங்கள் விவரங்களைக் கீழே அனுப்பி சேர்க்கலாம்.',
+      emptyDescEn: 'Tuition & coaching centres in Pallapatti (School Tuition, NEET, TNPSC, Spoken English, Computer) can submit their details below.',
+      addTitleTa: '➕ மையத்தைச் சேர்க்க (டியூஷன் / கோச்சிங்)',
+      addTitleEn: '➕ Add Your Centre (Tuition / Coaching)',
+      phNameTa: 'டியூஷன் / கோச்சிங் மையத்தின் பெயர்',
+      phNameEn: 'Tuition / Coaching Centre Name',
+      phPhoneTa: 'மொபைல் எண் (எ.கா. 9876543210)',
+      phPhoneEn: 'Mobile Number',
+      phAreaTa: 'பகுதி & வகுப்புகள் (1-12th, NEET, TNPSC, Spoken English)',
+      phAreaEn: 'Area & Courses (1-12th, NEET, TNPSC, Spoken English)',
+      svg: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="p1TuB1" x1="12" y1="36" x2="52" y2="54" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#34d399"/>
+            <stop offset="100%" stop-color="#059669"/>
+          </linearGradient>
+          <linearGradient id="p1TuB2" x1="14" y1="24" x2="50" y2="40" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#60a5fa"/>
+            <stop offset="100%" stop-color="#2563eb"/>
+          </linearGradient>
+          <linearGradient id="p1TuB3" x1="16" y1="12" x2="48" y2="28" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fb7185"/>
+            <stop offset="100%" stop-color="#e11d48"/>
+          </linearGradient>
+        </defs>
+        <rect x="11" y="42" width="42" height="12" rx="4.5" fill="url(#p1TuB1)"/>
+        <rect x="16" y="45" width="32" height="4" rx="2" fill="rgba(255,255,255,0.4)"/>
+        <rect x="13" y="29" width="38" height="12" rx="4.5" fill="url(#p1TuB2)"/>
+        <rect x="18" y="32" width="28" height="4" rx="2" fill="rgba(255,255,255,0.4)"/>
+        <rect x="15" y="16" width="34" height="12" rx="4.5" fill="url(#p1TuB3)"/>
+        <rect x="20" y="19" width="24" height="4" rx="2" fill="rgba(255,255,255,0.42)"/>
+        <path d="M49 7L50.8 11.4L55.5 11.8L51.9 14.9L53 19.5L49 17L45 19.5L46.1 14.9L42.5 11.8L47.2 11.4L49 7Z" fill="#fde047"/>
+      </svg>`
+    }
   };
 
   function loadExtraServicesData() {
     try {
       const cached = JSON.parse(localStorage.getItem(EXTRA_SVC_CACHE_KEY) || 'null');
       if (cached && typeof cached === 'object') {
-        if (Array.isArray(cached.cooks)) extraSvcData.cooks = cached.cooks;
-        if (Array.isArray(cached.halls)) extraSvcData.halls = cached.halls;
-        if (Array.isArray(cached.decor)) extraSvcData.decor = cached.decor;
+        EXTRA_SVC_KEYS.forEach(k => {
+          if (Array.isArray(cached[k])) extraSvcData[k] = cached[k];
+        });
       }
     } catch (e) {}
 
@@ -1746,9 +1920,9 @@
       .then(d => {
         if (!d || typeof d !== 'object') return;
         let updated = false;
-        if (Array.isArray(d.cooks) && d.cooks.length) { extraSvcData.cooks = d.cooks; updated = true; }
-        if (Array.isArray(d.halls) && d.halls.length) { extraSvcData.halls = d.halls; updated = true; }
-        if (Array.isArray(d.decor) && d.decor.length) { extraSvcData.decor = d.decor; updated = true; }
+        EXTRA_SVC_KEYS.forEach(k => {
+          if (Array.isArray(d[k]) && d[k].length) { extraSvcData[k] = d[k]; updated = true; }
+        });
         if (updated) {
           try { localStorage.setItem(EXTRA_SVC_CACHE_KEY, JSON.stringify(extraSvcData)); } catch (e) {}
           updateDirectoryExtraStripTexts();
@@ -1823,7 +1997,7 @@
 
   function updateExtraTileLabels() {
     const ta = isTamilMode();
-    ['cooks', 'halls', 'decor'].forEach(key => {
+    EXTRA_SVC_KEYS.forEach(key => {
       const meta = EXTRA_SVC_META[key];
       const lbl = document.querySelector(`#${meta.id} .p1-extra-tile-lbl`);
       const next = ta ? meta.ta : meta.en;
@@ -1838,7 +2012,7 @@
       return;
     }
     const { grid, templateTile } = found;
-    ['cooks', 'halls', 'decor'].forEach(key => {
+    EXTRA_SVC_KEYS.forEach(key => {
       const meta = EXTRA_SVC_META[key];
       let tile = document.getElementById(meta.id);
       if (!tile) {
@@ -1955,7 +2129,7 @@
 
     const filtered = rawItems.filter(it => {
       if (!q) return true;
-      const blob = `${it.nameTa || ''} ${it.nameEn || ''} ${it.name || ''} ${it.area || ''} ${it.specialty || ''} ${it.phone || ''}`.toLowerCase();
+      const blob = `${it.nameTa || ''} ${it.nameEn || ''} ${it.name || ''} ${it.areaTa || ''} ${it.areaEn || ''} ${it.area || ''} ${it.specialtyTa || ''} ${it.specialtyEn || ''} ${it.specialty || ''} ${it.phone || ''}`.toLowerCase();
       return blob.includes(q);
     });
 
@@ -2126,6 +2300,116 @@
     updateBannerTexts();
   }
 
+  // --- u33: Live WhatsApp Group / Channel Join Bar (Synced from Admin Sheet) ---
+  function getWaGroupUrl() {
+    let raw = '';
+    try { raw = localStorage.getItem(WA_GROUP_STORE_KEY) || ''; } catch (e) {}
+    if (!raw && WA_GROUP_URL) raw = WA_GROUP_URL;
+    raw = String(raw || '').trim();
+    if (/^https:\/\/(?:chat\.whatsapp\.com|whatsapp\.com\/channel|wa\.me)\//i.test(raw)) {
+      return raw;
+    }
+    return '';
+  }
+
+  function isWaChannelUrl(url) {
+    return /whatsapp\.com\/channel\//i.test(String(url || ''));
+  }
+
+  function updateSettingsWaGroupBtn() {
+    const btn = document.getElementById('p1WaGroupSettingsBtn');
+    if (!btn) return;
+    const url = getWaGroupUrl();
+    if (!url) {
+      btn.style.display = 'none';
+      return;
+    }
+    btn.style.display = '';
+    const ta = isTamilMode();
+    const isCh = isWaChannelUrl(url);
+    const lbl = isCh
+      ? (ta ? '📢 WhatsApp சேனல்' : '📢 WhatsApp Channel')
+      : (ta ? '💬 WhatsApp குழுவில் இணைய' : '💬 Join WhatsApp Group');
+    if (btn.textContent !== lbl) btn.textContent = lbl;
+  }
+
+  function updateWaGroupBarTexts() {
+    const bar = document.getElementById('p1WaGroupBar');
+    if (!bar) return;
+    const url = getWaGroupUrl();
+    if (!url) {
+      bar.remove();
+      return;
+    }
+    const ta = isTamilMode();
+    const isCh = isWaChannelUrl(url);
+    const tEl = document.getElementById('p1WaGrpTitle');
+    const sEl = document.getElementById('p1WaGrpSub');
+    const pEl = document.getElementById('p1WaGrpPill');
+
+    const titleVal = isCh
+      ? (ta ? 'WhatsApp சேனலில் இணைய' : 'Follow WhatsApp Channel')
+      : (ta ? 'WhatsApp குழுவில் இணைய' : 'Join WhatsApp Group');
+    const subVal = isCh
+      ? (ta ? 'பள்ளப்பட்டி நேரடி அறிவிப்புகள் & தகவல்கள்' : 'Live Pallapatti updates & announcements')
+      : (ta ? 'பள்ளப்பட்டி ஊர் தகவல்கள் & நேரடி அப்டேட்கள்' : 'Pallapatti town updates & community alerts');
+    const pillVal = isCh
+      ? (ta ? '📢 இணை' : '📢 Follow')
+      : (ta ? '💬 இணை' : '💬 Join');
+
+    if (tEl && tEl.textContent !== titleVal) tEl.textContent = titleVal;
+    if (sEl && sEl.textContent !== subVal) sEl.textContent = subVal;
+    if (pEl && pEl.textContent !== pillVal) pEl.textContent = pillVal;
+  }
+
+  function ensureWaGroupBarOnHome() {
+    const url = getWaGroupUrl();
+    if (!url) {
+      const old = document.getElementById('p1WaGroupBar');
+      if (old) old.remove();
+      return;
+    }
+
+    const updBar = document.getElementById('p1UpdateBanner');
+    const instBar = document.getElementById('p1InstallSosBar');
+    const sosBar = findEmergencySosBar();
+    const anchor = (updBar && updBar.parentElement) ? updBar : ((instBar && instBar.parentElement) ? instBar : sosBar);
+    if (!anchor || !anchor.parentElement) {
+      updateWaGroupBarTexts();
+      return;
+    }
+
+    let bar = document.getElementById('p1WaGroupBar');
+    if (!bar) {
+      bar = document.createElement('button');
+      bar.id = 'p1WaGroupBar';
+      bar.type = 'button';
+      bar.className = 'p1-wa-group-bar';
+      bar.innerHTML = `
+        <span class="p1-wa-grp-left">
+          <span class="p1-wa-grp-ico" aria-hidden="true">💬</span>
+          <span class="p1-wa-grp-text">
+            <span id="p1WaGrpTitle" class="p1-wa-grp-title">WhatsApp குழுவில் இணைய</span>
+            <span id="p1WaGrpSub" class="p1-wa-grp-sub">பள்ளப்பட்டி ஊர் தகவல்கள் &amp; நேரடி அப்டேட்கள்</span>
+          </span>
+        </span>
+        <span id="p1WaGrpPill" class="p1-wa-grp-pill">💬 இணை</span>
+      `;
+      bar.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const liveUrl = getWaGroupUrl();
+        if (liveUrl) window.open(liveUrl, '_blank', 'noopener');
+      });
+    }
+
+    if (anchor.nextElementSibling !== bar) {
+      anchor.insertAdjacentElement('afterend', bar);
+    }
+    updateWaGroupBarTexts();
+  }
+
+
   function markUpdateAvailable(info, manual = false) {
     const ver = (info && info.version) ? String(info.version) : 'new';
     updateAvailableInfo = {
@@ -2134,6 +2418,7 @@
       notesEn: (info && info.notesEn) || ''
     };
     ensureUpdateBannerOnHome();
+    ensureWaGroupBarOnHome();
     updateBannerTexts();
 
     try {
@@ -2239,10 +2524,13 @@
     const catKeywords = {
       cooks: ['cook', 'cooks', 'biryani', 'chef', 'சமையல்', 'சமையல்காரர்', 'பிரியாணி'],
       halls: ['hall', 'halls', 'marriage', 'mandapam', 'wedding', 'திருமண', 'மண்டபம்'],
-      decor: ['decor', 'catering', 'pandhal', 'stage', 'light', 'அலங்காரம்', 'கேட்டரிங்', 'பந்தல்']
+      decor: ['decor', 'catering', 'pandhal', 'stage', 'light', 'அலங்காரம்', 'கேட்டரிங்', 'பந்தல்'],
+      teachers: ['teacher', 'teachers', 'sir', 'mam', 'tutor', 'school', 'ஆசிரியர்', 'ஆசிரியர்கள்', 'பாடம்'],
+      advocates: ['advocate', 'advocates', 'lawyer', 'legal', 'court', 'law', 'வழக்கறிஞர்', 'வழக்கறிஞர்கள்', 'சட்டம்', 'பத்திரம்'],
+      tuition: ['tuition', 'tution', 'coaching', 'centre', 'center', 'neet', 'jee', 'tnpsc', 'spoken', 'டியூஷன்', 'கோச்சிங்', 'பயிற்சி']
     };
 
-    ['cooks', 'halls', 'decor'].forEach(key => {
+    EXTRA_SVC_KEYS.forEach(key => {
       const chip = document.getElementById('p1DirChip_' + key);
       if (!chip) return;
       const isCatHit = q.length >= 2 && catKeywords[key].some(k => k.includes(q) || q.includes(k));
@@ -2256,11 +2544,11 @@
     }
 
     const hits = [];
-    ['cooks', 'halls', 'decor'].forEach(key => {
+    EXTRA_SVC_KEYS.forEach(key => {
       const meta = EXTRA_SVC_META[key];
       const list = Array.isArray(extraSvcData[key]) ? extraSvcData[key] : [];
       list.forEach(it => {
-        const blob = `${it.nameTa || ''} ${it.nameEn || ''} ${it.name || ''} ${it.area || ''} ${it.specialty || ''} ${it.phone || ''}`.toLowerCase();
+        const blob = `${it.nameTa || ''} ${it.nameEn || ''} ${it.name || ''} ${it.areaTa || ''} ${it.areaEn || ''} ${it.area || ''} ${it.specialtyTa || ''} ${it.specialtyEn || ''} ${it.specialty || ''} ${it.phone || ''}`.toLowerCase();
         if (blob.includes(q)) {
           hits.push({ key, meta, item: it });
         }
@@ -2278,7 +2566,7 @@
       const it = h.item;
       const title = (ta ? (it.nameTa || it.name || it.nameEn) : (it.nameEn || it.name || it.nameTa)) || '-';
       const catLbl = ta ? h.meta.ta : h.meta.en;
-      const sub = [catLbl, it.area || '', it.phone || ''].filter(Boolean).join(' • ');
+      const sub = [catLbl, (ta ? (it.areaTa || it.area || it.areaEn) : (it.areaEn || it.area || it.areaTa)) || '', it.phone || ''].filter(Boolean).join(' • ');
       return `
         <button type="button" class="p1-dir-ex-hit" data-open-esvc="${h.key}">
           <div>
@@ -2300,10 +2588,10 @@
     if (!bar) return;
     const ta = isTamilMode();
     const head = document.getElementById('p1DirExHeadTitle');
-    const nextHead = ta ? '✨ சமையல், மண்டபம் & அலங்காரம்' : '✨ Cooks, Halls & Decor';
+    const nextHead = ta ? '✨ சிறப்பு ஊர் சேவைகள் (6)' : '✨ Special Town Services (6)';
     if (head && head.textContent !== nextHead) head.textContent = nextHead;
 
-    ['cooks', 'halls', 'decor'].forEach(key => {
+    EXTRA_SVC_KEYS.forEach(key => {
       const meta = EXTRA_SVC_META[key];
       const lbl = document.querySelector(`#p1DirChip_${key} .p1-dir-ex-lbl`);
       const cnt = document.querySelector(`#p1DirChip_${key} .p1-dir-ex-cnt`);
@@ -2330,10 +2618,10 @@
       bar.id = 'p1DirExtraBar';
       bar.innerHTML = `
         <div class="p1-dir-ex-head">
-          <span id="p1DirExHeadTitle">✨ சமையல், மண்டபம் & அலங்காரம்</span>
+          <span id="p1DirExHeadTitle">✨ சிறப்பு ஊர் சேவைகள் (6)</span>
         </div>
         <div class="p1-dir-ex-grid">
-          ${['cooks', 'halls', 'decor'].map(key => {
+          ${EXTRA_SVC_KEYS.map(key => {
             const meta = EXTRA_SVC_META[key];
             return `
               <button type="button" id="p1DirChip_${key}" class="p1-dir-ex-chip" data-dir-esvc="${key}">
