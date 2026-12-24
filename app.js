@@ -1671,8 +1671,24 @@ function updateQiblaAngleFromGPS() {}
     if (newWrapEl && prevWrapScroll) newWrapEl.scrollTop = prevWrapScroll;
   }
 
-  function renderReportConfirm(rec) {
-    const waHref = 'https://wa.me/?text=' + buildReportWaText(rec);
+  function getAdminWaHref(textEncoded) {
+    let num = '';
+    try {
+      if (typeof window.p1GetAdminWaNumber === 'function') {
+        num = String(window.p1GetAdminWaNumber() || '').replace(/\D/g, '');
+      } else {
+        num = String(localStorage.getItem('p1_live_wa_v1') || '').replace(/\D/g, '');
+      }
+    } catch (e) {}
+    return num ? ('https://wa.me/' + num + '?text=' + textEncoded) : ('https://wa.me/?text=' + textEncoded);
+  }
+
+  function renderReportConfirm(rec, syncPromise) {
+    const waHref = getAdminWaHref(buildReportWaText(rec));
+    const isTa = state.lang === 'ta';
+    const initSyncText = syncPromise
+      ? (isTa ? '⏳ Admin ஆப்பிற்கு அனுப்பப்படுகிறது...' : '⏳ Sending directly to Admin App...')
+      : t('reportSavedNote');
     const html =
       '<div class="rpt-confirm-card">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
@@ -1684,13 +1700,30 @@ function updateQiblaAngleFromGPS() {}
         '<div class="rpt-summary-row"><strong>' + escapeHtml(t('reportStep3')) + ':</strong> ' + escapeHtml(rec.details) + '</div>' +
         (rec.newValue ? '<div class="rpt-summary-row"><strong>' + escapeHtml(t('reportNewValLbl')) + ':</strong> ' + escapeHtml(rec.newValue) + '</div>' : '') +
         (rec.reporter ? '<div class="rpt-summary-row"><strong>' + escapeHtml(t('reportContactLbl')) + ':</strong> ' + escapeHtml(rec.reporter) + '</div>' : '') +
-        '<p style="margin:4px 0 0 0;font-size:0.76rem;color:var(--muted);">' + escapeHtml(t('reportSavedNote')) + '</p>' +
+        '<p id="p1RptSyncStatus" style="margin:6px 0 0 0;font-size:0.78rem;font-weight:700;color:var(--primary);">' + escapeHtml(initSyncText) + '</p>' +
         '<div class="rpt-actions" style="margin-top:6px;">' +
           '<a class="btn-sm wa" href="' + waHref + '" target="_blank" rel="noopener">' + escapeHtml(t('reportWaBtn')) + '</a>' +
           '<button class="btn-sm primary" type="button" data-action="open-report">' + escapeHtml(t('reportNewBtn')) + '</button>' +
         '</div>' +
       '</div>';
     openModal(t('reportModalTitle'), html);
+    if (syncPromise && typeof syncPromise.then === 'function') {
+      syncPromise.then(function (ok) {
+        const stEl = document.getElementById('p1RptSyncStatus');
+        if (!stEl) return;
+        if (ok) {
+          stEl.style.color = '#059669';
+          stEl.textContent = isTa
+            ? '✅ உங்கள் புகார் நேரடியாக Admin ஆப்பிற்கு அனுப்பப்பட்டுவிட்டது!'
+            : '✅ Report sent directly to Admin App!';
+        } else {
+          stEl.style.color = '#d97706';
+          stEl.textContent = isTa
+            ? '📶 இணையம் கிடைத்தவுடன் தானாக Admin ஆப்பிற்கு அனுப்பப்படும் (அல்லது கீழே WhatsApp தட்டவும்).'
+            : '📶 Queued for Admin App when online (or tap WhatsApp below).';
+        }
+      });
+    }
   }
 
   function renderReportsAdminModal() {
@@ -1701,7 +1734,7 @@ function updateQiblaAngleFromGPS() {}
     }
     const cards = list.map(function (r) {
       const done = Boolean(r.resolved);
-      const waHref = 'https://wa.me/?text=' + buildReportWaText(r);
+      const waHref = getAdminWaHref(buildReportWaText(r));
       return (
         '<div class="rpt-admin-card' + (done ? ' resolved' : '') + '">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
@@ -2787,7 +2820,10 @@ function updateQiblaAngleFromGPS() {}
       case 'rpt-send-wa': {
         const rec = buildValidatedReportRecord();
         if (!rec) break;
-        const waUrl = 'https://wa.me/?text=' + buildReportWaText(rec);
+        if (typeof window.p1SubmitReportToAdmin === 'function') {
+          window.p1SubmitReportToAdmin(rec);
+        }
+        const waUrl = getAdminWaHref(buildReportWaText(rec));
         window.open(waUrl, '_blank', 'noopener');
         break;
       }
@@ -3166,7 +3202,10 @@ function updateQiblaAngleFromGPS() {}
         state.reports.unshift(rec);
         saveState();
         renderAdminState();
-        renderReportConfirm(rec);
+        const syncP = (typeof window.p1SubmitReportToAdmin === 'function')
+          ? window.p1SubmitReportToAdmin(rec)
+          : null;
+        renderReportConfirm(rec, syncP);
         showToast(t('reportSavedOk'));
       }
     });

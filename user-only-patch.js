@@ -10,7 +10,7 @@
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const AURORA_KEY = 'p1_soft_aurora_v1';
   const EXTRA_SVC_CACHE_KEY = 'p1_extra_services_v1';
-  const APP_BUILD_VERSION = 'clay-v15-u37';
+  const APP_BUILD_VERSION = 'clay-v15-u38';
   const HIJRI_ADJ_KEY = 'p1_hijri_adj_v1';
   const INSTALLED_FLAG_KEY = 'p1_pwa_installed_v1';
   const UPD_CHIME_KEY = 'p1_upd_chime_ver_v1';
@@ -445,8 +445,91 @@
     if (bar.textContent !== label) bar.textContent = label;
   }
 
+
+  // --- u38: Unified Admin Report Bridge + Offline Auto-Retry Queue ---
+  const PENDING_REPORTS_KEY = 'p1_pending_reports_v1';
+  const sentReportHashes = new Set();
+
+  function getAdminWaNumber() {
+    try {
+      const live = localStorage.getItem('p1_live_wa_v1') || '';
+      const raw = live || REPORT_WHATSAPP || '';
+      return String(raw).replace(/\D/g, '');
+    } catch (e) {
+      return String(REPORT_WHATSAPP || '').replace(/\D/g, '');
+    }
+  }
+  window.p1GetAdminWaNumber = getAdminWaNumber;
+
+  function queuePendingReport(payload) {
+    try {
+      const q = JSON.parse(localStorage.getItem(PENDING_REPORTS_KEY) || '[]');
+      const list = Array.isArray(q) ? q : [];
+      list.push(payload);
+      localStorage.setItem(PENDING_REPORTS_KEY, JSON.stringify(list.slice(-25)));
+    } catch (e) {}
+  }
+
+  async function postReportPayload(payload, allowQueue = true) {
+    if (!LIVE_API_URL) return false;
+    const hash = `${payload.catLabel}|${payload.itemLabel}|${payload.reasonLabel}|${payload.reporter}`.slice(0, 260);
+    if (sentReportHashes.has(hash)) return true;
+    try {
+      const res = await fetch(LIVE_API_URL, {
+        method: 'POST',
+        body: JSON.stringify(Object.assign({ action: 'report' }, payload))
+      });
+      const out = await res.json();
+      if (out && out.ok) {
+        sentReportHashes.add(hash);
+        if (window.P1Sound) {
+          try { window.P1Sound.playNotification(); } catch (e) {}
+        }
+        return true;
+      }
+    } catch (e) {}
+    if (allowQueue) queuePendingReport(payload);
+    return false;
+  }
+
+  async function flushPendingReports() {
+    if (!LIVE_API_URL) return;
+    let list = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem(PENDING_REPORTS_KEY) || '[]');
+      list = Array.isArray(parsed) ? parsed : [];
+    } catch (e) { return; }
+    if (!list.length) return;
+    const remaining = [];
+    for (const item of list) {
+      const ok = await postReportPayload(item, false);
+      if (!ok) remaining.push(item);
+    }
+    try {
+      if (remaining.length) localStorage.setItem(PENDING_REPORTS_KEY, JSON.stringify(remaining));
+      else localStorage.removeItem(PENDING_REPORTS_KEY);
+    } catch (e) {}
+  }
+
+  window.p1SubmitReportToAdmin = function (rec) {
+    if (!rec || !LIVE_API_URL) return Promise.resolve(false);
+    const reasonParts = [
+      rec.reasonLabel || '',
+      rec.details || '',
+      rec.newValue ? ('புதிய தகவல்: ' + rec.newValue) : ''
+    ].filter(Boolean);
+    const payload = {
+      catLabel: String(rec.catLabel || rec.catKey || 'Report').slice(0, 120),
+      itemLabel: String((rec.ref ? '[' + rec.ref + '] ' : '') + (rec.itemLabel || '-')).slice(0, 200),
+      reasonLabel: reasonParts.join(' | ').slice(0, 500) || '-',
+      reporter: String(rec.reporter || 'User App').slice(0, 120)
+    };
+    return postReportPayload(payload, true);
+  };
+
   async function syncLiveNotices() {
     if (!LIVE_API_URL) return;
+    flushPendingReports();
     try {
       const res = await fetch(LIVE_API_URL + '?action=all&t=' + Date.now());
       if (!res.ok) return;
@@ -1022,6 +1105,14 @@
       if (!title && !detail) {
         showToast(tr().toastEnterRep, true);
         return;
+      }
+      if (LIVE_API_URL) {
+        postReportPayload({
+          catLabel: 'User Settings Report (WA)',
+          itemLabel: title || '-',
+          reasonLabel: detail || '-',
+          reporter: 'User App'
+        }, true);
       }
       const msg = `Pallapatti One தகவல் திருத்தம்:\nபெயர்: ${title || '-'}\nவிவரம்: ${detail || '-'}`;
       const num = (localStorage.getItem('p1_live_wa_v1') || REPORT_WHATSAPP || '').replace(/\D/g, '');
@@ -2091,6 +2182,14 @@
       if (!name) {
         showToast(isTamilMode() ? 'பெயரை உள்ளிடவும்' : 'Please enter name', true);
         return;
+      }
+      if (LIVE_API_URL) {
+        postReportPayload({
+          catLabel: `New Listing: ${meta.en}`,
+          itemLabel: `${name} (${phone || '-'})`,
+          reasonLabel: area || '-',
+          reporter: 'User App (WA)'
+        }, true);
       }
       const msg = `Pallapatti One புதிய சேவை பதிவு (${meta.ta} / ${meta.en}):\nபெயர்: ${name}\nபோன்: ${phone || '-'}\nவிவரம்/பகுதி: ${area || '-'}`;
       const num = (localStorage.getItem('p1_live_wa_v1') || REPORT_WHATSAPP || '').replace(/\D/g, '');
