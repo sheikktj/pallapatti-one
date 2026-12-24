@@ -9,7 +9,7 @@
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const AURORA_KEY = 'p1_soft_aurora_v1';
   const EXTRA_SVC_CACHE_KEY = 'p1_extra_services_v1';
-  const APP_BUILD_VERSION = 'clay-v15-u30';
+  const APP_BUILD_VERSION = 'clay-v15-u31';
   const HIJRI_ADJ_KEY = 'p1_hijri_adj_v1';
   const INSTALLED_FLAG_KEY = 'p1_pwa_installed_v1';
   const UPD_CHIME_KEY = 'p1_upd_chime_ver_v1';
@@ -857,6 +857,14 @@
 
     document.getElementById('p1ClearAllAlertsBtn').addEventListener('click', () => {
       saveAlerts([]);
+      try {
+        const st = JSON.parse(localStorage.getItem('pallapatti_one_v4_state') || '{}');
+        if (Array.isArray(st.alerts) && st.alerts.length) {
+          st.alerts = [];
+          localStorage.setItem('pallapatti_one_v4_state', JSON.stringify(st));
+        }
+        document.querySelectorAll('[data-action="alert-bus"].primary').forEach(b => b.classList.remove('primary'));
+      } catch (err) {}
       showToast(tr().toastClearedAlerts);
     });
 
@@ -1163,6 +1171,10 @@
 
   window.addEventListener('popstate', () => {
     // 1. Close open alarm/help modals first
+    const appModal = document.getElementById('modalBackdrop');
+    if (appModal && appModal.classList.contains('open')) {
+      return; // Let app.js popstate close the open modal cleanly
+    }
     const alarmModal = document.getElementById('p1AlarmModal');
     if (alarmModal) {
       if (window.P1Sound) window.P1Sound.stopAlert();
@@ -3210,7 +3222,7 @@
       }
       card.querySelectorAll('button, a, [role="button"]').forEach(btn => {
         const t = (btn.textContent || '').trim().toLowerCase();
-        if (t === '+ add' || t === 'add' || t.includes('+ add')) {
+        if (btn.id === 'addNoticeBtn' || t === '+ add' || t === 'add' || t.includes('+ add') || t === '+ சேர்' || t === 'சேர்') {
           btn.style.setProperty('display', 'none', 'important');
         }
       });

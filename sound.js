@@ -1,12 +1,12 @@
 const P1Sound = (() => {
-  let ctx = null, masterGain = null, alertGain = null, activeOscs = [], timer = null;
+  let ctx = null, masterGain = null, alertGain = null, activeOscs = [], timer = null, lastClickAt = 0;
   const CLICK_KEY = 'p1_user_sound_v1';
   const VIB_KEY = 'p1_user_vibrate_v1';
 
-  const isClickEnabled = () => localStorage.getItem(CLICK_KEY) !== 'false';
-  const setClickEnabled = (f) => localStorage.setItem(CLICK_KEY, String(Boolean(f)));
-  const isVibrateEnabled = () => localStorage.getItem(VIB_KEY) !== 'false';
-  const setVibrateEnabled = (f) => localStorage.setItem(VIB_KEY, String(Boolean(f)));
+  const isClickEnabled = () => { try { return localStorage.getItem(CLICK_KEY) !== 'false'; } catch (e) { return true; } };
+  const setClickEnabled = (f) => { try { localStorage.setItem(CLICK_KEY, String(Boolean(f))); } catch (e) {} };
+  const isVibrateEnabled = () => { try { return localStorage.getItem(VIB_KEY) !== 'false'; } catch (e) { return true; } };
+  const setVibrateEnabled = (f) => { try { localStorage.setItem(VIB_KEY, String(Boolean(f))); } catch (e) {} };
 
   function vibrate(pattern) {
     if (!isVibrateEnabled()) return;
@@ -52,6 +52,9 @@ const P1Sound = (() => {
 
   function playSoftClick() {
     if (!isClickEnabled()) return;
+    const tNow = Date.now();
+    if (tNow - lastClickAt < 65) return; // Prevent double click sound
+    lastClickAt = tNow;
     const c = getCtx(); if (!c || !masterGain) return;
     const run = () => {
       const now = c.currentTime, osc = c.createOscillator(), g = c.createGain();
@@ -111,8 +114,11 @@ const P1Sound = (() => {
     stopAlert();
     const c = getCtx(); if (!c || !alertGain) return;
     showStopPill();
-    if (c.state === 'suspended') c.resume().then(() => startSiren(c)).catch(() => {});
-    else startSiren(c);
+    if (c.state === 'suspended') {
+      c.resume().then(() => startSiren(c)).catch(() => { hideStopPill(); });
+    } else {
+      startSiren(c);
+    }
     vibrate([350, 90, 350, 90, 450, 90, 450, 90, 500]);
   }
 
@@ -135,7 +141,8 @@ const P1Sound = (() => {
   document.addEventListener('pointerdown', () => getCtx(), { once: true });
   document.addEventListener('touchstart', () => getCtx(), { once: true });
   document.addEventListener('click', (e) => {
-    const btn = e.target && e.target.closest ? e.target.closest('button, .btn, .clay-btn, [role="button"]') : null;
+    const raw = e && e.target && e.target.nodeType === 1 ? e.target : (e && e.target && e.target.parentElement);
+    const btn = raw && raw.closest ? raw.closest('button, .btn, .clay-btn, [role="button"]') : null;
     if (!btn || btn.id === 'p1StopAlertBtn') return;
     playSoftClick();
   }, true);

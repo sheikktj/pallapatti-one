@@ -87,7 +87,7 @@ function updateQiblaAngleFromGPS() {}
       water: 'குடிநீர் / கேஸ்',
       noticeTitle: 'முகப்பு அறிவிப்பு பலகை',
       addNotice: '+ சேர்',
-      noticeBody: 'இஸ்லாமிய ஹிஜ்ரி காலண்டர், பண்டிகை நாட்கள், அன்றாட துஆக்கள், ஸகாத் கணிப்பான் & 15 3D பிரிவுகள்',
+      noticeBody: 'இஸ்லாமிய ஹிஜ்ரி காலண்டர், பண்டிகை நாட்கள், அன்றாட துஆக்கள், ஸகாத் கணிப்பான் & 18 3D பிரிவுகள்',
       todayBuses: 'இன்றைய பேருந்துகள்',
       viewAll: 'அனைத்தும் →',
       busesPageTitle: 'பேருந்து நேரங்கள்',
@@ -686,7 +686,7 @@ function updateQiblaAngleFromGPS() {}
 
   let state = loadState();
   let adminUnlocked = false;
-  const VALID_TABS = ['home', 'buses', 'directory', 'town', 'admin'];
+  const VALID_TABS = ['home', 'buses', 'directory', 'town'];
   let remoteBuses = null;
   let modalHistoryPushed = false;
   let hasHomeInHistory = false;
@@ -760,11 +760,16 @@ function updateQiblaAngleFromGPS() {}
 
   function parseBusTimeToMinutes(timeStr) {
     if (!timeStr) return 9999;
-    const m = String(timeStr).trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    const m = String(timeStr).trim().match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);
     if (!m) return 9999;
-    let h = parseInt(m[1], 10) % 12;
+    let h = parseInt(m[1], 10);
     const min = parseInt(m[2], 10);
-    if (m[3].toUpperCase() === 'PM') h += 12;
+    const ap = (m[3] || '').toUpperCase();
+    if (ap) {
+      h = h % 12;
+      if (ap === 'PM') h += 12;
+    }
+    if (h < 0 || h > 23 || min < 0 || min > 59) return 9999;
     return h * 60 + min;
   }
 
@@ -2223,11 +2228,19 @@ function updateQiblaAngleFromGPS() {}
         break;
       }
       case 'refresh': {
+        if (!navigator.onLine) {
+          showToast(state.lang === 'ta' ? '⚠️ இணைய இணைப்பு இல்லை' : '⚠️ You are offline');
+          break;
+        }
         const cleanUrl = window.location.href.split('#')[0].split('?')[0];
         window.location.href = cleanUrl + '?v=' + Date.now();
         break;
       }
       case 'clear-cache': {
+        if (!navigator.onLine) {
+          showToast(state.lang === 'ta' ? '⚠️ இணைய இணைப்பு இல்லை — ஆன்லைனில் வந்ததும் Cache நீக்கவும்' : '⚠️ Offline — connect to internet first');
+          break;
+        }
         showToast(t('cacheCleared'));
         const tasks = [];
         if ('caches' in window) {
@@ -2267,14 +2280,27 @@ function updateQiblaAngleFromGPS() {}
         break;
       }
       case 'copy-url': {
+        const fbCopy = function () {
+          try {
+            const taEl = document.createElement('textarea');
+            taEl.value = LIVE_URL;
+            taEl.setAttribute('readonly', '');
+            taEl.style.cssText = 'position:fixed;top:-9999px;opacity:0;';
+            document.body.appendChild(taEl);
+            taEl.select();
+            document.execCommand('copy');
+            taEl.remove();
+            showToast(t('copied'));
+          } catch (err) {
+            showToast(LIVE_URL);
+          }
+        };
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(LIVE_URL).then(function () {
             showToast(t('copied'));
-          }).catch(function () {
-            showToast(LIVE_URL);
-          });
+          }).catch(fbCopy);
         } else {
-          showToast(LIVE_URL);
+          fbCopy();
         }
         break;
       }
@@ -2579,7 +2605,7 @@ function updateQiblaAngleFromGPS() {}
             '<div style="margin:10px auto 0 auto;display:inline-block;background:linear-gradient(145deg,#fde082,#f2bf49);color:#3b2d0a;box-shadow:inset 2px 2px 5px rgba(255,255,255,0.65),0 5px 12px rgba(0,0,0,0.16);font-weight:800;padding:6px 14px;border-radius:999px;">⏰ ' + escapeHtml(bus.time) + '</div>' +
           '</div>' +
           '<div style="display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap;">' +
-            '<button class="btn-sm primary" type="button" data-action="print-a4">🖨️ A4 Print</button>' +
+            
             '<a class="btn-sm wa" href="https://wa.me/?text=' + waMsg + '" target="_blank" rel="noopener">💬 ' + escapeHtml(t('shareWa')) + '</a>' +
           '</div>'
         );
@@ -2812,7 +2838,8 @@ function updateQiblaAngleFromGPS() {}
 
   function bindEvents() {
     document.addEventListener('click', function (e) {
-      const target = e.target.closest('[data-action], [data-tile], .nav-btn');
+      const rawEl = e.target && e.target.nodeType === 1 ? e.target : (e.target && e.target.parentElement);
+      const target = rawEl && rawEl.closest ? rawEl.closest('[data-action], [data-tile], .nav-btn') : null;
       if (!target) {
         if (e.target && e.target.id === 'modalBackdrop') {
           closeModal();
@@ -2847,6 +2874,8 @@ function updateQiblaAngleFromGPS() {}
       } else if (e.target.id === 'dirSearchInput') {
         state.dirSearch = e.target.value;
         renderDirectory();
+      } else if (e.target.id === 'quickSearchInput') {
+        renderQuickSearchResults(e.target.value);
       } else if (e.target.id === 'zCash' || e.target.id === 'zGold' || e.target.id === 'zStock' || e.target.id === 'zDebt') {
         updateZakat();
       }

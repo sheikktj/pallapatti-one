@@ -1,7 +1,7 @@
 {
   "name": "Pallapatti One v1.10.1 PRO",
   "short_name": "Pallapatti One",
-  "description": "Pallapatti Town Portal - 3D Clay v15: Notice Board Below Search w/ Auto Bottom-to-Top Ticker, Report Center, Qibla Kaaba Compass, Hijri Calendar, Bus Auto-Sync & Back Button Fix (639205 / 639207)",
+  "description": "பள்ளப்பட்டி ஒன் (நம்ம ஊர் நம்ம ஆப்) — 382 பேருந்து நேரங்கள், 18 3D Clay ஊர் சேவைகள், குர்ஆன் & ஹதீஸ், ஹிஜ்ரி காலண்டர் & அவசர SOS (639205 / 639207)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

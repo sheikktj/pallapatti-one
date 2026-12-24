@@ -2263,3 +2263,9 @@ body[data-theme="dark"] #p1LeadHint,
 html[data-theme="dark"] #p1LeadHint {
   color: #cbd5e1 !important;
 }
+
+/* u31: Hide Notice Add (+ சேர்) & A4 Print buttons in User-Only Edition */
+#addNoticeBtn,
+[data-action="print-a4"] {
+  display: none !important;
+}
