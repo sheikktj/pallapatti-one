@@ -1444,8 +1444,40 @@ function updateQiblaAngleFromGPS() {}
         return { id: c.id, label: prefix + (isTa ? (c.nameTa || c.nameEn) : (c.nameEn || c.nameTa)) };
       });
     };
+    const extraSvcCache = (function () {
+      try {
+        const raw = JSON.parse(localStorage.getItem('p1_extra_services_v1') || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch (e) { return {}; }
+    })();
+    const extraItems = function (key) {
+      const list = Array.isArray(extraSvcCache[key]) ? extraSvcCache[key] : [];
+      return list.map(function (it, idx) {
+        const nm = isTa
+          ? (it.nameTa || it.name || it.nameEn || '-')
+          : (it.nameEn || it.name || it.nameTa || '-');
+        const area = isTa
+          ? (it.areaTa || it.area || it.areaEn || '')
+          : (it.areaEn || it.area || it.areaTa || '');
+        return {
+          id: String(it.id || (key + '-' + idx)),
+          label: area ? (nm + ' (' + area + ')') : nm
+        };
+      });
+    };
+    const advocateItems = (function () {
+      const merged = extraItems('advocates').concat(dirItems('legal'));
+      const seen = {};
+      return merged.filter(function (x) {
+        if (!x || !x.id || seen[x.id]) return false;
+        seen[x.id] = true;
+        return true;
+      });
+    })();
+
     const toolItems = isTa
       ? [
+          { id: 'tool-quran-hadith', label: 'குர்ஆன் & ஹதீஸ்' },
           { id: 'tool-hijri', label: 'இஸ்லாமிய காலண்டர் (ஹிஜ்ரி)' },
           { id: 'tool-fest', label: 'பண்டிகை நாட்கள்' },
           { id: 'tool-prayer', label: 'தொழுகை நேரங்கள்' },
@@ -1454,6 +1486,7 @@ function updateQiblaAngleFromGPS() {}
           { id: 'tool-zakat', label: 'ஸகாத் கணிப்பான்' }
         ]
       : [
+          { id: 'tool-quran-hadith', label: 'Quran & Hadith' },
           { id: 'tool-hijri', label: 'Islamic Calendar (Hijri)' },
           { id: 'tool-fest', label: 'Islamic Festivals' },
           { id: 'tool-prayer', label: 'Prayer Times' },
@@ -1478,7 +1511,12 @@ function updateQiblaAngleFromGPS() {}
       { key: 'water', icon: '💧', label: t('water'), items: dirItems('water').concat([otherItem]) },
       { key: 'jobs', icon: '💼', label: t('jobs'), items: jobItems.concat([otherItem]) },
       { key: 'assocs', icon: '🤝', label: t('assocs'), items: dirItems('assocs').concat([otherItem]) },
-      { key: 'legal', icon: '⚖️', label: t('legal'), items: dirItems('legal').concat([otherItem]) },
+      { key: 'cooks', icon: '👨‍🍳', label: isTa ? 'சமையல்காரர்கள்' : 'Cooks', items: extraItems('cooks').concat([otherItem]) },
+      { key: 'halls', icon: '🏛️', label: isTa ? 'திருமண மண்டபங்கள்' : 'Marriage Halls', items: extraItems('halls').concat([otherItem]) },
+      { key: 'decor', icon: '🎉', label: isTa ? 'அலங்காரம் / கேட்டரிங்' : 'Decor / Catering', items: extraItems('decor').concat([otherItem]) },
+      { key: 'teachers', icon: '👨‍🏫', label: isTa ? 'ஆசிரியர்கள்' : 'Teachers', items: extraItems('teachers').concat([otherItem]) },
+      { key: 'advocates', icon: '⚖️', label: isTa ? 'வழக்கறிஞர்கள்' : 'Advocates', items: advocateItems.concat([otherItem]) },
+      { key: 'tuition', icon: '📚', label: isTa ? 'டியூஷன் / கோச்சிங்' : 'Tuition / Coaching', items: extraItems('tuition').concat([otherItem]) },
       { key: 'tools', icon: '🧭', label: t('tools'), items: toolItems.concat([otherItem]) }
     ];
   }
