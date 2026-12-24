@@ -10,7 +10,7 @@
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const AURORA_KEY = 'p1_soft_aurora_v1';
   const EXTRA_SVC_CACHE_KEY = 'p1_extra_services_v1';
-  const APP_BUILD_VERSION = 'clay-v15-u36';
+  const APP_BUILD_VERSION = 'clay-v15-u37';
   const HIJRI_ADJ_KEY = 'p1_hijri_adj_v1';
   const INSTALLED_FLAG_KEY = 'p1_pwa_installed_v1';
   const UPD_CHIME_KEY = 'p1_upd_chime_ver_v1';
@@ -472,13 +472,11 @@
         });
         if (Array.isArray(data.services)) {
           ['teachers', 'advocates', 'tuition'].forEach(k => {
-            if (!Array.isArray(data[k])) {
-              const matched = data.services.filter(s => {
-                const c = String(s.category || '').toLowerCase();
-                return c === k || (k === 'advocates' && c === 'legal');
-              });
-              if (matched.length) extraSvcData[k] = matched;
-            }
+            const matched = data.services.filter(s => {
+              const c = String(s.category || '').toLowerCase();
+              return c === k || (k === 'advocates' && c === 'legal');
+            });
+            if (matched.length) extraSvcData[k] = matched;
           });
         }
         try { localStorage.setItem(EXTRA_SVC_CACHE_KEY, JSON.stringify(extraSvcData)); } catch (e) {}
@@ -488,6 +486,24 @@
       if (typeof window.p1SyncLiveCatalog === 'function') {
         window.p1SyncLiveCatalog(data);
       }
+      try {
+        const devKey = 'p1_anon_dev_id_v1';
+        const pingDayKey = 'p1_last_usage_ping_day_v1';
+        const todayStr = new Date().toISOString().slice(0, 10);
+        if (localStorage.getItem(pingDayKey) !== todayStr) {
+          let devId = localStorage.getItem(devKey) || '';
+          if (!devId) {
+            devId = 'dev-' + Math.random().toString(36).slice(2, 10) + '-' + Date.now().toString(36);
+            localStorage.setItem(devKey, devId);
+          }
+          localStorage.setItem(pingDayKey, todayStr);
+          fetch(LIVE_API_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'ping_usage', deviceId: devId })
+          }).catch(() => {});
+        }
+      } catch (e) {}
+
       const notices = Array.isArray(data.notices) ? data.notices : [];
       if (!notices.length) {
         const oldBar = document.getElementById('p1LiveNoticeBar');

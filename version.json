@@ -1,6 +1,6 @@
 {
-  "version": "clay-v15-u36",
+  "version": "clay-v15-u37",
   "updatedAt": "2026-12-24",
-  "notesTa": "Report / Update Info படிவத்தில் அனைத்து 21 ஊர் சேவைகளும் (+ குர்ஆன் & ஹதீஸ்) சேர்க்கப்பட்டன",
-  "notesEn": "Added all 21 Town Services (+ Quran & Hadith) to Report / Update Info modal"
+  "notesTa": "Admin-இல் 20 சேவைகள் + 3D Clay பயனர் எண்ணிக்கை Graph இணைக்கப்பட்டது",
+  "notesEn": "Added 20 service categories + 3D Clay user usage graph in Admin App"
 }
