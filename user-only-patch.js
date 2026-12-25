@@ -10,7 +10,7 @@
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const AURORA_KEY = 'p1_soft_aurora_v1';
   const EXTRA_SVC_CACHE_KEY = 'p1_extra_services_v1';
-  const APP_BUILD_VERSION = 'clay-v15-u38';
+  const APP_BUILD_VERSION = 'clay-v15-u39';
   const HIJRI_ADJ_KEY = 'p1_hijri_adj_v1';
   const INSTALLED_FLAG_KEY = 'p1_pwa_installed_v1';
   const UPD_CHIME_KEY = 'p1_upd_chime_ver_v1';
@@ -97,7 +97,7 @@
     }
   });
 
-  window.addEventListener('online', () => checkForAppUpdate(false));
+  window.addEventListener('online', () => { flushPendingReports(); syncLiveNotices(); checkForAppUpdate(false); });
 
   function updateWakeLockNote() {
     const el = document.getElementById('p1WakeLockNote');
@@ -492,23 +492,29 @@
     return false;
   }
 
+  let isFlushingReports = false;
   async function flushPendingReports() {
-    if (!LIVE_API_URL) return;
+    if (!LIVE_API_URL || isFlushingReports) return;
     let list = [];
     try {
       const parsed = JSON.parse(localStorage.getItem(PENDING_REPORTS_KEY) || '[]');
       list = Array.isArray(parsed) ? parsed : [];
     } catch (e) { return; }
     if (!list.length) return;
-    const remaining = [];
-    for (const item of list) {
-      const ok = await postReportPayload(item, false);
-      if (!ok) remaining.push(item);
-    }
+    isFlushingReports = true;
     try {
-      if (remaining.length) localStorage.setItem(PENDING_REPORTS_KEY, JSON.stringify(remaining));
-      else localStorage.removeItem(PENDING_REPORTS_KEY);
-    } catch (e) {}
+      const remaining = [];
+      for (const item of list) {
+        const ok = await postReportPayload(item, false);
+        if (!ok) remaining.push(item);
+      }
+      try {
+        if (remaining.length) localStorage.setItem(PENDING_REPORTS_KEY, JSON.stringify(remaining));
+        else localStorage.removeItem(PENDING_REPORTS_KEY);
+      } catch (e) {}
+    } finally {
+      isFlushingReports = false;
+    }
   }
 
   window.p1SubmitReportToAdmin = function (rec) {
@@ -527,16 +533,23 @@
     return postReportPayload(payload, true);
   };
 
+  let isSyncingLive = false;
+  let isPingingUsage = false;
   async function syncLiveNotices() {
-    if (!LIVE_API_URL) return;
+    if (!LIVE_API_URL || isSyncingLive) return;
+    isSyncingLive = true;
     flushPendingReports();
     try {
       const res = await fetch(LIVE_API_URL + '?action=all&t=' + Date.now());
       if (!res.ok) return;
       const data = await res.json();
       if (data.settings) {
-        if (data.settings.report_whatsapp) {
-          try { localStorage.setItem('p1_live_wa_v1', String(data.settings.report_whatsapp)); } catch (e) {}
+        if (data.settings.report_whatsapp !== undefined) {
+          const waClean = String(data.settings.report_whatsapp || '').replace(/\D/g, '');
+          try {
+            if (waClean) localStorage.setItem('p1_live_wa_v1', waClean);
+            else localStorage.removeItem('p1_live_wa_v1');
+          } catch (e) {}
         }
         if (data.settings.whatsapp_group_url !== undefined) {
           const gUrl = String(data.settings.whatsapp_group_url || '').trim();
@@ -572,18 +585,23 @@
       try {
         const devKey = 'p1_anon_dev_id_v1';
         const pingDayKey = 'p1_last_usage_ping_day_v1';
-        const todayStr = new Date().toISOString().slice(0, 10);
-        if (localStorage.getItem(pingDayKey) !== todayStr) {
+        const nowD = new Date();
+        const todayStr = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`;
+        if (!isPingingUsage && localStorage.getItem(pingDayKey) !== todayStr) {
+          isPingingUsage = true;
           let devId = localStorage.getItem(devKey) || '';
           if (!devId) {
             devId = 'dev-' + Math.random().toString(36).slice(2, 10) + '-' + Date.now().toString(36);
             localStorage.setItem(devKey, devId);
           }
-          localStorage.setItem(pingDayKey, todayStr);
           fetch(LIVE_API_URL, {
             method: 'POST',
             body: JSON.stringify({ action: 'ping_usage', deviceId: devId })
-          }).catch(() => {});
+          }).then(r => {
+            if (r && r.ok) {
+              try { localStorage.setItem(pingDayKey, todayStr); } catch (e) {}
+            }
+          }).catch(() => {}).finally(() => { isPingingUsage = false; });
         }
       } catch (e) {}
 
@@ -594,7 +612,9 @@
         return;
       }
       const latest = notices[notices.length - 1];
-      const msg = (latest.titleTa || latest.titleEn || latest.message || latest.text || '').trim();
+      const msg = (isTamilMode()
+        ? (latest.titleTa || latest.titleEn || latest.message || latest.text || '')
+        : (latest.titleEn || latest.titleTa || latest.message || latest.text || '')).trim();
       const ts = (latest.info || '').trim();
       if (!msg) return;
       renderLiveNoticeBanner(msg, ts);
@@ -602,13 +622,16 @@
       const seen = localStorage.getItem(SEEN_NOTICE_KEY) || '';
       if (seen !== msg) {
         localStorage.setItem(SEEN_NOTICE_KEY, msg);
-        const isUrgent = /(urgent|emergency|alert|அவசர|முக்கிய)/i.test(msg);
+        const isUrgent = Boolean(latest.urgent) || /(urgent|emergency|alert|அவசர|முக்கிய)/i.test(msg);
         if (window.P1Sound) {
           if (isUrgent) window.P1Sound.playAlert();
           else window.P1Sound.playNotification();
         }
       }
     } catch (e) {}
+    finally {
+      isSyncingLive = false;
+    }
   }
 
   // Schedule bus alert (5 / 10 / 15 min before departure) — NO immediate siren on set
@@ -1067,35 +1090,27 @@
     });
 
     document.getElementById('p1RepSheetBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('p1RepSheetBtn');
       const title = (document.getElementById('p1RepTitle').value || '').trim();
       const detail = (document.getElementById('p1RepDetail').value || '').trim();
       if (!title && !detail) {
         showToast(tr().toastEnterRep, true);
         return;
       }
-      if (!LIVE_API_URL) return;
+      if (!LIVE_API_URL || (btn && btn.disabled)) return;
+      if (btn) btn.disabled = true;
       try {
-        const res = await fetch(LIVE_API_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'report',
-            catLabel: 'User Settings Report',
-            itemLabel: title || '-',
-            reasonLabel: detail || '-',
-            reporter: 'User App'
-          })
-        });
-        const out = await res.json();
-        if (out && out.ok) {
-          document.getElementById('p1RepTitle').value = '';
-          document.getElementById('p1RepDetail').value = '';
-          if (window.P1Sound) window.P1Sound.playNotification();
-          showToast(tr().toastRepSent);
-        } else {
-          showToast(tr().toastRepFail, true);
-        }
-      } catch (e) {
-        showToast(tr().toastRepFail, true);
+        const ok = await postReportPayload({
+          catLabel: 'User Settings Report',
+          itemLabel: title || '-',
+          reasonLabel: detail || '-',
+          reporter: 'User App'
+        }, true);
+        document.getElementById('p1RepTitle').value = '';
+        document.getElementById('p1RepDetail').value = '';
+        showToast(ok ? tr().toastRepSent : (isTamilMode() ? '📶 இணையம் வந்தவுடன் Admin-க்கு அனுப்பப்படும்' : '📶 Queued for Admin when online'));
+      } finally {
+        if (btn) btn.disabled = false;
       }
     });
 
@@ -1108,7 +1123,7 @@
       }
       if (LIVE_API_URL) {
         postReportPayload({
-          catLabel: 'User Settings Report (WA)',
+          catLabel: 'User Settings Report',
           itemLabel: title || '-',
           reasonLabel: detail || '-',
           reporter: 'User App'
@@ -2188,17 +2203,18 @@
           catLabel: `New Listing: ${meta.en}`,
           itemLabel: `${name} (${phone || '-'})`,
           reasonLabel: area || '-',
-          reporter: 'User App (WA)'
+          reporter: 'User App'
         }, true);
       }
       const msg = `Pallapatti One புதிய சேவை பதிவு (${meta.ta} / ${meta.en}):\nபெயர்: ${name}\nபோன்: ${phone || '-'}\nவிவரம்/பகுதி: ${area || '-'}`;
-      const num = (localStorage.getItem('p1_live_wa_v1') || REPORT_WHATSAPP || '').replace(/\D/g, '');
+      const num = getAdminWaNumber();
       const waUrl = num ? `https://wa.me/${num}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
       window.open(waUrl, '_blank');
     });
 
     document.getElementById('p1EsvcAddSheetBtn').addEventListener('click', async () => {
-      if (!activeExtraSvcKey || !LIVE_API_URL) return;
+      const btn = document.getElementById('p1EsvcAddSheetBtn');
+      if (!activeExtraSvcKey || !LIVE_API_URL || (btn && btn.disabled)) return;
       const meta = EXTRA_SVC_META[activeExtraSvcKey];
       const name = (document.getElementById('p1EsvcAddName').value || '').trim();
       const phone = (document.getElementById('p1EsvcAddPhone').value || '').trim();
@@ -2207,29 +2223,20 @@
         showToast(isTamilMode() ? 'பெயரை உள்ளிடவும்' : 'Please enter name', true);
         return;
       }
+      if (btn) btn.disabled = true;
       try {
-        const res = await fetch(LIVE_API_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'report',
-            catLabel: `New Listing: ${meta.en}`,
-            itemLabel: `${name} (${phone || '-'})`,
-            reasonLabel: area || '-',
-            reporter: 'User App'
-          })
-        });
-        const out = await res.json();
-        if (out && out.ok) {
-          document.getElementById('p1EsvcAddName').value = '';
-          document.getElementById('p1EsvcAddPhone').value = '';
-          document.getElementById('p1EsvcAddArea').value = '';
-          if (window.P1Sound) window.P1Sound.playNotification();
-          showToast(tr().toastRepSent);
-        } else {
-          showToast(tr().toastRepFail, true);
-        }
-      } catch (e) {
-        showToast(tr().toastRepFail, true);
+        const ok = await postReportPayload({
+          catLabel: `New Listing: ${meta.en}`,
+          itemLabel: `${name} (${phone || '-'})`,
+          reasonLabel: area || '-',
+          reporter: 'User App'
+        }, true);
+        document.getElementById('p1EsvcAddName').value = '';
+        document.getElementById('p1EsvcAddPhone').value = '';
+        document.getElementById('p1EsvcAddArea').value = '';
+        showToast(ok ? tr().toastRepSent : (isTamilMode() ? '📶 இணையம் வந்தவுடன் Admin-க்கு அனுப்பப்படும்' : '📶 Queued for Admin when online'));
+      } finally {
+        if (btn) btn.disabled = false;
       }
     });
   }

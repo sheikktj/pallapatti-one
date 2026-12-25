@@ -1,6 +1,6 @@
 {
-  "version": "clay-v15-u38",
-  "updatedAt": "2026-12-24",
-  "notesTa": "அனைத்து 21 சேவை புகார்களும் (Report / Update Info + WhatsApp) நேரடியாக P1 Admin ஆப்பிற்கு வரும்படி இணைக்கப்பட்டது",
-  "notesEn": "All 21 service reports (Report/Update Info + WhatsApp) now sync directly to P1 Admin App with offline retry queue"
+  "version": "clay-v15-u39",
+  "updatedAt": "2026-12-25",
+  "notesTa": "முழு பிழைத்திருத்தம் (u39): 21 சேவைகள், அனைத்து புகார்கள் நேரடி Admin Sync, ஆஃப்லைன் Queue, துல்லியமான தினசரி பயன்பாட்டுப் பதிவு",
+  "notesEn": "Full audited release (u39): 21 services, unified direct Admin report sync, offline queue, accurate daily usage analytics"
 }
