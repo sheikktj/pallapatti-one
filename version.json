@@ -1,6 +1,6 @@
 {
-  "version": "clay-v15-u39",
+  "version": "clay-v15-u40",
   "updatedAt": "2026-12-25",
-  "notesTa": "முழு பிழைத்திருத்தம் (u39): 21 சேவைகள், அனைத்து புகார்கள் நேரடி Admin Sync, ஆஃப்லைன் Queue, துல்லியமான தினசரி பயன்பாட்டுப் பதிவு",
-  "notesEn": "Full audited release (u39): 21 services, unified direct Admin report sync, offline queue, accurate daily usage analytics"
+  "notesTa": "இலவச Android APK ஆதரவு + iPhone (iOS) முழுத் திரை ஆப் & Safe-Area அப்டேட் (u40)",
+  "notesEn": "Free Android APK WebView bridge + iPhone (iOS) fullscreen PWA, Safe-Area & Safari Install Guide (u40)"
 }

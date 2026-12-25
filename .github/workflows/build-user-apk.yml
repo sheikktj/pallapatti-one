@@ -1,0 +1,55 @@
+name: Build Pallapatti One User APK
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android-app/**'
+      - '.github/workflows/build-user-apk.yml'
+      - 'logo.png'
+      - 'logo-192.png'
+  workflow_dispatch:
+
+jobs:
+  build-user-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Copy real Pallapatti One Logo as APK Icon
+        run: |
+          mkdir -p android-app/app/src/main/res/mipmap-xxxhdpi
+          if [ -f logo-192.png ]; then
+            cp -f logo-192.png android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          elif [ -f logo.png ]; then
+            cp -f logo.png android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug User APK
+        working-directory: android-app
+        run: gradle assembleDebug --no-daemon
+
+      - name: Rename APK cleanly
+        run: |
+          mkdir -p apk-out
+          cp android-app/app/build/outputs/apk/debug/app-debug.apk apk-out/PallapattiOne-User.apk
+
+      - name: Upload PallapattiOne-User-APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PallapattiOne-User-APK
+          path: apk-out/PallapattiOne-User.apk
+          retention-days: 90

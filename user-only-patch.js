@@ -10,7 +10,7 @@
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const AURORA_KEY = 'p1_soft_aurora_v1';
   const EXTRA_SVC_CACHE_KEY = 'p1_extra_services_v1';
-  const APP_BUILD_VERSION = 'clay-v15-u39';
+  const APP_BUILD_VERSION = 'clay-v15-u40';
   const HIJRI_ADJ_KEY = 'p1_hijri_adj_v1';
   const INSTALLED_FLAG_KEY = 'p1_pwa_installed_v1';
   const UPD_CHIME_KEY = 'p1_upd_chime_ver_v1';
@@ -29,7 +29,26 @@
   let lastBackAt = 0;
   let backGuardReady = false;
 
+  function isIosDevice() {
+    const ua = navigator.userAgent || '';
+    return /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  function isIosSafari() {
+    const ua = navigator.userAgent || '';
+    return isIosDevice() && /Safari/i.test(ua) && !/CriOS|FxiOS|OPiOS|EdgiOS|GSA|FBAN|FBAV|Instagram|WhatsApp/i.test(ua);
+  }
+
+  function isAndroidApkWebView() {
+    const ua = navigator.userAgent || '';
+    return Boolean(window.P1UserAPK) || /PallapattiOneUserAPK/i.test(ua);
+  }
+
   function isAppInstalled() {
+    if (isAndroidApkWebView()) {
+      try { localStorage.setItem(INSTALLED_FLAG_KEY, '1'); } catch (e) {}
+      return true;
+    }
     const standalone =
       window.matchMedia('(display-mode: standalone)').matches ||
       window.matchMedia('(display-mode: fullscreen)').matches ||
@@ -41,6 +60,8 @@
       return true;
     }
     if (deferredInstallPrompt) return false;
+    // On iOS browser, don't permanently hide guide unless actually launched in standalone
+    if (isIosDevice()) return false;
     try {
       return localStorage.getItem(INSTALLED_FLAG_KEY) === '1';
     } catch (e) {
@@ -1395,6 +1416,42 @@
     try { history.pushState({ p1Guard: true }, ''); } catch (e) {}
   });
 
+  // Native Android User APK Hardware Back Bridge
+  window.p1UserHandleBack = function () {
+    const appModal = document.getElementById('modalBackdrop');
+    if (appModal && appModal.classList.contains('open')) {
+      const closeBtn = appModal.querySelector('[data-action="close-modal"], .modal-close');
+      if (closeBtn) closeBtn.click();
+      else appModal.classList.remove('open');
+      return 'handled';
+    }
+    const alarmModal = document.getElementById('p1AlarmModal');
+    if (alarmModal) {
+      if (window.P1Sound) window.P1Sound.stopAlert();
+      alarmModal.remove();
+      return 'handled';
+    }
+    const instModal = document.getElementById('p1InstallGuideModal');
+    if (instModal) { instModal.remove(); return 'handled'; }
+    const helpModal = document.getElementById('p1NotifHelpModal');
+    if (helpModal) { helpModal.remove(); return 'handled'; }
+    const islView = document.getElementById('p1IslamicReaderView');
+    if (islView && islView.classList.contains('open')) { closeIslamicReader(); return 'handled'; }
+    const extraView = document.getElementById('p1ExtraSvcView');
+    if (extraView && extraView.classList.contains('open')) { closeExtraServiceView(); return 'handled'; }
+    const view = document.getElementById('p1SettingsView');
+    if (view && view.classList.contains('open')) { closeSettings(true); return 'handled'; }
+    if (!isOnHomeTab()) {
+      const homeBtn = findBottomNavHomeBtn();
+      if (homeBtn) { homeBtn.click(); return 'handled'; }
+    }
+    const now = Date.now();
+    if (now - lastBackAt < 2200) return 'exit';
+    lastBackAt = now;
+    showToast(tr().toastExitHint);
+    return 'handled';
+  };
+
   function updateSettingsNavLabel() {
     const lbl = document.querySelector('#p1SettingsNavBtn .p1-set-lbl');
     if (!lbl) return;
@@ -1497,22 +1554,79 @@
     const old = document.getElementById('p1InstallGuideModal');
     if (old) old.remove();
     const ta = isTamilMode();
+    const ios = isIosDevice();
+    const iosSaf = isIosSafari();
+
+    let headerTitle = ta ? '📲 இன்ஸ்டால் ஆப் (Install App)' : '📲 Install Pallapatti One';
+    let bodyContent = '';
+
+    if (ios && iosSaf) {
+      headerTitle = ta ? '🍎 iPhone-இல் ஆப் நிறுவுக (இலவசம்)' : '🍎 Install on iPhone (Free)';
+      bodyContent = ta
+        ? `<div class="p1-ios-steps">
+             <div class="p1-ios-step-row"><span class="p1-ios-step-num">1</span><span>Safari கீழ்பகுதியில் உள்ள <strong>Share (⬆️)</strong> பொத்தானைத் தட்டவும்.</span></div>
+             <div class="p1-ios-step-row"><span class="p1-ios-step-num">2</span><span>கீழே நகர்த்தி <strong>➕ Add to Home Screen</strong> என்பதைத் தேர்ந்தெடுக்கவும்.</span></div>
+             <div class="p1-ios-step-row"><span class="p1-ios-step-num">3</span><span>மேல் வலதுபுறம் <strong>Add</strong> தட்டவும் — உங்கள் iPhone முகப்பில் முழுத் திரை ஆப் ஐகான் உருவாகும்!</span></div>
+           </div>`
+        : `<div class="p1-ios-steps">
+             <div class="p1-ios-step-row"><span class="p1-ios-step-num">1</span><span>Tap the <strong>Share (⬆️)</strong> button at the bottom of Safari.</span></div>
+             <div class="p1-ios-step-row"><span class="p1-ios-step-num">2</span><span>Scroll down and select <strong>➕ Add to Home Screen</strong>.</span></div>
+             <div class="p1-ios-step-row"><span class="p1-ios-step-num">3</span><span>Tap <strong>Add</strong> at top-right — Pallapatti One will open as a full-screen iPhone App!</span></div>
+           </div>`;
+    } else if (ios && !iosSaf) {
+      headerTitle = ta ? '🍎 iPhone-இல் Safari வழியாக நிறுவுக' : '🍎 Open in Safari to Install';
+      bodyContent = ta
+        ? `<div class="p1-ios-steps">
+             <div class="p1-ios-step-row"><span class="p1-ios-step-num">1</span><span>கீழே உள்ள பொத்தானைத் தட்டி லிங்க்கை <strong>Copy</strong> செய்யவும்.</span></div>
+             <div class="p1-ios-step-row"><span class="p1-ios-step-num">2</span><span>உங்கள் iPhone-இல் <strong>Safari</strong> உலாவியில் இந்த லிங்க்கைத் திறக்கவும்.</span></div>
+             <div class="p1-ios-step-row"><span class="p1-ios-step-num">3</span><span>பிறகு <strong>Share (⬆️) → ➕ Add to Home Screen → Add</strong> தட்டினால் இலவச iPhone ஆப் தயார்!</span></div>
+           </div>
+           <button id="p1CopyIosLinkBtn" type="button" style="width:100%;padding:10px;border:none;border-radius:14px;background:linear-gradient(135deg,#3b82f6,#6366f1);color:#fff;font-size:13.5px;font-weight:800;cursor:pointer;margin-bottom:8px;">📋 லிங்க் காப்பி செய் (Safari-க்கு)</button>`
+        : `<div class="p1-ios-steps">
+             <div class="p1-ios-step-row"><span class="p1-ios-step-num">1</span><span>Tap the button below to <strong>Copy Link</strong>.</span></div>
+             <div class="p1-ios-step-row"><span class="p1-ios-step-num">2</span><span>Open this link in <strong>Apple Safari</strong> on your iPhone.</span></div>
+             <div class="p1-ios-step-row"><span class="p1-ios-step-num">3</span><span>Tap <strong>Share (⬆️) → ➕ Add to Home Screen → Add</strong> for a free full-screen iPhone App!</span></div>
+           </div>
+           <button id="p1CopyIosLinkBtn" type="button" style="width:100%;padding:10px;border:none;border-radius:14px;background:linear-gradient(135deg,#3b82f6,#6366f1);color:#fff;font-size:13.5px;font-weight:800;cursor:pointer;margin-bottom:8px;">📋 Copy Link for Safari</button>`;
+    } else {
+      bodyContent = `<div style="font-size:13px;line-height:1.55;text-align:left;background:#f0fdfa;border:1px solid #99f6e4;border-radius:14px;padding:11px 12px;margin-bottom:14px;">
+          ${ta
+            ? '1. Chrome மேல் வலது மூலையில் உள்ள <strong>⋮ (மூன்று புள்ளி)</strong> மெனுவைத் தட்டவும்.<br>2. <strong>"Install app"</strong> அல்லது <strong>"Add to Home screen"</strong> என்பதைத் தேர்ந்தெடுக்கவும்.<br>3. <strong>Install</strong> அழுத்தியதும் உங்கள் மொபைல் திரையில் ஆப் ஐகான் சேரும்.'
+            : '1. Tap the <strong>⋮ (3-dots menu)</strong> at the top-right corner of Chrome.<br>2. Select <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.<br>3. Tap <strong>Install</strong> to add the app icon to your phone.'}
+        </div>`;
+    }
+
     const wrap = document.createElement('div');
     wrap.id = 'p1InstallGuideModal';
     wrap.style.cssText = 'position:fixed;inset:0;z-index:100007;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:16px;';
     wrap.innerHTML = `
-      <div style="background:#fff;border:2px solid #0f766e;border-radius:24px;max-width:360px;width:100%;padding:20px;color:#0f172a;text-align:center;box-shadow:0 16px 40px rgba(15,23,42,.35);">
+      <div style="background:#fff;border:2px solid ${ios ? '#3b82f6' : '#0f766e'};border-radius:24px;max-width:360px;width:100%;padding:20px;color:#0f172a;text-align:center;box-shadow:0 16px 40px rgba(15,23,42,.35);">
         <img src="./logo.png" alt="Pallapatti One" style="width:58px;height:58px;border-radius:16px;object-fit:cover;margin-bottom:8px;box-shadow:0 4px 12px rgba(0,0,0,.18);" />
-        <div style="font-size:16px;font-weight:800;color:#0f766e;margin-bottom:8px;">${ta ? '📲 இன்ஸ்டால் ஆப் (Install App)' : '📲 Install Pallapatti One'}</div>
-        <div style="font-size:13px;line-height:1.55;text-align:left;background:#f0fdfa;border:1px solid #99f6e4;border-radius:14px;padding:11px 12px;margin-bottom:14px;">
-          ${ta
-            ? '1. Chrome மேல் வலது மூலையில் உள்ள <strong>⋮ (மூன்று புள்ளி)</strong> மெனுவைத் தட்டவும்.<br>2. <strong>"Install app"</strong> அல்லது <strong>"Add to Home screen"</strong> என்பதைத் தேர்ந்தெடுக்கவும்.<br>3. <strong>Install</strong> அழுத்தியதும் உங்கள் மொபைல் திரையில் ஆப் ஐகான் சேரும்.'
-            : '1. Tap the <strong>⋮ (3-dots menu)</strong> at the top-right corner of Chrome.<br>2. Select <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.<br>3. Tap <strong>Install</strong> to add the app icon to your phone.'}
-        </div>
+        <div style="font-size:16px;font-weight:800;color:${ios ? '#1d4ed8' : '#0f766e'};margin-bottom:10px;">${headerTitle}</div>
+        ${bodyContent}
         <button id="p1CloseInstallGuideBtn" type="button" style="width:100%;padding:11px;border:none;border-radius:14px;background:linear-gradient(135deg,#14b8a6,#0f766e);color:#fff;font-size:14px;font-weight:800;cursor:pointer;">${ta ? 'புரிந்தது (Close)' : 'Got it (Close)'}</button>
       </div>
     `;
     document.body.appendChild(wrap);
+    const cpBtn = document.getElementById('p1CopyIosLinkBtn');
+    if (cpBtn) {
+      cpBtn.addEventListener('click', () => {
+        const url = APP_URL;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => showToast(ta ? '✅ லிங்க் காப்பி ஆனது — Safari-இல் ஒட்டவும்!' : '✅ Link copied — paste in Safari!')).catch(() => {});
+        } else {
+          try {
+            const inp = document.createElement('input');
+            inp.value = url;
+            document.body.appendChild(inp);
+            inp.select();
+            document.execCommand('copy');
+            inp.remove();
+            showToast(ta ? '✅ லிங்க் காப்பி ஆனது — Safari-இல் ஒட்டவும்!' : '✅ Link copied — paste in Safari!');
+          } catch (e) {}
+        }
+      });
+    }
     document.getElementById('p1CloseInstallGuideBtn').addEventListener('click', () => wrap.remove());
     wrap.addEventListener('click', (ev) => { if (ev.target === wrap) wrap.remove(); });
   }
@@ -1578,13 +1692,18 @@
     const bEl = document.getElementById('p1InstBarAction');
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
-    const titleTxt = ta ? 'இன்ஸ்டால் ஆப்' : 'Install App';
+    const ios = isIosDevice();
+    const titleTxt = ios
+      ? (ta ? '🍎 iPhone-இல் ஆப் நிறுவுக' : '🍎 Install on iPhone')
+      : (ta ? 'இன்ஸ்டால் ஆப்' : 'Install App');
     const subTxt = isStandalone
       ? (ta ? 'நம்ம ஊர் நம்ம ஆப் • நிறுவப்பட்டுள்ளது ✓' : 'Pallapatti One • Installed ✓')
-      : (ta ? 'நம்ம ஊர் நம்ம ஆப் • மொபைலில் நிறுவுங்கள்' : 'Install Pallapatti One on your phone');
+      : (ios
+        ? (ta ? 'Safari → Share (⬆️) → Add to Home Screen' : 'Safari → Share (⬆️) → Add to Home Screen')
+        : (ta ? 'நம்ம ஊர் நம்ம ஆப் • மொபைலில் நிறுவுங்கள்' : 'Install Pallapatti One on your phone'));
     const btnTxt = isStandalone
       ? (ta ? 'நிறுவப்பட்டது ✓' : 'Installed ✓')
-      : (ta ? '📲 நிறுவு' : '📲 Install');
+      : (ios ? (ta ? '📲 வழிமுறை' : '📲 Guide') : (ta ? '📲 நிறுவு' : '📲 Install'));
 
     if (tEl && tEl.textContent !== titleTxt) tEl.textContent = titleTxt;
     if (sEl && sEl.textContent !== subTxt) sEl.textContent = subTxt;

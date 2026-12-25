@@ -1,0 +1,33 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.pallapattione.user'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.pallapattione.user"
+        minSdk 24
+        targetSdk 34
+        versionCode 40
+        versionName "1.10.40"
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+}

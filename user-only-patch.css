@@ -2375,3 +2375,60 @@ html[data-theme="dark"] #p1LeadHint {
 .p1-esvc-header.tuition {
   background: linear-gradient(135deg, #059669 0%, #0ea5e9 55%, #6366f1 100%);
 }
+
+
+/* === u40: iPhone (iOS) Safe-Area (Notch / Dynamic Island / Home Bar) & Native Feel === */
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  -webkit-overflow-scrolling: touch;
+}
+.bottom-nav,
+nav.bottom-nav,
+.dock-wrap,
+#p1SettingsView {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+#p1SettingsView .p1-set-header,
+#p1ExtraSvcView .p1-esvc-header,
+#p1IslamicReaderView .p1-isl-header {
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+}
+button, a, .tile-btn, .clay-card {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.p1-ios-steps {
+  text-align: left;
+  background: linear-gradient(155deg, #f0f9ff, #eef2ff);
+  border: 1px solid #bfdbfe;
+  border-radius: 16px;
+  padding: 12px 13px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #0f172a;
+}
+.p1-ios-step-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.p1-ios-step-row:last-child { margin-bottom: 0; }
+.p1-ios-step-num {
+  flex: 0 0 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
