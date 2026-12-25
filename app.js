@@ -1683,7 +1683,7 @@ function updateQiblaAngleFromGPS() {}
     return num ? ('https://wa.me/' + num + '?text=' + textEncoded) : ('https://wa.me/?text=' + textEncoded);
   }
 
-  function renderReportConfirm(rec, syncPromise) {
+  function renderReportConfirm(rec, syncPromise, customTitle) {
     const waHref = getAdminWaHref(buildReportWaText(rec));
     const isTa = state.lang === 'ta';
     const initSyncText = syncPromise
@@ -1706,7 +1706,7 @@ function updateQiblaAngleFromGPS() {}
           '<button class="btn-sm primary" type="button" data-action="open-report">' + escapeHtml(t('reportNewBtn')) + '</button>' +
         '</div>' +
       '</div>';
-    openModal(t('reportModalTitle'), html);
+    openModal(customTitle || t('reportModalTitle'), html);
     if (syncPromise && typeof syncPromise.then === 'function') {
       syncPromise.then(function (ok) {
         const stEl = document.getElementById('p1RptSyncStatus');
@@ -2560,25 +2560,34 @@ function updateQiblaAngleFromGPS() {}
         break;
       }
       case 'add-bus': {
+        const isTa = state.lang === 'ta';
+        const admNote = '<p style="margin:0 0 4px 0;padding:8px 10px;border-radius:12px;background:rgba(79,125,243,0.10);font-size:0.78rem;line-height:1.45;color:var(--text);">' +
+          (isTa ? '📋 இந்தப் பேருந்து விவரம் நேரடியாக <strong>Admin ஆப்பிற்கு</strong> அனுப்பப்படும். சரிபார்க்கப்பட்டதும் ஆப்பில் LIVE ஆகும்.' : '📋 Sent directly to <strong>Admin App</strong>. Goes LIVE after verification.') + '</p>';
         openModal(
           t('adminAddBus'),
           '<form id="busForm" style="display:flex;flex-direction:column;gap:8px;">' +
-            '<input id="busFrom" class="search-input" required placeholder="' + (state.lang === 'ta' ? 'புறப்படும் ஊர் (எ.கா. பள்ளப்பட்டி)' : 'From (e.g. Pallapatti)') + '" />' +
-            '<input id="busTo" class="search-input" required placeholder="' + (state.lang === 'ta' ? 'சேரும் ஊர் (எ.கா. சேலம்)' : 'To (e.g. Salem)') + '" />' +
-            '<input id="busTime" class="search-input" required placeholder="' + (state.lang === 'ta' ? 'நேரம் (எ.கா. 07:30 AM)' : 'Time (e.g. 07:30 AM)') + '" />' +
+            admNote +
+            '<input id="busFrom" class="search-input" required placeholder="' + (isTa ? 'புறப்படும் ஊர் (எ.கா. பள்ளப்பட்டி)' : 'From (e.g. Pallapatti)') + '" />' +
+            '<input id="busTo" class="search-input" required placeholder="' + (isTa ? 'சேரும் ஊர் (எ.கா. சேலம்)' : 'To (e.g. Salem)') + '" />' +
+            '<input id="busTime" class="search-input" required placeholder="' + (isTa ? 'நேரம் (எ.கா. 07:30 AM)' : 'Time (e.g. 07:30 AM)') + '" />' +
             '<select id="busType" class="search-input">' +
               '<option value="out">' + escapeHtml(t('bfOut')) + '</option>' +
               '<option value="return">' + escapeHtml(t('bfRet')) + '</option>' +
             '</select>' +
-            '<button class="prayer-btn" type="submit">' + (state.lang === 'ta' ? 'சேமி' : 'Save') + '</button>' +
+            '<input id="busReporter" class="search-input" type="text" placeholder="' + (isTa ? 'உங்கள் பெயர் / எண் (விருப்பம்)' : 'Your Name / Phone (Optional)') + '" />' +
+            '<button class="prayer-btn" type="submit">' + (isTa ? '📤 Admin-க்கு அனுப்பு' : '📤 Send to Admin') + '</button>' +
           '</form>'
         );
         break;
       }
       case 'add-contact': {
+        const isTa = state.lang === 'ta';
+        const admNote = '<p style="margin:0 0 4px 0;padding:8px 10px;border-radius:12px;background:rgba(79,125,243,0.10);font-size:0.78rem;line-height:1.45;color:var(--text);">' +
+          (isTa ? '📋 இந்தத் தொடர்பு விவரம் நேரடியாக <strong>Admin ஆப்பிற்கு</strong> அனுப்பப்படும். சரிபார்க்கப்பட்டதும் ஆப்பில் LIVE ஆகும்.' : '📋 Sent directly to <strong>Admin App</strong>. Goes LIVE after verification.') + '</p>';
         openModal(
           t('adminAddContact'),
           '<form id="contactForm" style="display:flex;flex-direction:column;gap:8px;">' +
+            admNote +
             '<select id="contactCat" class="search-input">' +
               '<option value="shops">' + escapeHtml(t('dfShops')) + '</option>' +
               '<option value="doctors">' + escapeHtml(t('dfDoctors')) + '</option>' +
@@ -2593,46 +2602,54 @@ function updateQiblaAngleFromGPS() {}
               '<option value="legal">' + escapeHtml(t('dfLegal')) + '</option>' +
               '<option value="emergency">' + escapeHtml(t('dfEmergency')) + '</option>' +
             '</select>' +
-            '<input id="contactName" class="search-input" required placeholder="' + (state.lang === 'ta' ? 'பெயர் (எ.கா. நூர் மெடிக்கல்)' : 'Name (e.g. Noor Medical)') + '" />' +
-            '<input id="contactSub" class="search-input" placeholder="' + (state.lang === 'ta' ? 'முகவரி / விவரம் (எ.கா. கடைவீதி, 639205)' : 'Address / Details') + '" />' +
-            '<input id="contactPhone" class="search-input" type="tel" required placeholder="' + (state.lang === 'ta' ? 'தொலைபேசி எண் (எ.கா. 9876543210)' : 'Phone number') + '" />' +
-            '<button class="prayer-btn" type="submit">' + (state.lang === 'ta' ? 'சேமி' : 'Save') + '</button>' +
+            '<input id="contactName" class="search-input" required placeholder="' + (isTa ? 'பெயர் (எ.கா. நூர் மெடிக்கல்)' : 'Name (e.g. Noor Medical)') + '" />' +
+            '<input id="contactSub" class="search-input" placeholder="' + (isTa ? 'முகவரி / விவரம் (எ.கா. கடைவீதி, 639205)' : 'Address / Details') + '" />' +
+            '<input id="contactPhone" class="search-input" type="tel" required placeholder="' + (isTa ? 'தொலைபேசி எண் (எ.கா. 9876543210)' : 'Phone number') + '" />' +
+            '<button class="prayer-btn" type="submit">' + (isTa ? '📤 Admin-க்கு அனுப்பு' : '📤 Send to Admin') + '</button>' +
           '</form>'
         );
         break;
       }
       case 'add-blood': {
+        const isTa = state.lang === 'ta';
+        const admNote = '<p style="margin:0 0 4px 0;padding:8px 10px;border-radius:12px;background:rgba(239,68,68,0.10);font-size:0.78rem;line-height:1.45;color:var(--text);">' +
+          (isTa ? '🩸 இரத்ததான பதிவு நேரடியாக <strong>Admin ஆப்பிற்கு</strong> அனுப்பப்படும். சரிபார்க்கப்பட்டதும் பட்டியலில் சேர்க்கப்படும்.' : '🩸 Donor request sent directly to <strong>Admin App</strong> for verification.') + '</p>';
         openModal(
           t('addBloodBtn'),
           '<form id="bloodForm" style="display:flex;flex-direction:column;gap:8px;">' +
+            admNote +
             '<select id="bloodGroupInput" class="search-input">' +
               '<option value="O+">O+</option><option value="O-">O-</option>' +
               '<option value="A+">A+</option><option value="A-">A-</option>' +
               '<option value="B+">B+</option><option value="B-">B-</option>' +
               '<option value="AB+">AB+</option><option value="AB-">AB-</option>' +
             '</select>' +
-            '<input id="bloodDonorName" class="search-input" required placeholder="' + (state.lang === 'ta' ? 'கொடையாளர் பெயர்' : 'Donor Name') + '" />' +
-            '<input id="bloodDonorArea" class="search-input" placeholder="' + (state.lang === 'ta' ? 'பகுதி (எ.கா. மெயின் ரோடு, 639205)' : 'Area (e.g. Main Road, 639205)') + '" />' +
-            '<input id="bloodDonorPhone" class="search-input" type="tel" required placeholder="' + (state.lang === 'ta' ? 'மொபைல் எண்' : 'Mobile Number') + '" />' +
-            '<button class="prayer-btn" type="submit">' + (state.lang === 'ta' ? 'பதிவு செய்' : 'Register') + '</button>' +
+            '<input id="bloodDonorName" class="search-input" required placeholder="' + (isTa ? 'கொடையாளர் பெயர்' : 'Donor Name') + '" />' +
+            '<input id="bloodDonorArea" class="search-input" placeholder="' + (isTa ? 'பகுதி (எ.கா. மெயின் ரோடு, 639205)' : 'Area (e.g. Main Road, 639205)') + '" />' +
+            '<input id="bloodDonorPhone" class="search-input" type="tel" required placeholder="' + (isTa ? 'மொபைல் எண்' : 'Mobile Number') + '" />' +
+            '<button class="prayer-btn" type="submit">' + (isTa ? '📤 Admin-க்கு அனுப்பு' : '📤 Send to Admin') + '</button>' +
           '</form>'
         );
         break;
       }
       case 'add-masjid': {
+        const isTa = state.lang === 'ta';
+        const admNote = '<p style="margin:0 0 4px 0;padding:8px 10px;border-radius:12px;background:rgba(16,185,129,0.10);font-size:0.78rem;line-height:1.45;color:var(--text);">' +
+          (isTa ? '🕌 பள்ளிவாசல் விவரம் நேரடியாக <strong>Admin ஆப்பிற்கு</strong> அனுப்பப்படும். சரிபார்க்கப்பட்டதும் LIVE ஆகும்.' : '🕌 Masjid details sent directly to <strong>Admin App</strong> for verification.') + '</p>';
         openModal(
           t('addMasjidBtn'),
           '<form id="masjidForm" style="display:flex;flex-direction:column;gap:8px;">' +
-            '<input id="masjidName" class="search-input" required placeholder="' + (state.lang === 'ta' ? 'பள்ளிவாசல் பெயர்' : 'Masjid Name') + '" />' +
-            '<input id="masjidArea" class="search-input" placeholder="' + (state.lang === 'ta' ? 'பகுதி (எ.கா. தெற்குத் தெரு, 639205)' : 'Area') + '" />' +
-            '<input id="masjidJummah" class="search-input" required placeholder="' + (state.lang === 'ta' ? 'ஜும்ஆ நேரம் (எ.கா. 01:15 PM)' : 'Jummah Time (e.g. 01:15 PM)') + '" />' +
+            admNote +
+            '<input id="masjidName" class="search-input" required placeholder="' + (isTa ? 'பள்ளிவாசல் பெயர்' : 'Masjid Name') + '" />' +
+            '<input id="masjidArea" class="search-input" placeholder="' + (isTa ? 'பகுதி (எ.கா. தெற்குத் தெரு, 639205)' : 'Area') + '" />' +
+            '<input id="masjidJummah" class="search-input" required placeholder="' + (isTa ? 'ஜும்ஆ நேரம் (எ.கா. 01:15 PM)' : 'Jummah Time (e.g. 01:15 PM)') + '" />' +
             '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
               '<input id="masjidFajr" class="search-input" placeholder="Fajr (05:45 AM)" />' +
               '<input id="masjidDhuhr" class="search-input" placeholder="Dhuhr (01:00 PM)" />' +
               '<input id="masjidAsr" class="search-input" placeholder="Asr (04:30 PM)" />' +
               '<input id="masjidIsha" class="search-input" placeholder="Isha (08:00 PM)" />' +
             '</div>' +
-            '<button class="prayer-btn" type="submit">' + (state.lang === 'ta' ? 'சேமி' : 'Save') + '</button>' +
+            '<button class="prayer-btn" type="submit">' + (isTa ? '📤 Admin-க்கு அனுப்பு' : '📤 Send to Admin') + '</button>' +
           '</form>'
         );
         break;
@@ -2646,17 +2663,21 @@ function updateQiblaAngleFromGPS() {}
         break;
       }
       case 'add-job': {
+        const isTa = state.lang === 'ta';
+        const admNote = '<p style="margin:0 0 4px 0;padding:8px 10px;border-radius:12px;background:rgba(79,125,243,0.10);font-size:0.78rem;line-height:1.45;color:var(--text);">' +
+          (isTa ? '💼 வேலை / வாடகை பதிவு நேரடியாக <strong>Admin ஆப்பிற்கு</strong> அனுப்பப்படும். சரிபார்க்கப்பட்டதும் LIVE ஆகும்.' : '💼 Job / Rental request sent directly to <strong>Admin App</strong> for verification.') + '</p>';
         openModal(
           t('addJobBtn'),
           '<form id="jobForm" style="display:flex;flex-direction:column;gap:8px;">' +
+            admNote +
             '<select id="jobKind" class="search-input">' +
               '<option value="job">' + escapeHtml(t('jobFilterJob')) + '</option>' +
               '<option value="rent">' + escapeHtml(t('jobFilterRent')) + '</option>' +
             '</select>' +
-            '<input id="jobTitle" class="search-input" required placeholder="' + (state.lang === 'ta' ? 'தலைப்பு (எ.கா. 2BHK வீடு வாடகைக்கு)' : 'Title (e.g. Shop Staff / 2BHK Rent)') + '" />' +
-            '<input id="jobSub" class="search-input" required placeholder="' + (state.lang === 'ta' ? 'விவரம் / வாடகை / சம்பளம்' : 'Details / Salary / Rent') + '" />' +
-            '<input id="jobPhone" class="search-input" type="tel" required placeholder="' + (state.lang === 'ta' ? 'தொடர்பு எண்' : 'Contact Phone') + '" />' +
-            '<button class="prayer-btn" type="submit">' + (state.lang === 'ta' ? 'பதிவிடு' : 'Post') + '</button>' +
+            '<input id="jobTitle" class="search-input" required placeholder="' + (isTa ? 'தலைப்பு (எ.கா. 2BHK வீடு வாடகைக்கு)' : 'Title (e.g. Shop Staff / 2BHK Rent)') + '" />' +
+            '<input id="jobSub" class="search-input" required placeholder="' + (isTa ? 'விவரம் / வாடகை / சம்பளம்' : 'Details / Salary / Rent') + '" />' +
+            '<input id="jobPhone" class="search-input" type="tel" required placeholder="' + (isTa ? 'தொடர்பு எண்' : 'Contact Phone') + '" />' +
+            '<button class="prayer-btn" type="submit">' + (isTa ? '📤 Admin-க்கு அனுப்பு' : '📤 Send to Admin') + '</button>' +
           '</form>'
         );
         break;
@@ -3056,144 +3077,150 @@ function updateQiblaAngleFromGPS() {}
         }
       } else if (e.target.id === 'busForm') {
         e.preventDefault();
-        const fromEl = document.getElementById('busFrom');
-        const toEl = document.getElementById('busTo');
-        const timeEl = document.getElementById('busTime');
-        const typeEl = document.getElementById('busType');
-        const fromVal = fromEl ? fromEl.value.trim() : '';
-        const toVal = toEl ? toEl.value.trim() : '';
-        const timeVal = timeEl ? timeEl.value.trim() : '';
-        const typeVal = typeEl ? typeEl.value : 'out';
-        if (fromVal && toVal && timeVal) {
-          const route = fromVal + ' → ' + toVal;
-          state.customBuses.unshift({
-            id: 'bus-custom-' + Date.now(),
-            type: typeVal,
-            chipTa: route,
-            chipEn: route,
-            titleTa: route,
-            titleEn: route,
-            subTa: typeVal === 'return' ? 'திரும்பும் பேருந்து' : 'பள்ளப்பட்டி சேவை',
-            subEn: typeVal === 'return' ? 'Return Bus' : 'Pallapatti Service',
-            time: timeVal
-          });
-          saveState();
-          renderBuses();
-          closeModal();
-          showToast(t('busAdded'));
+        const fromVal = (document.getElementById('busFrom') ? document.getElementById('busFrom').value : '').trim();
+        const toVal = (document.getElementById('busTo') ? document.getElementById('busTo').value : '').trim();
+        const timeVal = (document.getElementById('busTime') ? document.getElementById('busTime').value : '').trim();
+        const typeVal = document.getElementById('busType') ? document.getElementById('busType').value : 'out';
+        const repVal = (document.getElementById('busReporter') ? document.getElementById('busReporter').value : '').trim();
+        const isTa = state.lang === 'ta';
+        if (!fromVal || !toVal || !timeVal) {
+          showToast(isTa ? 'புறப்படும் ஊர், சேரும் ஊர் & நேரம் உள்ளிடவும்' : 'Enter From, To & Time');
+          return;
         }
+        const route = fromVal + ' → ' + toVal;
+        const dirLbl = typeVal === 'return' ? 'திரும்பும் பேருந்து (Return)' : 'பள்ளப்பட்டியிலிருந்து (Outgoing)';
+        const rec = {
+          id: 'req-bus-' + Date.now(),
+          ref: 'BUS-' + String(Date.now()).slice(-4),
+          catKey: 'buses',
+          catLabel: '🚌 பேருந்து (New Bus Request)',
+          itemLabel: route + ' (' + timeVal + ')',
+          reasonLabel: 'புதிய பேருந்து கோரிக்கை • ' + dirLbl,
+          details: 'வழித்தடம்: ' + route + ' • நேரம்: ' + timeVal + ' • ' + dirLbl,
+          newValue: timeVal,
+          reporter: repVal || 'User App (+Add Bus)'
+        };
+        const syncP = (typeof window.p1SubmitReportToAdmin === 'function') ? window.p1SubmitReportToAdmin(rec) : null;
+        renderReportConfirm(rec, syncP, isTa ? '📤 Admin-க்கு அனுப்பப்பட்டது' : '📤 Sent to Admin');
+        showToast(isTa ? '📤 பேருந்து கோரிக்கை Admin-க்கு அனுப்பப்பட்டது!' : '📤 Bus request sent to Admin!');
       } else if (e.target.id === 'contactForm') {
         e.preventDefault();
-        const catEl = document.getElementById('contactCat');
-        const nameEl = document.getElementById('contactName');
-        const subEl = document.getElementById('contactSub');
-        const phoneEl = document.getElementById('contactPhone');
-        const catVal = catEl ? catEl.value : 'shops';
-        const nameVal = nameEl ? nameEl.value.trim() : '';
-        const subVal = subEl ? subEl.value.trim() : 'பள்ளப்பட்டி • 639205';
-        const phoneVal = phoneEl ? phoneEl.value.trim() : '';
-        if (nameVal && phoneVal) {
-          state.customContacts = state.customContacts || [];
-          state.customContacts.unshift({
-            id: 'dir-custom-' + Date.now(),
-            cat: catVal,
-            nameTa: nameVal,
-            nameEn: nameVal,
-            subTa: subVal || 'பள்ளப்பட்டி • 639205',
-            subEn: subVal || 'Pallapatti • 639205',
-            phone: phoneVal,
-            custom: true
-          });
-          saveState();
-          renderDirectory();
-          closeModal();
-          showToast(t('contactAdded'));
+        const catVal = document.getElementById('contactCat') ? document.getElementById('contactCat').value : 'shops';
+        const nameVal = (document.getElementById('contactName') ? document.getElementById('contactName').value : '').trim();
+        const subVal = (document.getElementById('contactSub') ? document.getElementById('contactSub').value : '').trim();
+        const phoneVal = (document.getElementById('contactPhone') ? document.getElementById('contactPhone').value : '').trim();
+        const isTa = state.lang === 'ta';
+        if (!nameVal || !phoneVal) {
+          showToast(isTa ? 'பெயர் & தொலைபேசி எண்ணை உள்ளிடவும்' : 'Enter Name & Phone number');
+          return;
         }
+        const CAT_MAP = {
+          shops: '🏪 கடைகள் (New Shop)',
+          doctors: '🩺 மருத்துவர்கள் (New Doctor)',
+          labs: '🏥 லேப் / ஆம்புலன்ஸ் (New Lab / Ambulance)',
+          blood: '🩸 இரத்த தானம் (New Blood Donor)',
+          auto: '🛺 ஆட்டோ / டாக்ஸி (New Auto / Taxi)',
+          services: '🛠️ பொதுச் சேவைகள் (New சேவை)',
+          education: '🏫 கல்வி (New Education)',
+          govt: '🏛️ நகராட்சி / EB (New Govt)',
+          water: '💧 குடிநீர் / கேஸ் (New Water / Gas)',
+          assocs: '🤝 சங்கங்கள் (New Association)',
+          legal: '⚖️ வழக்கறிஞர்கள் (New Advocate)',
+          emergency: '🚨 அவசர உதவி (New Emergency)'
+        };
+        const rec = {
+          id: 'req-dir-' + Date.now(),
+          ref: 'NEW-' + String(Date.now()).slice(-4),
+          catKey: catVal,
+          catLabel: CAT_MAP[catVal] || ('New Listing: ' + catVal),
+          itemLabel: nameVal + ' (' + phoneVal + ')',
+          reasonLabel: 'புதிய தொடர்பு சேர்க்கை',
+          details: subVal || 'பள்ளப்பட்டி • 639205',
+          newValue: phoneVal,
+          reporter: 'User App (+Add Contact)'
+        };
+        const syncP = (typeof window.p1SubmitReportToAdmin === 'function') ? window.p1SubmitReportToAdmin(rec) : null;
+        renderReportConfirm(rec, syncP, isTa ? '📤 Admin-க்கு அனுப்பப்பட்டது' : '📤 Sent to Admin');
+        showToast(isTa ? '📤 தொடர்பு கோரிக்கை Admin-க்கு அனுப்பப்பட்டது!' : '📤 Contact request sent to Admin!');
       } else if (e.target.id === 'bloodForm') {
         e.preventDefault();
-        const bgEl = document.getElementById('bloodGroupInput');
-        const nEl = document.getElementById('bloodDonorName');
-        const aEl = document.getElementById('bloodDonorArea');
-        const pEl = document.getElementById('bloodDonorPhone');
-        const bg = bgEl ? bgEl.value : 'O+';
-        const nameVal = nEl ? nEl.value.trim() : '';
-        const areaVal = aEl ? aEl.value.trim() : 'பள்ளப்பட்டி • 639205';
-        const phoneVal = pEl ? pEl.value.trim() : '';
-        if (nameVal && phoneVal) {
-          state.customContacts = state.customContacts || [];
-          state.customContacts.unshift({
-            id: 'dir-blood-' + Date.now(),
-            cat: 'blood',
-            bloodGroup: bg,
-            nameTa: nameVal,
-            nameEn: nameVal,
-            subTa: areaVal || 'பள்ளப்பட்டி • 639205',
-            subEn: areaVal || 'Pallapatti • 639205',
-            phone: phoneVal,
-            custom: true
-          });
-          saveState();
-          state.dirFilter = 'blood';
-          renderDirectory();
-          closeModal();
-          showToast(t('bloodAdded'));
+        const bg = document.getElementById('bloodGroupInput') ? document.getElementById('bloodGroupInput').value : 'O+';
+        const nameVal = (document.getElementById('bloodDonorName') ? document.getElementById('bloodDonorName').value : '').trim();
+        const areaVal = (document.getElementById('bloodDonorArea') ? document.getElementById('bloodDonorArea').value : '').trim();
+        const phoneVal = (document.getElementById('bloodDonorPhone') ? document.getElementById('bloodDonorPhone').value : '').trim();
+        const isTa = state.lang === 'ta';
+        if (!nameVal || !phoneVal) {
+          showToast(isTa ? 'கொடையாளர் பெயர் & மொபைல் எண் உள்ளிடவும்' : 'Enter Donor Name & Mobile');
+          return;
         }
+        const rec = {
+          id: 'req-bld-' + Date.now(),
+          ref: 'BLD-' + String(Date.now()).slice(-4),
+          catKey: 'blood',
+          catLabel: '🩸 இரத்த தானம் (New Blood Donor)',
+          itemLabel: nameVal + ' [' + bg + '] (' + phoneVal + ')',
+          reasonLabel: 'இரத்த வகை: ' + bg,
+          details: areaVal || 'பள்ளப்பட்டி • 639205',
+          newValue: phoneVal,
+          reporter: 'User App (+Blood Donor)'
+        };
+        const syncP = (typeof window.p1SubmitReportToAdmin === 'function') ? window.p1SubmitReportToAdmin(rec) : null;
+        renderReportConfirm(rec, syncP, isTa ? '📤 Admin-க்கு அனுப்பப்பட்டது' : '📤 Sent to Admin');
+        showToast(isTa ? '🩸 இரத்ததான பதிவு Admin-க்கு அனுப்பப்பட்டது!' : '🩸 Blood donor request sent to Admin!');
       } else if (e.target.id === 'masjidForm') {
         e.preventDefault();
-        const nEl = document.getElementById('masjidName');
-        const aEl = document.getElementById('masjidArea');
-        const jEl = document.getElementById('masjidJummah');
-        const fEl = document.getElementById('masjidFajr');
-        const dEl = document.getElementById('masjidDhuhr');
-        const asEl = document.getElementById('masjidAsr');
-        const iEl = document.getElementById('masjidIsha');
-        const nameVal = nEl ? nEl.value.trim() : '';
-        const jVal = jEl ? jEl.value.trim() : '01:15 PM';
-        if (nameVal) {
-          state.customMasjids = state.customMasjids || [];
-          state.customMasjids.unshift({
-            id: 'm-custom-' + Date.now(),
-            nameTa: nameVal,
-            nameEn: nameVal,
-            areaTa: (aEl && aEl.value.trim()) || 'பள்ளப்பட்டி • 639205',
-            areaEn: (aEl && aEl.value.trim()) || 'Pallapatti • 639205',
-            jummah: jVal,
-            fajr: (fEl && fEl.value.trim()) || '05:45 AM',
-            dhuhr: (dEl && dEl.value.trim()) || '01:00 PM',
-            asr: (asEl && asEl.value.trim()) || '04:30 PM',
-            maghrib: '06:05 PM',
-            isha: (iEl && iEl.value.trim()) || '08:00 PM',
-            custom: true
-          });
-          saveState();
-          renderMasjidsModal();
-          showToast(t('masjidAdded'));
+        const nameVal = (document.getElementById('masjidName') ? document.getElementById('masjidName').value : '').trim();
+        const areaVal = (document.getElementById('masjidArea') ? document.getElementById('masjidArea').value : '').trim();
+        const jVal = (document.getElementById('masjidJummah') ? document.getElementById('masjidJummah').value : '').trim() || '01:15 PM';
+        const fVal = (document.getElementById('masjidFajr') ? document.getElementById('masjidFajr').value : '').trim();
+        const dVal = (document.getElementById('masjidDhuhr') ? document.getElementById('masjidDhuhr').value : '').trim();
+        const asVal = (document.getElementById('masjidAsr') ? document.getElementById('masjidAsr').value : '').trim();
+        const iVal = (document.getElementById('masjidIsha') ? document.getElementById('masjidIsha').value : '').trim();
+        const isTa = state.lang === 'ta';
+        if (!nameVal) {
+          showToast(isTa ? 'பள்ளிவாசல் பெயரை உள்ளிடவும்' : 'Enter Masjid Name');
+          return;
         }
+        const times = ['Jummah: ' + jVal, fVal ? 'Fajr: ' + fVal : '', dVal ? 'Dhuhr: ' + dVal : '', asVal ? 'Asr: ' + asVal : '', iVal ? 'Isha: ' + iVal : ''].filter(Boolean).join(', ');
+        const rec = {
+          id: 'req-msj-' + Date.now(),
+          ref: 'MSJ-' + String(Date.now()).slice(-4),
+          catKey: 'masjids',
+          catLabel: '🕌 பள்ளிவாசல்கள் (New Masjid)',
+          itemLabel: nameVal,
+          reasonLabel: areaVal || 'பள்ளப்பட்டி • 639205',
+          details: times,
+          newValue: jVal,
+          reporter: 'User App (+Add Masjid)'
+        };
+        const syncP = (typeof window.p1SubmitReportToAdmin === 'function') ? window.p1SubmitReportToAdmin(rec) : null;
+        renderReportConfirm(rec, syncP, isTa ? '📤 Admin-க்கு அனுப்பப்பட்டது' : '📤 Sent to Admin');
+        showToast(isTa ? '🕌 பள்ளிவாசல் விவரம் Admin-க்கு அனுப்பப்பட்டது!' : '🕌 Masjid request sent to Admin!');
       } else if (e.target.id === 'jobForm') {
         e.preventDefault();
-        const kEl = document.getElementById('jobKind');
-        const tEl = document.getElementById('jobTitle');
-        const sEl = document.getElementById('jobSub');
-        const pEl = document.getElementById('jobPhone');
-        const titleVal = tEl ? tEl.value.trim() : '';
-        const subVal = sEl ? sEl.value.trim() : '';
-        const phoneVal = pEl ? pEl.value.trim() : '';
-        if (titleVal && phoneVal) {
-          state.customJobs = state.customJobs || [];
-          state.customJobs.unshift({
-            id: 'job-custom-' + Date.now(),
-            kind: kEl ? kEl.value : 'job',
-            titleTa: titleVal,
-            titleEn: titleVal,
-            subTa: subVal || 'பள்ளப்பட்டி • 639205',
-            subEn: subVal || 'Pallapatti • 639205',
-            phone: phoneVal,
-            custom: true
-          });
-          saveState();
-          renderJobsModal();
-          showToast(t('jobAdded'));
+        const kVal = document.getElementById('jobKind') ? document.getElementById('jobKind').value : 'job';
+        const titleVal = (document.getElementById('jobTitle') ? document.getElementById('jobTitle').value : '').trim();
+        const subVal = (document.getElementById('jobSub') ? document.getElementById('jobSub').value : '').trim();
+        const phoneVal = (document.getElementById('jobPhone') ? document.getElementById('jobPhone').value : '').trim();
+        const isTa = state.lang === 'ta';
+        if (!titleVal || !phoneVal) {
+          showToast(isTa ? 'தலைப்பு & தொடர்பு எண்ணை உள்ளிடவும்' : 'Enter Title & Phone');
+          return;
         }
+        const rec = {
+          id: 'req-job-' + Date.now(),
+          ref: 'JOB-' + String(Date.now()).slice(-4),
+          catKey: 'jobs',
+          catLabel: kVal === 'rent' ? '🏠 வாடகை (New Rent Listing)' : '💼 வேலை (New Job Listing)',
+          itemLabel: titleVal + ' (' + phoneVal + ')',
+          reasonLabel: kVal === 'rent' ? 'வீடு/கடை வாடகை' : 'வேலைவாய்ப்பு',
+          details: subVal || 'பள்ளப்பட்டி • 639205',
+          newValue: phoneVal,
+          reporter: 'User App (+Add Job/Rent)'
+        };
+        const syncP = (typeof window.p1SubmitReportToAdmin === 'function') ? window.p1SubmitReportToAdmin(rec) : null;
+        renderReportConfirm(rec, syncP, isTa ? '📤 Admin-க்கு அனுப்பப்பட்டது' : '📤 Sent to Admin');
+        showToast(isTa ? '💼 வேலை/வாடகை பதிவு Admin-க்கு அனுப்பப்பட்டது!' : '💼 Job/Rent request sent to Admin!');
       } else if (e.target.id === 'reportForm') {
         e.preventDefault();
         const rec = buildValidatedReportRecord();

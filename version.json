@@ -1,6 +1,6 @@
 {
-  "version": "clay-v15-u40",
+  "version": "clay-v15-u41",
   "updatedAt": "2026-12-25",
-  "notesTa": "இலவச Android APK ஆதரவு + iPhone (iOS) முழுத் திரை ஆப் & Safe-Area அப்டேட் (u40)",
-  "notesEn": "Free Android APK WebView bridge + iPhone (iOS) fullscreen PWA, Safe-Area & Safari Install Guide (u40)"
+  "notesTa": "+ Add Bus, + Add Contact, இரத்ததானம், பள்ளிவாசல், வேலை/வாடகை ஆகிய அனைத்தும் நேரடியாக P1 Admin புகார்கள் தாவலுக்கு கோரிக்கையாக அனுப்பப்படும் (u41)",
+  "notesEn": "+ Add Bus, + Add Contact, Blood Donor, Masjid & Job/Rent now route directly to P1 Admin Reports instead of local save (u41)"
 }
