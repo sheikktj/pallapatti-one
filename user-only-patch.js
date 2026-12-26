@@ -10,7 +10,7 @@
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const AURORA_KEY = 'p1_soft_aurora_v1';
   const EXTRA_SVC_CACHE_KEY = 'p1_extra_services_v1';
-  const APP_BUILD_VERSION = 'clay-v15-u45';
+  const APP_BUILD_VERSION = 'clay-v15-u46';
   const HIJRI_ADJ_KEY = 'p1_hijri_adj_v1';
   const INSTALLED_FLAG_KEY = 'p1_pwa_installed_v1';
   const UPD_CHIME_KEY = 'p1_upd_chime_ver_v1';
@@ -616,10 +616,10 @@
         transform: scale(0.95);
       }
       #p1LiveNoticeBar .p1-ln-viewport {
-        max-height: 235px;
+        max-height: 245px;
         overflow-y: auto;
         overflow-x: hidden;
-        padding-right: 4px;
+        padding: 4px 4px 10px 0;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: thin;
         scrollbar-color: rgba(220, 38, 38, 0.35) transparent;
@@ -897,7 +897,7 @@
     }
 
     let lastTs = 0;
-    let holdUntil = performance.now() + 2000;
+    let holdUntil = performance.now() + 3200;
     let floatScroll = 0;
 
     const tick = (now) => {
@@ -1045,6 +1045,605 @@
 
       updateLiveNoticeControlsUI();
       startLiveNoticeAutoScroll();
+    }
+  }
+
+
+  // --- u46: Instant Cached Live Notices + Bulletproof Global Home Search Engine ---
+  const P1_LIVE_NOTICES_CACHE_KEY = 'p1_live_notices_cache_v1';
+  const P1_LIVE_SERVICES_CACHE_KEY = 'p1_live_services_cache_v1';
+  let p1LiveServicesList = [];
+  let p1StaticIndexList = [];
+  let p1AllBusesCache = [];
+  let p1SearchDataLoaded = false;
+
+  // Hydrate cached LIVE services immediately for 0-second search
+  try {
+    const cachedSvc = localStorage.getItem(P1_LIVE_SERVICES_CACHE_KEY);
+    if (cachedSvc) {
+      const parsedSvc = JSON.parse(cachedSvc);
+      if (Array.isArray(parsedSvc)) p1LiveServicesList = parsedSvc;
+    }
+  } catch (e) {}
+
+  function hydrateCachedLiveNoticesNow() {
+    if (p1LastLiveNoticesList && p1LastLiveNoticesList.length) {
+      renderLiveNoticeBanner(p1LastLiveNoticesList[0].msg, p1LastLiveNoticesList[0].ts, p1LastLiveNoticesList);
+      return;
+    }
+    try {
+      const raw = localStorage.getItem(P1_LIVE_NOTICES_CACHE_KEY);
+      if (!raw) return;
+      const cached = JSON.parse(raw);
+      if (!Array.isArray(cached) || !cached.length) return;
+      const formattedList = cached
+        .slice()
+        .reverse()
+        .map((n) => ({
+          msg: (isTamilMode()
+            ? (n.titleTa || n.titleEn || n.message || n.text || '')
+            : (n.titleEn || n.titleTa || n.message || n.text || '')).trim(),
+          ts: (n.info || '').trim(),
+          urgent: Boolean(n.urgent)
+        }))
+        .filter((x) => x.msg);
+      if (formattedList.length) {
+        renderLiveNoticeBanner(formattedList[0].msg, formattedList[0].ts, formattedList);
+      }
+    } catch (e) {}
+  }
+
+  const P1_BUILTIN_EMERGENCY_ITEMS = [
+    { nameEn: '108 Free Emergency Ambulance (TN Govt)', nameTa: '108 இலவச அவசர ஆம்புலன்ஸ் (தமிழ்நாடு அரசு)', cat: 'ambulance', catEn: 'Ambulance / Emergency', catTa: 'ஆம்புலன்ஸ் / அவசர உதவி', phone: '108', infoEn: '24x7 Free Ambulance • Pallapatti & Karur', infoTa: '24x7 இலவச ஆம்புலன்ஸ் • பள்ளப்பட்டி & கரூர்', kw: 'ambulance amb 108 emergency medical hospital accident sos ஆம்புலன்ஸ் அவசர மருத்துவம்' },
+    { nameEn: '100 / 112 Police Emergency', nameTa: '100 / 112 காவல் அவசர உதவி', cat: 'emergency', catEn: 'Emergency', catTa: 'அவசர உதவி', phone: '100', infoEn: '24x7 Police Control Room', infoTa: '24x7 காவல் கட்டுப்பாட்டு அறை', kw: 'police 100 112 emergency sos crime காவல் போலீஸ் அவசரம்' },
+    { nameEn: '101 Fire & Rescue Service', nameTa: '101 தீயணைப்பு & மீட்பு சேவை', cat: 'emergency', catEn: 'Emergency', catTa: 'அவசர உதவி', phone: '101', infoEn: '24x7 Fire Station Emergency', infoTa: '24x7 தீயணைப்பு அவசர உதவி', kw: 'fire 101 rescue emergency sos தீயணைப்பு அவசரம்' },
+    { nameEn: '104 TN Health & Medical Helpline', nameTa: '104 மருத்துவ ஆலோசனை உதவி எண்', cat: 'emergency', catEn: 'Medical Helpline', catTa: 'மருத்துவ உதவி', phone: '104', infoEn: '24x7 Free Medical Guidance & Blood Info', infoTa: '24x7 இலவச மருத்துவ & இரத்த தகவல்', kw: '104 health doctor medical hospital ambulance blood மருத்துவம் இரத்தம் ஆம்புலன்ஸ்' },
+    { nameEn: '1912 TNEB / TANGEDCO Power Complaint', nameTa: '1912 மின்சார புகார் உதவி எண் (TNEB)', cat: 'eb', catEn: 'EB / Electricity', catTa: 'மின்சாரம் / EB', phone: '1912', infoEn: '24x7 Power Cut & EB Fault Helpline', infoTa: '24x7 மின் தடை & EB புகார் எண்', kw: 'eb tneb tangedco current power electricity 1912 மின்சாரம் மின்தடை' },
+    { nameEn: '1098 Childline Emergency', nameTa: '1098 குழந்தைகள் அவசர உதவி', cat: 'emergency', catEn: 'Emergency', catTa: 'அவசர உதவி', phone: '1098', infoEn: '24x7 Child Protection Helpline', infoTa: '24x7 குழந்தைகள் பாதுகாப்பு உதவி', kw: 'child 1098 emergency help குழந்தைகள் அவசரம்' },
+    { nameEn: '181 Women Helpline', nameTa: '181 பெண்கள் பாதுகாப்பு உதவி எண்', cat: 'emergency', catEn: 'Emergency', catTa: 'அவசர உதவி', phone: '181', infoEn: '24x7 Women Safety Helpline', infoTa: '24x7 பெண்கள் அவசர உதவி', kw: 'women 181 emergency safety பெண்கள் அவசரம்' }
+  ];
+
+  const P1_SYNONYM_GROUPS = [
+    ['ambulance', 'amb', '108', 'ஆம்புலன்ஸ்', 'அவசர', 'emergency', 'sos', 'labs'],
+    ['doctor', 'doctors', 'doc', 'dr', 'clinic', 'hospital', 'medical', 'pharmacy', 'மருத்துவர்', 'மருத்துவமனை', 'மருந்தகம்', 'கிளினிக்'],
+    ['blood', 'donor', 'donors', 'இரத்தம்', 'ரத்தம்', 'ரத்த தானம்', 'இரத்த தானம்'],
+    ['auto', 'taxi', 'cab', 'call taxi', 'travels', 'ஆட்டோ', 'டாக்ஸி', 'கார்'],
+    ['masjid', 'mosque', 'pallivasal', 'prayer', 'namaz', 'பள்ளிவாசல்', 'மஸ்ஜித்', 'தொழுகை'],
+    ['eb', 'tneb', 'tangedco', 'electricity', 'power', 'current', 'மின்சாரம்', 'மின்', 'மின்தடை'],
+    ['police', '100', '112', 'காவல்', 'போலீஸ்'],
+    ['fire', '101', 'தீயணைப்பு'],
+    ['water', 'gas', 'cylinder', 'lpg', 'தண்ணீர்', 'நீர்', 'கேஸ்', 'குடிநீர்'],
+    ['bus', 'buses', 'route', 'timing', 'பேருந்து', 'பஸ்'],
+    ['karur', 'கரூர்'],
+    ['erode', 'ஈரோடு'],
+    ['coimbatore', 'kovai', 'கோவை', 'கோயம்புத்தூர்'],
+    ['trichy', 'tiruchirappalli', 'திருச்சி'],
+    ['madurai', 'மதுரை'],
+    ['dindigul', 'திண்டுக்கல்'],
+    ['tiruppur', 'tirupur', 'திருப்பூர்'],
+    ['chennai', 'சென்னை'],
+    ['salem', 'சேலம்'],
+    ['aravakurichi', 'அரவக்குறிச்சி'],
+    ['cook', 'cooks', 'biryani', 'chef', 'சமையல்', 'சமையல்காரர்', 'பிரியாணி'],
+    ['hall', 'halls', 'mandapam', 'marriage', 'wedding', 'மண்டபம்', 'திருமண'],
+    ['decor', 'catering', 'pandhal', 'stage', 'அலங்காரம்', 'கேட்டரிங்', 'பந்தல்'],
+    ['teacher', 'teachers', 'school', 'college', 'education', 'ஆசிரியர்', 'கல்வி', 'பள்ளி'],
+    ['advocate', 'advocates', 'lawyer', 'legal', 'court', 'வழக்கறிஞர்', 'சட்டம்'],
+    ['tuition', 'tution', 'coaching', 'டியூஷன்', 'பயிற்சி'],
+    ['shop', 'shops', 'store', 'market', 'கடை', 'கடைகள்'],
+    ['plumber', 'electrician', 'ac', 'technician', 'பிளம்பர்', 'எலக்ட்ரீஷியன்'],
+    ['bank', 'atm', 'வங்கி', 'ஏடிஎம்'],
+    ['govt', 'government', 'panchayat', 'municipality', 'அரசு', 'நகராட்சி'],
+    ['quran', 'குர்ஆன்'],
+    ['hadith', 'ஹதீஸ்'],
+    ['hijri', 'calendar', 'zakat', 'ஹிஜ்ரி', 'காலண்டர்', 'ஸகாத்']
+  ];
+
+  function expandQueryTokens(rawQ) {
+    const clean = String(rawQ || '').trim().toLowerCase();
+    if (!clean) return { raw: '', words: [], expanded: [] };
+    const words = clean.split(/[\s,/\\\-()]+/).filter(Boolean);
+    const expSet = new Set([clean, ...words]);
+    for (const w of words) {
+      if (w.length < 2) continue;
+      for (const grp of P1_SYNONYM_GROUPS) {
+        if (grp.some(g => g === w || (w.length >= 3 && g.startsWith(w)) || (g.length >= 3 && w.startsWith(g)))) {
+          grp.forEach(g => expSet.add(g));
+        }
+      }
+    }
+    return { raw: clean, words, expanded: Array.from(expSet) };
+  }
+
+  function loadGlobalSearchDatasets() {
+    if (p1SearchDataLoaded) return;
+    p1SearchDataLoaded = true;
+    fetch('./p1-search-index.json?v=' + encodeURIComponent(APP_BUILD_VERSION))
+      .then(r => r.ok ? r.json() : null)
+      .then(arr => {
+        if (Array.isArray(arr)) p1StaticIndexList = arr;
+      })
+      .catch(() => {});
+
+    fetch('./buses.json?v=' + encodeURIComponent(APP_BUILD_VERSION))
+      .then(r => r.ok ? r.json() : null)
+      .then(arr => {
+        if (Array.isArray(arr) && !p1AllBusesCache.length) p1AllBusesCache = arr;
+      })
+      .catch(() => {});
+  }
+
+  function ensureU46SearchStyles() {
+    if (document.getElementById('p1U46SearchStyle')) return;
+    const st = document.createElement('style');
+    st.id = 'p1U46SearchStyle';
+    st.textContent = `
+      #p1HomeSearchPanel {
+        display: none;
+        margin: 10px 0 14px 0;
+        padding: 12px;
+        border-radius: 18px;
+        background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+        border: 1.5px solid rgba(79, 125, 243, 0.28);
+        box-shadow: 0 12px 28px rgba(37, 99, 235, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        position: relative;
+        z-index: 50;
+      }
+      #p1HomeSearchPanel.open {
+        display: block;
+      }
+      #p1HomeSearchPanel .p1-hs-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+        padding-bottom: 8px;
+        border-bottom: 1px dashed rgba(79, 125, 243, 0.25);
+      }
+      #p1HomeSearchPanel .p1-hs-title {
+        font-size: 13px;
+        font-weight: 800;
+        color: #1e3a8a;
+      }
+      #p1HomeSearchPanel .p1-hs-close {
+        border: none;
+        background: #fee2e2;
+        color: #b91c1c;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 4px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      #p1HomeSearchPanel .p1-hs-sec-lbl {
+        font-size: 11.5px;
+        font-weight: 800;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        margin: 8px 0 6px 0;
+      }
+      #p1HomeSearchPanel .p1-hs-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-bottom: 8px;
+      }
+      #p1HomeSearchPanel .p1-hs-chip {
+        border: 1px solid rgba(79, 125, 243, 0.3);
+        background: linear-gradient(135deg, #eff6ff, #e0e7ff);
+        color: #1e40af;
+        font-size: 12.5px;
+        font-weight: 800;
+        padding: 6px 12px;
+        border-radius: 999px;
+        cursor: pointer;
+        box-shadow: 0 3px 8px rgba(37, 99, 235, 0.10);
+      }
+      #p1HomeSearchPanel .p1-hs-chip:active {
+        transform: scale(0.96);
+      }
+      #p1HomeSearchPanel .p1-hs-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 360px;
+        overflow-y: auto;
+        padding-right: 2px;
+      }
+      #p1HomeSearchPanel .p1-hs-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: #ffffff;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+      }
+      #p1HomeSearchPanel .p1-hs-card-info {
+        min-width: 0;
+        flex: 1;
+      }
+      #p1HomeSearchPanel .p1-hs-name {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.35;
+      }
+      #p1HomeSearchPanel .p1-hs-sub {
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+        margin-top: 2px;
+        line-height: 1.35;
+      }
+      #p1HomeSearchPanel .p1-hs-cat {
+        display: inline-block;
+        font-size: 10.5px;
+        font-weight: 800;
+        color: #4f46e5;
+        background: #eef2ff;
+        padding: 1px 7px;
+        border-radius: 999px;
+        margin-bottom: 3px;
+      }
+      #p1HomeSearchPanel .p1-hs-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      #p1HomeSearchPanel a.p1-hs-call {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 7px 11px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #16a34a, #15803d);
+        color: #ffffff !important;
+        font-size: 12px;
+        font-weight: 800;
+        text-decoration: none !important;
+        white-space: nowrap;
+        box-shadow: 0 3px 8px rgba(22, 163, 74, 0.24);
+      }
+      #p1HomeSearchPanel .p1-hs-time {
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: #fef3c7;
+        color: #92400e;
+        font-size: 12px;
+        font-weight: 900;
+        white-space: nowrap;
+      }
+      #p1HomeSearchPanel .p1-hs-empty {
+        text-align: center;
+        padding: 14px 8px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #64748b;
+      }
+      body.dark #p1HomeSearchPanel,
+      html.dark #p1HomeSearchPanel,
+      [data-theme="dark"] #p1HomeSearchPanel {
+        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+        border-color: rgba(96, 165, 250, 0.35);
+      }
+      body.dark #p1HomeSearchPanel .p1-hs-title,
+      html.dark #p1HomeSearchPanel .p1-hs-title,
+      [data-theme="dark"] #p1HomeSearchPanel .p1-hs-title,
+      body.dark #p1HomeSearchPanel .p1-hs-name,
+      html.dark #p1HomeSearchPanel .p1-hs-name,
+      [data-theme="dark"] #p1HomeSearchPanel .p1-hs-name {
+        color: #f8fafc;
+      }
+      body.dark #p1HomeSearchPanel .p1-hs-card,
+      html.dark #p1HomeSearchPanel .p1-hs-card,
+      [data-theme="dark"] #p1HomeSearchPanel .p1-hs-card {
+        background: #1e293b;
+        border-color: rgba(148, 163, 184, 0.22);
+      }
+      body.dark #p1HomeSearchPanel .p1-hs-sub,
+      html.dark #p1HomeSearchPanel .p1-hs-sub,
+      [data-theme="dark"] #p1HomeSearchPanel .p1-hs-sub,
+      body.dark #p1HomeSearchPanel .p1-hs-sec-lbl,
+      html.dark #p1HomeSearchPanel .p1-hs-sec-lbl,
+      [data-theme="dark"] #p1HomeSearchPanel .p1-hs-sec-lbl {
+        color: #cbd5e1;
+      }
+      body.dark #p1HomeSearchPanel .p1-hs-chip,
+      html.dark #p1HomeSearchPanel .p1-hs-chip,
+      [data-theme="dark"] #p1HomeSearchPanel .p1-hs-chip {
+        background: rgba(59, 130, 246, 0.22);
+        color: #bfdbfe;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function findHomeGlobalSearchInput() {
+    const inputs = Array.from(document.querySelectorAll('input[type="search"], input[type="text"], input:not([type])')).filter(inp => {
+      if (inp.closest('#p1SettingsView, #p1ExtraSvcView, #p1IslamicReaderView, #p1DirExtraBar, #p1HomeSearchPanel, [class*="modal" i], [id*="modal" i]')) return false;
+      const ph = (inp.getAttribute('placeholder') || '').toLowerCase();
+      const idCls = ((inp.id || '') + ' ' + (typeof inp.className === 'string' ? inp.className : '')).toLowerCase();
+      if (/masjid|blood|பள்ளிவாசல்|இரத்|search buses/.test(ph)) return true;
+      if (/homesearch|globalsearch|mainsearch|quicksearch/.test(idCls)) return true;
+      return false;
+    });
+    if (inputs.length) return inputs[0];
+
+    // Fallback: input just before .p1-notice-blink
+    const notice = document.querySelector('.p1-notice-blink');
+    if (notice && notice.parentElement) {
+      let prev = notice.previousElementSibling;
+      let steps = 0;
+      while (prev && steps < 4) {
+        const inp = prev.matches('input') ? prev : prev.querySelector('input');
+        if (inp) return inp;
+        prev = prev.previousElementSibling;
+        steps++;
+      }
+    }
+    return null;
+  }
+
+  function busTokenMatches(haystack, query) {
+    const h = String(haystack || '').toLowerCase();
+    const q = String(query || '').trim().toLowerCase();
+    if (!q) return false;
+    const hTokens = h.split(/[^a-z0-9\u0B80-\u0BFF]+/).filter(Boolean);
+    const qWords = q.split(/[^a-z0-9\u0B80-\u0BFF]+/).filter(Boolean);
+    if (!qWords.length) return false;
+    return qWords.every(w => hTokens.some(t => t.startsWith(w)) || (w.length >= 4 && h.includes(w)));
+  }
+
+  function renderHomeGlobalSearch(queryStr) {
+    const panel = document.getElementById('p1HomeSearchPanel');
+    if (!panel) return;
+    const raw = String(queryStr || '').trim();
+    if (!raw) {
+      panel.classList.remove('open');
+      panel.innerHTML = '';
+      return;
+    }
+
+    loadGlobalSearchDatasets();
+    const ta = isTamilMode();
+    const { words, expanded } = expandQueryTokens(raw);
+
+    // 1. Find matching Home Tiles / Quick Sections
+    const matchedTiles = [];
+    const seenTileLabels = new Set();
+    const foundGrid = findHomeTilesGrid();
+    const tileCandidates = foundGrid
+      ? Array.from(foundGrid.grid.children)
+      : Array.from(document.querySelectorAll('.p1-extra-tile, button, [role="button"]'));
+
+    tileCandidates.forEach(el => {
+      if (el.closest('#p1SettingsView, #p1ExtraSvcView, #p1IslamicReaderView, #p1HomeSearchPanel, .p1-notice-blink')) return;
+      const lbl = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!lbl || lbl.length > 42) return;
+      const low = lbl.toLowerCase();
+      if (seenTileLabels.has(low)) return;
+      const isMatch = expanded.some(tok => tok.length >= 2 && (low.includes(tok) || (tok.length >= 3 && low.split(/[\s/]+/).some(p => p.startsWith(tok)))));
+      if (isMatch) {
+        seenTileLabels.add(low);
+        matchedTiles.push({ el, label: lbl });
+      }
+    });
+
+    // 2. Collect & deduplicate ALL Services (Built-in Emergency + Live Sheet + Static Index + Extra Services)
+    const allServices = [];
+    const seenSvcKey = new Set();
+
+    const pushSvc = (item) => {
+      const name = String(ta ? (item.nameTa || item.nameEn || item.name || '') : (item.nameEn || item.nameTa || item.name || '')).trim();
+      if (!name) return;
+      const phone = String(item.phone || '').trim();
+      const dedup = (name.toLowerCase().slice(0, 28) + '|' + phone.replace(/\D/g, '')).trim();
+      if (seenSvcKey.has(dedup)) return;
+      seenSvcKey.add(dedup);
+      allServices.push({
+        name,
+        cat: String(ta ? (item.catTa || item.catEn || item.category || '') : (item.catEn || item.catTa || item.category || '')).trim(),
+        info: String(ta ? (item.infoTa || item.specialtyTa || item.areaTa || item.infoEn || item.specialtyEn || item.area || '') : (item.infoEn || item.specialtyEn || item.area || item.infoTa || item.specialtyTa || '')).trim(),
+        phone,
+        mapUrl: String(item.mapUrl || '').trim(),
+        hay: `${item.nameEn || ''} ${item.nameTa || ''} ${item.name || ''} ${item.catEn || ''} ${item.catTa || ''} ${item.category || ''} ${item.infoEn || ''} ${item.infoTa || ''} ${item.specialtyEn || ''} ${item.specialtyTa || ''} ${item.area || ''} ${item.phone || ''} ${item.kw || ''}`.toLowerCase()
+      });
+    };
+
+    // Priority order: Live services -> Extra services -> Static app.js index -> Built-in Emergency helplines
+    p1LiveServicesList.forEach(pushSvc);
+    EXTRA_SVC_KEYS.forEach(k => {
+      const meta = EXTRA_SVC_META[k] || {};
+      (extraSvcData[k] || []).forEach(it => pushSvc({
+        ...it,
+        catEn: meta.en || k,
+        catTa: meta.ta || k,
+        kw: `${k} ${meta.en || ''} ${meta.ta || ''}`
+      }));
+    });
+    p1StaticIndexList.forEach(pushSvc);
+    P1_BUILTIN_EMERGENCY_ITEMS.forEach(pushSvc);
+
+    const scoredServices = [];
+    allServices.forEach(s => {
+      let score = 0;
+      const lowRaw = raw.toLowerCase();
+      if (s.hay.includes(lowRaw)) score += 10;
+      else if (words.length > 1 && words.every(w => s.hay.includes(w))) score += 8;
+      else {
+        for (const tok of expanded) {
+          if (tok.length >= 2 && s.hay.includes(tok)) {
+            score += (tok.length >= 4 ? 5 : 3);
+            break;
+          }
+        }
+      }
+      if (score > 0) scoredServices.push({ s, score });
+    });
+    scoredServices.sort((a, b) => b.score - a.score);
+    const matchedServices = scoredServices.slice(0, 14).map(x => x.s);
+
+    // 3. Search Buses (382+ routes)
+    const matchedBuses = [];
+    if (p1AllBusesCache.length) {
+      const busQueries = [raw.toLowerCase()];
+      expanded.forEach(tok => {
+        if (tok.length >= 3 && !busQueries.includes(tok) && !['bus', 'buses', 'பேருந்து', 'பஸ்'].includes(tok)) {
+          busQueries.push(tok);
+        }
+      });
+      for (let i = 0; i < p1AllBusesCache.length && matchedBuses.length < 8; i++) {
+        const b = p1AllBusesCache[i];
+        const hay = `${b.chipEn || ''} ${b.chipTa || ''} ${b.routeEn || ''} ${b.routeTa || ''} ${b.subEn || ''} ${b.subTa || ''} ${b.name || ''} ${b.dest || ''} ${b.time || ''} ${b.type || ''}`;
+        if (busQueries.some(q => busTokenMatches(hay, q))) {
+          matchedBuses.push(b);
+        }
+      }
+    }
+
+    const totalFound = matchedTiles.length + matchedServices.length + matchedBuses.length;
+    const headTxt = ta
+      ? `🔍 "${escapeNoticeHtml(raw)}" — ${totalFound} முடிவுகள்`
+      : `🔍 "${escapeNoticeHtml(raw)}" — ${totalFound} result${totalFound === 1 ? '' : 's'}`;
+
+    let html = `
+      <div class="p1-hs-head">
+        <span class="p1-hs-title">${headTxt}</span>
+        <button type="button" id="p1HsCloseBtn" class="p1-hs-close">${ta ? '✕ மூடு' : '✕ Close'}</button>
+      </div>
+    `;
+
+    if (matchedTiles.length) {
+      html += `<div class="p1-hs-sec-lbl">${ta ? '⚡ பிரிவுகள் (தட்டித் திறக்கவும்)' : '⚡ Quick Sections'}</div><div class="p1-hs-chips">`;
+      matchedTiles.slice(0, 6).forEach((t, idx) => {
+        html += `<button type="button" class="p1-hs-chip" data-hs-tile="${idx}">${escapeNoticeHtml(t.label)} →</button>`;
+      });
+      html += `</div>`;
+    }
+
+    if (matchedServices.length) {
+      html += `<div class="p1-hs-sec-lbl">${ta ? '📞 தொடர்புகள் & சேவைகள்' : '📞 Contacts & Services'}</div><div class="p1-hs-list">`;
+      matchedServices.forEach(s => {
+        const cleanDigits = s.phone.replace(/[^\d+]/g, '');
+        const callBtn = cleanDigits
+          ? `<a class="p1-hs-call" href="tel:${escapeNoticeHtml(cleanDigits)}">📞 ${escapeNoticeHtml(s.phone)}</a>`
+          : '';
+        html += `
+          <div class="p1-hs-card">
+            <div class="p1-hs-card-info">
+              ${s.cat ? `<span class="p1-hs-cat">${escapeNoticeHtml(s.cat)}</span>` : ''}
+              <div class="p1-hs-name">${escapeNoticeHtml(s.name)}</div>
+              ${s.info ? `<div class="p1-hs-sub">${escapeNoticeHtml(s.info)}</div>` : ''}
+            </div>
+            <div class="p1-hs-actions">${callBtn}</div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+    }
+
+    if (matchedBuses.length) {
+      html += `<div class="p1-hs-sec-lbl">${ta ? '🚌 பேருந்து நேரங்கள்' : '🚌 Bus Schedules'}</div><div class="p1-hs-list">`;
+      matchedBuses.forEach(b => {
+        const title = ta ? (b.chipTa || b.routeTa || b.chipEn || b.routeEn || b.name || 'Bus') : (b.chipEn || b.routeEn || b.chipTa || b.name || 'Bus');
+        const sub = ta ? (b.subTa || b.subEn || b.type || '') : (b.subEn || b.subTa || b.type || '');
+        const tm = b.time || '';
+        html += `
+          <div class="p1-hs-card">
+            <div class="p1-hs-card-info">
+              <div class="p1-hs-name">🚌 ${escapeNoticeHtml(title)}</div>
+              ${sub ? `<div class="p1-hs-sub">${escapeNoticeHtml(sub)}</div>` : ''}
+            </div>
+            ${tm ? `<span class="p1-hs-time">🕒 ${escapeNoticeHtml(tm)}</span>` : ''}
+          </div>
+        `;
+      });
+      html += `</div>`;
+    }
+
+    if (!totalFound) {
+      html += `<div class="p1-hs-empty">${ta ? 'பொருத்தமான தகவல் கிடைக்கவில்லை. "108", "Ambulance", "Doctor", "Karur", "Auto", "EB" எனத் தேடிப் பாருங்கள்.' : 'No matching results found. Try "Ambulance", "108", "Doctor", "Karur", "Auto", or "EB".'}</div>`;
+    }
+
+    panel.innerHTML = html;
+    panel.classList.add('open');
+
+    const closeBtn = document.getElementById('p1HsCloseBtn');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => {
+        const inp = findHomeGlobalSearchInput();
+        if (inp) {
+          inp.value = '';
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        panel.classList.remove('open');
+        panel.innerHTML = '';
+      });
+    }
+
+    panel.querySelectorAll('[data-hs-tile]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-hs-tile'), 10);
+        const target = matchedTiles[idx];
+        panel.classList.remove('open');
+        if (target && target.el) {
+          target.el.click();
+        }
+      });
+    });
+  }
+
+  function ensureHomeGlobalSearchWired() {
+    ensureU46SearchStyles();
+    loadGlobalSearchDatasets();
+
+    const inp = findHomeGlobalSearchInput();
+    if (!inp) return;
+
+    const searchWrap = inp.closest('.search-wrap, .search-box, .search-bar, .input-wrap, form') || inp.parentElement;
+    if (!searchWrap || !searchWrap.parentElement) return;
+
+    let panel = document.getElementById('p1HomeSearchPanel');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'p1HomeSearchPanel';
+    }
+    if (searchWrap.nextElementSibling !== panel) {
+      searchWrap.insertAdjacentElement('afterend', panel);
+    }
+
+    if (!inp.dataset.p1HomeSearchHooked) {
+      inp.dataset.p1HomeSearchHooked = '1';
+      let tmr = null;
+      const trigger = () => {
+        clearTimeout(tmr);
+        tmr = setTimeout(() => renderHomeGlobalSearch(inp.value), 60);
+      };
+      inp.addEventListener('input', trigger);
+      inp.addEventListener('keyup', trigger);
+      inp.addEventListener('search', trigger);
+      inp.addEventListener('change', trigger);
+
+      // Hook the clear '×' button inside the search bar wrapper
+      searchWrap.querySelectorAll('button, [role="button"], span').forEach(btn => {
+        if (btn === inp) return;
+        const t = (btn.textContent || '').trim();
+        if (t === '×' || t === '✕' || t === 'x' || t === 'X' || /clear/i.test((btn.id || '') + ' ' + (btn.className || ''))) {
+          btn.addEventListener('click', () => {
+            setTimeout(() => renderHomeGlobalSearch(inp.value), 30);
+          });
+        }
+      });
+    }
+
+    if (inp.value && inp.value.trim() && !panel.classList.contains('open')) {
+      renderHomeGlobalSearch(inp.value);
     }
   }
 
@@ -1208,12 +1807,27 @@
         }
       } catch (e) {}
 
+      // u46: Cache live services & buses for instant global home search
+      try {
+        if (Array.isArray(data.services)) {
+          p1LiveServicesList = data.services;
+          localStorage.setItem(P1_LIVE_SERVICES_CACHE_KEY, JSON.stringify(data.services));
+        }
+        if (Array.isArray(data.buses) && data.buses.length) {
+          p1AllBusesCache = data.buses;
+        }
+      } catch (e) {}
+
       const notices = Array.isArray(data.notices) ? data.notices : [];
       if (!notices.length) {
+        try { localStorage.removeItem(P1_LIVE_NOTICES_CACHE_KEY); } catch (e) {}
         syncNativeApkPushConfig('');
         renderLiveNoticeBanner('', '', []);
         return;
       }
+      try {
+        localStorage.setItem(P1_LIVE_NOTICES_CACHE_KEY, JSON.stringify(notices));
+      } catch (e) {}
       const formattedList = notices
         .slice()
         .reverse()
@@ -2134,7 +2748,7 @@
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let node;
     while ((node = walker.nextNode())) {
-      if (node.parentElement && node.parentElement.closest('#p1SettingsView, #p1HijriProRoot, #p1FestProRoot, #p1ExtraSvcView, #p1IslamicReaderView')) continue;
+      if (node.parentElement && node.parentElement.closest('#p1SettingsView, #p1HijriProRoot, #p1FestProRoot, #p1ExtraSvcView, #p1IslamicReaderView, #p1HomeSearchPanel')) continue;
       let v = node.nodeValue;
       if (!v) continue;
       let changed = false;
@@ -2142,12 +2756,20 @@
         v = v.replace(/நமது\s*ஊர்[\s,•\-]*பள்ளப்பட்டி/g, 'நம்ம ஊர் நம்ம ஆப்');
         changed = true;
       }
+      if (/3D\s*Clay\s*v\d+\s*[•·\-]*\s*(?:Pallapatti\s*One|பள்ளப்பட்டி\s*ஒன்)\s*v[\d.]+\s*(?:PRO)?\s*(?:Live|நேரலை)?/i.test(v)) {
+        v = v.replace(/3D\s*Clay\s*v\d+\s*[•·\-]*\s*(?:Pallapatti\s*One|பள்ளப்பட்டி\s*ஒன்)\s*v[\d.]+\s*(?:PRO)?\s*(?:Live|நேரலை)?/gi, 'Pallapatti One Live');
+        changed = true;
+      }
+      if (/(?:PALLAPATTI\s*ONE|பள்ளப்பட்டி\s*ஒன்)\s*[•·\-]+\s*v[\d.]+(?:\s*PRO)?/i.test(v)) {
+        v = v.replace(/(?:PALLAPATTI\s*ONE|பள்ளப்பட்டி\s*ஒன்)\s*[•·\-]+\s*v[\d.]+(?:\s*PRO)?/gi, 'Pallapatti One Live');
+        changed = true;
+      }
       if (/\b15\s*3D\s*Town\s*Sections\b/i.test(v)) {
-        v = v.replace(/\b15\s*3D\s*Town\s*Sections\b/gi, '18 3D Town Sections');
+        v = v.replace(/\b15\s*3D\s*Town\s*Sections\b/gi, '21 3D Town Sections');
         changed = true;
       }
       if (/15\s*ஊர்\s*சேவைகள்/.test(v)) {
-        v = v.replace(/15\s*ஊர்\s*சேவைகள்/g, '18 ஊர் சேவைகள்');
+        v = v.replace(/15\s*ஊர்\s*சேவைகள்/g, '21 ஊர் சேவைகள்');
         changed = true;
       }
       if (changed) node.nodeValue = v;
@@ -4365,8 +4987,11 @@
     applySoftAurora();
     applyHeaderLogo();
     applyBrandTagline();
+    hydrateCachedLiveNoticesNow();
     ensureInstallBarBelowSos();
     ensureUpdateBannerOnHome();
+    ensureWaGroupBarOnHome();
+    ensureHomeGlobalSearchWired();
     hidePrinterButton();
     hideQiblaSection();
     ensureIslamicTopTiles();

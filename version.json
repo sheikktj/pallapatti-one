@@ -1,6 +1,6 @@
 {
-  "version": "clay-v15-u45",
+  "version": "clay-v15-u46",
   "updatedAt": "2026-12-26",
-  "notesTa": "நேரடி அறிவிப்புப் பலகை தானியங்கி Scroll + பழைய அறிவிப்பு நீக்கம் + முழுதும்/நிறுத்து பொத்தான்கள் இணைக்கப்பட்டன (u45)",
-  "notesEn": "Unified auto-scrolling Live Notice Board replacing static ticker, with pause/expand controls & clean spacing (u45)"
+  "notesTa": "முகப்புத் தேடல் (Ambulance, பேருந்து, ஊர் சேவைகள் 1-Tap Call) சரிசெய்யப்பட்டது + Pallapatti One Live சுத்தமான தலைப்பு + உடனடி LIVE அறிவிப்பு (u46)",
+  "notesEn": "Working instant Global Home Search (Ambulance, Services, 382+ Buses), clean Pallapatti One Live header & 0-second cached LIVE notices (u46)"
 }
