@@ -1,6 +1,6 @@
 {
-  "version": "clay-v15-u44",
+  "version": "clay-v15-u45",
   "updatedAt": "2026-12-26",
-  "notesTa": "நேரடி அறிவிப்புப் பலகை மேம்பாடு (WhatsApp வடிவமைப்பு, 1-Tap அழைப்பு எண்கள், முதன்மை இடம்) + Header மறைப்பு சரிசெய்யப்பட்டது (u44)",
-  "notesEn": "Clean WhatsApp live notice formatting with 1-tap phone links, top notice priority & sticky header overlap fix (u44)"
+  "notesTa": "நேரடி அறிவிப்புப் பலகை தானியங்கி Scroll + பழைய அறிவிப்பு நீக்கம் + முழுதும்/நிறுத்து பொத்தான்கள் இணைக்கப்பட்டன (u45)",
+  "notesEn": "Unified auto-scrolling Live Notice Board replacing static ticker, with pause/expand controls & clean spacing (u45)"
 }

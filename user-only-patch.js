@@ -10,7 +10,7 @@
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const AURORA_KEY = 'p1_soft_aurora_v1';
   const EXTRA_SVC_CACHE_KEY = 'p1_extra_services_v1';
-  const APP_BUILD_VERSION = 'clay-v15-u44';
+  const APP_BUILD_VERSION = 'clay-v15-u45';
   const HIJRI_ADJ_KEY = 'p1_hijri_adj_v1';
   const INSTALLED_FLAG_KEY = 'p1_pwa_installed_v1';
   const UPD_CHIME_KEY = 'p1_upd_chime_ver_v1';
@@ -513,18 +513,30 @@
     }).catch(() => {});
   }
 
-  // --- u44: Clean WhatsApp Notice Formatter, 1-Tap Phone Links, Top Placement & Sticky Header Shield ---
+  // --- u45: Unified Auto-Scrolling Live Notice Board, Clean WhatsApp Format, 1-Tap Calls & Header Shield ---
   let p1LastLiveNotice = null;
+  let p1LastLiveNoticesList = [];
   let p1HeaderShieldBound = false;
+  let p1LiveScrollPaused = false;
+  let p1LiveExpanded = false;
+  let p1LiveScrollRaf = null;
+  let p1LiveScrollResumeAt = 0;
 
   function ensureU44UiStyles() {
-    if (document.getElementById('p1U44UiStyle')) return;
+    if (document.getElementById('p1U45UiStyle')) return;
+    const oldSt = document.getElementById('p1U44UiStyle');
+    if (oldSt) oldSt.remove();
     const st = document.createElement('style');
-    st.id = 'p1U44UiStyle';
+    st.id = 'p1U45UiStyle';
     st.textContent = `
+      /* Hide old static/dummy scrolling ticker when LIVE notices are active */
+      .p1-notice-blink.p1-live-active > :not(:first-child):not(#p1LiveNoticeBar) {
+        display: none !important;
+      }
+
       #p1LiveNoticeBar {
-        margin: 10px 0 14px 0 !important;
-        padding: 12px 14px !important;
+        margin: 10px 0 4px 0 !important;
+        padding: 11px 12px !important;
         border-radius: 16px !important;
         background: linear-gradient(180deg, #fff5f5 0%, #fef2f2 100%) !important;
         border: 1.5px solid #fca5a5 !important;
@@ -540,11 +552,22 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
+        gap: 6px;
         flex-wrap: wrap;
         margin-bottom: 8px;
         padding-bottom: 7px;
         border-bottom: 1px dashed rgba(220, 38, 38, 0.28);
+      }
+      #p1LiveNoticeBar .p1-ln-head-left {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      #p1LiveNoticeBar .p1-ln-head-right {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
       }
       #p1LiveNoticeBar .p1-ln-badge {
         display: inline-flex;
@@ -571,12 +594,54 @@
         50% { opacity: 0.4; transform: scale(0.75); }
       }
       #p1LiveNoticeBar .p1-ln-time {
-        font-size: 11.5px;
+        font-size: 11px;
         font-weight: 700;
         color: #991b1b;
         background: rgba(220, 38, 38, 0.08);
         padding: 2px 8px;
         border-radius: 999px;
+      }
+      #p1LiveNoticeBar .p1-ln-ctrl-btn {
+        border: 1px solid rgba(220, 38, 38, 0.24);
+        background: rgba(255, 255, 255, 0.88);
+        color: #991b1b;
+        font-size: 11px;
+        font-weight: 800;
+        padding: 3px 8px;
+        border-radius: 999px;
+        cursor: pointer;
+        line-height: 1.2;
+      }
+      #p1LiveNoticeBar .p1-ln-ctrl-btn:active {
+        transform: scale(0.95);
+      }
+      #p1LiveNoticeBar .p1-ln-viewport {
+        max-height: 235px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-right: 4px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(220, 38, 38, 0.35) transparent;
+      }
+      #p1LiveNoticeBar.p1-ln-expanded .p1-ln-viewport {
+        max-height: none;
+        overflow-y: visible;
+      }
+      #p1LiveNoticeBar .p1-ln-item {
+        padding: 6px 2px;
+      }
+      #p1LiveNoticeBar .p1-ln-item + .p1-ln-item {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px dashed rgba(220, 38, 38, 0.28);
+      }
+      #p1LiveNoticeBar .p1-ln-item-meta {
+        font-size: 11px;
+        font-weight: 800;
+        color: #b91c1c;
+        margin-bottom: 4px;
+        opacity: 0.9;
       }
       #p1LiveNoticeBar .p1-ln-body {
         display: flex;
@@ -638,12 +703,22 @@
       }
       body.dark #p1LiveNoticeBar .p1-ln-time,
       html.dark #p1LiveNoticeBar .p1-ln-time,
-      [data-theme="dark"] #p1LiveNoticeBar .p1-ln-time {
+      [data-theme="dark"] #p1LiveNoticeBar .p1-ln-time,
+      body.dark #p1LiveNoticeBar .p1-ln-item-meta,
+      html.dark #p1LiveNoticeBar .p1-ln-item-meta,
+      [data-theme="dark"] #p1LiveNoticeBar .p1-ln-item-meta {
         color: #fecaca;
         background: rgba(248, 113, 113, 0.16);
       }
+      body.dark #p1LiveNoticeBar .p1-ln-ctrl-btn,
+      html.dark #p1LiveNoticeBar .p1-ln-ctrl-btn,
+      [data-theme="dark"] #p1LiveNoticeBar .p1-ln-ctrl-btn {
+        background: rgba(255, 255, 255, 0.12);
+        color: #fee2e2;
+        border-color: rgba(248, 113, 113, 0.35);
+      }
 
-      /* u44 Sticky Header Overlap Shield */
+      /* u45 Sticky Header Overlap Shield */
       #p1TopScrollMask {
         position: fixed;
         top: 0;
@@ -680,7 +755,6 @@
   }
 
   function linkifyNoticePhones(htmlStr) {
-    // Match +91 / 0 / 10-digit Indian mobile numbers (e.g. +91 6369-229950, +91 81972 40785, 9876543210)
     const phoneRe = /(?:\+?91[\s\-]?)?(?:[6-9]\d{4}[\s\-]?\d{5}|[6-9]\d{3}[\s\-]?\d{6}|[6-9]\d{2}[\s\-]?\d{3}[\s\-]?\d{4})\b/g;
     return htmlStr.replace(phoneRe, (match) => {
       const digits = match.replace(/\D/g, '');
@@ -693,28 +767,23 @@
   function formatLiveNoticeHtml(rawMsg) {
     let text = String(rawMsg || '').replace(/\r\n?/g, '\n');
 
-    // Remove tofu/empty box symbols & PUA glyphs commonly pasted from WhatsApp forwards
+    // Clean tofu/empty box symbols & PUA glyphs with a space so adjacent emojis/text stay nicely spaced
     text = text
-      .replace(/[\u25A0-\u25CF\u25FB-\u25FE\u2610\u2611\u2612\uFFFD\uE000-\uF8FF]\uFE0F?/g, '')
+      .replace(/[\u25A0-\u25CF\u25FB-\u25FE\u2610\u2611\u2612\uFFFD\uE000-\uF8FF]\uFE0F?/g, ' ')
       .replace(/[ \t]{2,}/g, ' ')
       .trim();
 
-    // Detect flattened WhatsApp multi-line bold messages: e.g. "*line1* *line2* *line3*" or "*line1**line2*"
     const hasFlattenedWaLines = /\*[ \t]*\*/.test(text);
     if (hasFlattenedWaLines) {
-      // Split where one *bold* block ends and the next *bold* block starts
       text = text.replace(/\*[ \t]*\*/g, '\n');
     }
 
-    // Split into clean lines
     let lines = text.split('\n').map((ln) => {
       let s = ln.trim();
       if (!s) return '';
-      // If a whole line starts/ends with WhatsApp *...* after splitting, strip outer stars cleanly
       if (hasFlattenedWaLines) {
         s = s.replace(/^\*+\s*/, '').replace(/\s*\*+$/, '');
       }
-      // Clean leftover edge dots if boxes around them were removed (e.g. "• வபாத் அறிவிப்பு •")
       s = s.replace(/^\s*•\s*•\s*/, '• ').replace(/\s{2,}/g, ' ').trim();
       return s;
     }).filter(Boolean);
@@ -725,11 +794,8 @@
 
     return lines.map((line, idx) => {
       let safe = escapeNoticeHtml(line);
-      // Convert remaining inline *bold* pairs cleanly to <strong>
       safe = safe.replace(/\*([^*\n]+?)\*/g, (_, inner) => `<strong>${inner.trim()}</strong>`);
-      // Strip any stray unmatched asterisks so raw '*' never clutters the notice
       safe = safe.replace(/\*/g, '').replace(/\s{2,}/g, ' ').trim();
-      // Linkify phone numbers for 1-tap calling
       safe = linkifyNoticePhones(safe);
 
       const isTitleLine = idx === 0 && (lines.length > 1 || /(அறிவிப்பு|வபாத்|முக்கிய|notice|alert|urgent)/i.test(line));
@@ -748,7 +814,6 @@
       document.body.appendChild(mask);
     }
 
-    // Locate the sticky/fixed Pallapatti One header bar via logo or header element
     let hdr = document.querySelector('.p1-sticky-header-fix');
     if (!hdr) {
       const logoImg = document.querySelector('img.p1-header-logo-img');
@@ -793,14 +858,119 @@
     updateMask();
   }
 
+  function updateLiveNoticeControlsUI() {
+    const bar = document.getElementById('p1LiveNoticeBar');
+    if (!bar) return;
+    bar.classList.toggle('p1-ln-expanded', p1LiveExpanded);
+    const pBtn = document.getElementById('p1LnPauseBtn');
+    const eBtn = document.getElementById('p1LnExpandBtn');
+    const ta = isTamilMode();
+    if (pBtn) {
+      pBtn.textContent = p1LiveScrollPaused ? '▶' : '⏸';
+      pBtn.title = p1LiveScrollPaused ? (ta ? 'இயக்கு' : 'Resume') : (ta ? 'நிறுத்து' : 'Pause');
+    }
+    if (eBtn) {
+      eBtn.textContent = p1LiveExpanded
+        ? (ta ? '⤡ சுருக்கு' : '⤡ Collapse')
+        : (ta ? '⤢ முழுதும்' : '⤢ Full');
+    }
+  }
+
+  function bindOuterNoticePauseButton(outer) {
+    if (!outer || outer.dataset.p1OuterPauseBound) return;
+    const headRow = outer.firstElementChild;
+    if (!headRow) return;
+    const pauseBtn = headRow.querySelector('button, [role="button"]');
+    if (!pauseBtn) return;
+    outer.dataset.p1OuterPauseBound = '1';
+    pauseBtn.addEventListener('click', () => {
+      p1LiveScrollPaused = !p1LiveScrollPaused;
+      p1LiveScrollResumeAt = 0;
+      updateLiveNoticeControlsUI();
+    });
+  }
+
+  function startLiveNoticeAutoScroll() {
+    if (p1LiveScrollRaf) {
+      cancelAnimationFrame(p1LiveScrollRaf);
+      p1LiveScrollRaf = null;
+    }
+
+    let lastTs = 0;
+    let holdUntil = performance.now() + 2000;
+    let floatScroll = 0;
+
+    const tick = (now) => {
+      p1LiveScrollRaf = requestAnimationFrame(tick);
+      const vp = document.getElementById('p1LiveNoticeViewport');
+      if (!vp || !document.body.contains(vp)) {
+        lastTs = now;
+        return;
+      }
+
+      const maxScroll = vp.scrollHeight - vp.clientHeight;
+      if (p1LiveScrollPaused || p1LiveExpanded || maxScroll <= 8 || now < p1LiveScrollResumeAt) {
+        floatScroll = vp.scrollTop;
+        lastTs = now;
+        return;
+      }
+
+      if (now < holdUntil) {
+        floatScroll = vp.scrollTop;
+        lastTs = now;
+        return;
+      }
+
+      const dt = lastTs ? Math.min(80, now - lastTs) : 16;
+      lastTs = now;
+
+      // Sync floatScroll if user scrolled manually
+      if (Math.abs(vp.scrollTop - floatScroll) > 6) {
+        floatScroll = vp.scrollTop;
+      }
+
+      // Smooth 24 px/sec vertical auto-scroll
+      floatScroll += (24 * dt) / 1000;
+
+      if (floatScroll >= maxScroll) {
+        vp.scrollTop = maxScroll;
+        floatScroll = 0;
+        holdUntil = now + 2200;
+        setTimeout(() => {
+          const cur = document.getElementById('p1LiveNoticeViewport');
+          if (cur && !p1LiveScrollPaused && !p1LiveExpanded && performance.now() >= p1LiveScrollResumeAt) {
+            cur.scrollTop = 0;
+          }
+        }, 1800);
+      } else {
+        vp.scrollTop = floatScroll;
+      }
+    };
+
+    p1LiveScrollRaf = requestAnimationFrame(tick);
+  }
+
   // --- Admin -> User Live Notice Board Sync (via LIVE_API_URL) ---
-  function renderLiveNoticeBanner(msg, ts) {
-    if (!msg) return;
-    ensureU44UiStyles();
-    p1LastLiveNotice = { msg, ts };
+  function renderLiveNoticeBanner(msg, ts, allNotices) {
+    const list = Array.isArray(allNotices) && allNotices.length
+      ? allNotices
+      : (msg ? [{ msg, ts }] : []);
 
     const outer = document.querySelector('.p1-notice-blink');
+    if (!list.length) {
+      if (outer) outer.classList.remove('p1-live-active');
+      const oldBar = document.getElementById('p1LiveNoticeBar');
+      if (oldBar) oldBar.remove();
+      return;
+    }
+
+    ensureU44UiStyles();
+    p1LastLiveNotice = { msg: list[0].msg, ts: list[0].ts };
+    p1LastLiveNoticesList = list;
+
     if (!outer) return;
+    outer.classList.add('p1-live-active');
+    bindOuterNoticePauseButton(outer);
 
     let bar = document.getElementById('p1LiveNoticeBar');
     if (!bar) {
@@ -808,7 +978,6 @@
       bar.id = 'p1LiveNoticeBar';
     }
 
-    // Place LIVE notice at the VERY TOP of Dashboard Notice Board (right below the title header row)
     const firstChild = outer.firstElementChild;
     if (firstChild && firstChild !== bar) {
       if (bar.previousElementSibling !== firstChild) {
@@ -818,19 +987,64 @@
       outer.prepend(bar);
     }
 
-    const safeTs = ts ? escapeNoticeHtml(ts) : '';
     const liveLabel = isTamilMode() ? 'LIVE அறிவிப்பு' : 'LIVE NOTICE';
-    const bodyHtml = formatLiveNoticeHtml(msg);
-    const sig = `${liveLabel}|${safeTs}|${msg}`;
+    const topTs = list[0].ts ? escapeNoticeHtml(list[0].ts) : '';
+    const sig = `${liveLabel}|${list.map(x => `${x.ts || ''}::${x.msg || ''}`).join('||')}`;
+
     if (bar.dataset.p1Sig !== sig) {
       bar.dataset.p1Sig = sig;
+      const itemsHtml = list.map((item, idx) => {
+        const metaHtml = (idx > 0 && item.ts)
+          ? `<div class="p1-ln-item-meta">🕒 ${escapeNoticeHtml(item.ts)}</div>`
+          : '';
+        return `<div class="p1-ln-item">${metaHtml}<div class="p1-ln-body">${formatLiveNoticeHtml(item.msg)}</div></div>`;
+      }).join('');
+
       bar.innerHTML = `
         <div class="p1-ln-head">
-          <span class="p1-ln-badge"><span class="p1-ln-dot"></span>${liveLabel}</span>
-          ${safeTs ? `<span class="p1-ln-time">🕒 ${safeTs}</span>` : ''}
+          <span class="p1-ln-head-left">
+            <span class="p1-ln-badge"><span class="p1-ln-dot"></span>${liveLabel}</span>
+            ${topTs ? `<span class="p1-ln-time">🕒 ${topTs}</span>` : ''}
+          </span>
+          <span class="p1-ln-head-right">
+            <button type="button" id="p1LnPauseBtn" class="p1-ln-ctrl-btn">⏸</button>
+            <button type="button" id="p1LnExpandBtn" class="p1-ln-ctrl-btn">⤢ முழுதும்</button>
+          </span>
         </div>
-        <div class="p1-ln-body">${bodyHtml}</div>
+        <div id="p1LiveNoticeViewport" class="p1-ln-viewport">${itemsHtml}</div>
       `;
+
+      const pBtn = document.getElementById('p1LnPauseBtn');
+      const eBtn = document.getElementById('p1LnExpandBtn');
+      const vp = document.getElementById('p1LiveNoticeViewport');
+
+      if (pBtn) {
+        pBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          p1LiveScrollPaused = !p1LiveScrollPaused;
+          p1LiveScrollResumeAt = 0;
+          updateLiveNoticeControlsUI();
+        });
+      }
+      if (eBtn) {
+        eBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          p1LiveExpanded = !p1LiveExpanded;
+          updateLiveNoticeControlsUI();
+        });
+      }
+      if (vp) {
+        const pauseOnUserInteract = () => {
+          p1LiveScrollResumeAt = performance.now() + 6000;
+        };
+        vp.addEventListener('touchstart', pauseOnUserInteract, { passive: true });
+        vp.addEventListener('touchmove', pauseOnUserInteract, { passive: true });
+        vp.addEventListener('wheel', pauseOnUserInteract, { passive: true });
+        vp.addEventListener('mousedown', pauseOnUserInteract, { passive: true });
+      }
+
+      updateLiveNoticeControlsUI();
+      startLiveNoticeAutoScroll();
     }
   }
 
@@ -997,17 +1211,30 @@
       const notices = Array.isArray(data.notices) ? data.notices : [];
       if (!notices.length) {
         syncNativeApkPushConfig('');
-        const oldBar = document.getElementById('p1LiveNoticeBar');
-        if (oldBar) oldBar.remove();
+        renderLiveNoticeBanner('', '', []);
         return;
       }
-      const latest = notices[notices.length - 1];
-      const msg = (isTamilMode()
-        ? (latest.titleTa || latest.titleEn || latest.message || latest.text || '')
-        : (latest.titleEn || latest.titleTa || latest.message || latest.text || '')).trim();
-      const ts = (latest.info || '').trim();
-      if (!msg) return;
-      renderLiveNoticeBanner(msg, ts);
+      const formattedList = notices
+        .slice()
+        .reverse()
+        .map((n) => ({
+          msg: (isTamilMode()
+            ? (n.titleTa || n.titleEn || n.message || n.text || '')
+            : (n.titleEn || n.titleTa || n.message || n.text || '')).trim(),
+          ts: (n.info || '').trim(),
+          urgent: Boolean(n.urgent)
+        }))
+        .filter((x) => x.msg);
+
+      if (!formattedList.length) {
+        syncNativeApkPushConfig('');
+        renderLiveNoticeBanner('', '', []);
+        return;
+      }
+      const latest = formattedList[0];
+      const msg = latest.msg;
+      const ts = latest.ts;
+      renderLiveNoticeBanner(msg, ts, formattedList);
 
       const seen = localStorage.getItem(SEEN_NOTICE_KEY) || '';
       syncNativeApkPushConfig(msg);
@@ -4200,5 +4427,5 @@
   setInterval(syncLiveNotices, 180000);
   setInterval(() => checkForAppUpdate(false), 300000);
   setTimeout(() => { try { syncNativeApkPushConfig(); } catch (e) {} }, 2500);
-  setTimeout(() => { try { ensureTopHeaderShield(); if (p1LastLiveNotice) renderLiveNoticeBanner(p1LastLiveNotice.msg, p1LastLiveNotice.ts); } catch (e) {} }, 1200);
+  setTimeout(() => { try { ensureTopHeaderShield(); if (p1LastLiveNoticesList.length) renderLiveNoticeBanner(p1LastLiveNoticesList[0].msg, p1LastLiveNoticesList[0].ts, p1LastLiveNoticesList); } catch (e) {} }, 1200);
 })();
