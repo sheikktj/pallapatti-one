@@ -1,6 +1,6 @@
 {
-  "version": "clay-v15-u42",
+  "version": "clay-v15-u43",
   "updatedAt": "2026-12-26",
-  "notesTa": "பேருந்து வழித்தடம் தேடல் பிழைத்திருத்தம்: Afternoon/Morning வார்த்தைகளால் தவறான பேருந்துகள் வருவது நீக்கப்பட்டு, துல்லியமான தமிழ்/English வழித்தடத் தேடல் சேர்க்கப்பட்டது (u42)",
-  "notesEn": "Fixed bus route search: eliminated Afternoon/Morning false matches (e.g. 'Er' -> Erode only), added word-prefix ranking, operator search & Tamil/English town aliases (u42)"
+  "notesTa": "OneSignal உடனடி Push Notification (Chrome & iPhone) + Android APK பின்னணி அறிவிப்பு வசதி இணைக்கப்பட்டது (u43)",
+  "notesEn": "Integrated OneSignal instant Web/iPhone Push Notifications + Native Android APK background update/notice alerts (u43)"
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pallapatti-one-clay-v15-u42';
+const CACHE_NAME = 'pallapatti-one-clay-v15-u43';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -41,8 +41,10 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Skip cross-origin API calls (e.g. Google Apps Script live sync)
+  // Skip cross-origin API calls (Google Apps Script, OneSignal CDN)
   if (url.origin !== self.location.origin) return;
+  // Never intercept OneSignal service worker files
+  if (url.pathname.indexOf('OneSignalSDK') !== -1) return;
 
   // NEVER cache version.json so auto-update checks always hit the live server
   if (url.pathname.endsWith('/version.json') || url.pathname === '/version.json') {

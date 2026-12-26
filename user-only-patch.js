@@ -10,7 +10,7 @@
   const SEEN_NOTICE_KEY = 'p1_seen_live_notice_v1';
   const AURORA_KEY = 'p1_soft_aurora_v1';
   const EXTRA_SVC_CACHE_KEY = 'p1_extra_services_v1';
-  const APP_BUILD_VERSION = 'clay-v15-u42';
+  const APP_BUILD_VERSION = 'clay-v15-u43';
   const HIJRI_ADJ_KEY = 'p1_hijri_adj_v1';
   const INSTALLED_FLAG_KEY = 'p1_pwa_installed_v1';
   const UPD_CHIME_KEY = 'p1_upd_chime_ver_v1';
@@ -426,7 +426,70 @@
     return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }
 
+  function syncNativeApkPushConfig(latestNoticeKey) {
+    try {
+      if (window.P1UserAPK && typeof window.P1UserAPK.syncPushConfig === 'function') {
+        const noticeKey = String(latestNoticeKey || localStorage.getItem(SEEN_NOTICE_KEY) || '');
+        window.P1UserAPK.syncPushConfig(String(LIVE_API_URL || ''), noticeKey, String(APP_BUILD_VERSION || ''));
+      }
+    } catch (e) {}
+  }
+
+  function isOneSignalSubscribed() {
+    try {
+      if (window.OneSignal && window.OneSignal.User && window.OneSignal.User.PushSubscription) {
+        return Boolean(window.OneSignal.User.PushSubscription.optedIn);
+      }
+    } catch (e) {}
+    return false;
+  }
+
   function requestNotifPerm(showFeedback = false) {
+    // 1. Native Android User APK path (background JobScheduler notifications)
+    if (window.P1UserAPK && typeof window.P1UserAPK.requestNotificationPermission === 'function') {
+      try {
+        syncNativeApkPushConfig();
+        const granted = typeof window.P1UserAPK.hasNotificationPermission === 'function'
+          ? window.P1UserAPK.hasNotificationPermission()
+          : false;
+        if (granted) {
+          if (showFeedback) showToast('✅ ' + tr().notifAllowed);
+          renderSettingsState();
+          return;
+        }
+        window.P1UserAPK.requestNotificationPermission();
+        if (showFeedback) {
+          showToast(isTamilMode() ? '🔔 அறிவிப்பு அனுமதியை Allow செய்யவும்' : '🔔 Please Allow notifications');
+        }
+        setTimeout(() => { try { renderSettingsState(); } catch (e) {} }, 1200);
+      } catch (e) {}
+      return;
+    }
+
+    // 2. Web / Chrome / iPhone Safari Home Screen PWA -> OneSignal Push
+    if (Array.isArray(window.OneSignalDeferred)) {
+      window.OneSignalDeferred.push(async function (OneSignal) {
+        try {
+          if (OneSignal && OneSignal.Notifications) {
+            await OneSignal.Notifications.requestPermission();
+            if (OneSignal.User && OneSignal.User.PushSubscription && !OneSignal.User.PushSubscription.optedIn) {
+              try { await OneSignal.User.PushSubscription.optIn(); } catch (e) {}
+            }
+          }
+          renderSettingsState();
+          if (showFeedback) {
+            const ok = (typeof Notification !== 'undefined' && Notification.permission === 'granted') || isOneSignalSubscribed();
+            if (ok) showToast('✅ ' + tr().notifAllowed);
+            else showNotifHelpModal();
+          }
+        } catch (err) {
+          renderSettingsState();
+          if (showFeedback) showNotifHelpModal();
+        }
+      });
+      return;
+    }
+
     if (!('Notification' in window)) {
       if (showFeedback) showToast(tr().notifUnsupported, true);
       return;
@@ -628,6 +691,7 @@
 
       const notices = Array.isArray(data.notices) ? data.notices : [];
       if (!notices.length) {
+        syncNativeApkPushConfig('');
         const oldBar = document.getElementById('p1LiveNoticeBar');
         if (oldBar) oldBar.remove();
         return;
@@ -641,6 +705,7 @@
       renderLiveNoticeBanner(msg, ts);
 
       const seen = localStorage.getItem(SEEN_NOTICE_KEY) || '';
+      syncNativeApkPushConfig(msg);
       if (seen !== msg) {
         localStorage.setItem(SEEN_NOTICE_KEY, msg);
         const isUrgent = Boolean(latest.urgent) || /(urgent|emergency|alert|அவசர|முக்கிய)/i.test(msg);
@@ -1266,13 +1331,20 @@
       vibBtn.classList.toggle('off', !on);
     }
     if (permDesc && permBtn) {
-      if (!('Notification' in window)) {
-        permDesc.textContent = t.notifUnsupported;
-        permBtn.textContent = 'N/A';
+      if (window.P1UserAPK && typeof window.P1UserAPK.hasNotificationPermission === 'function') {
+        const apkOk = window.P1UserAPK.hasNotificationPermission();
+        permDesc.textContent = apkOk ? t.notifAllowed : t.notifAsk;
+        permBtn.textContent = apkOk ? t.btnAllowed : t.btnAllow;
+        permBtn.classList.toggle('off', !apkOk);
+      } else if (!('Notification' in window)) {
+        permDesc.textContent = isIosDevice()
+          ? (isTamilMode() ? 'iPhone Home Screen-இல் சேர்த்த பிறகு Push இயங்கும்' : 'Add to iPhone Home Screen to enable Push')
+          : t.notifUnsupported;
+        permBtn.textContent = isIosDevice() ? (isTamilMode() ? 'வழிமுறை' : 'Guide') : 'N/A';
         permBtn.classList.add('off');
       } else {
         const p = Notification.permission;
-        if (p === 'granted') {
+        if (p === 'granted' || isOneSignalSubscribed()) {
           permDesc.textContent = t.notifAllowed;
           permBtn.textContent = t.btnAllowed;
           permBtn.classList.remove('off');
@@ -3821,4 +3893,5 @@
 
   setInterval(syncLiveNotices, 180000);
   setInterval(() => checkForAppUpdate(false), 300000);
+  setTimeout(() => { try { syncNativeApkPushConfig(); } catch (e) {} }, 2500);
 })();

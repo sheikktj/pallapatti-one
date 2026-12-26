@@ -4,10 +4,12 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Message;
 import android.view.ViewGroup;
@@ -26,13 +28,44 @@ public class MainActivity extends Activity {
 
     private static final String APP_URL = "https://sheikktj.github.io/pallapatti-one/";
     private static final String APP_HOST = "sheikktj.github.io";
+    private static final int REQ_POST_NOTIF = 1043;
     private WebView webView;
     private long lastBackPressTime = 0L;
 
     private class NativeBridge {
         @JavascriptInterface
         public String getVersion() {
-            return "1.10.40";
+            return "1.10.43";
+        }
+
+        @JavascriptInterface
+        public boolean hasNotificationPermission() {
+            return UpdatePollJobService.canPostNotifications(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void requestNotificationPermission() {
+            runOnUiThread(() -> askNotificationPermissionIfNeeded(true));
+        }
+
+        @JavascriptInterface
+        public void syncPushConfig(String apiUrl, String latestNoticeKey, String appVersion) {
+            try {
+                SharedPreferences prefs = getSharedPreferences(UpdatePollJobService.PREFS_NAME, MODE_PRIVATE);
+                SharedPreferences.Editor ed = prefs.edit();
+                if (apiUrl != null && apiUrl.startsWith("https://")) {
+                    ed.putString(UpdatePollJobService.KEY_API_URL, apiUrl.trim());
+                }
+                if (latestNoticeKey != null && !latestNoticeKey.trim().isEmpty()) {
+                    ed.putString(UpdatePollJobService.KEY_LAST_NOTICE, latestNoticeKey.trim());
+                }
+                if (appVersion != null && !appVersion.trim().isEmpty()) {
+                    ed.putString(UpdatePollJobService.KEY_LAST_VERSION, appVersion.trim());
+                }
+                ed.apply();
+                UpdatePollJobService.ensureNotificationChannel(MainActivity.this);
+                UpdatePollJobService.schedulePeriodic(MainActivity.this);
+            } catch (Exception ignored) {}
         }
 
         @JavascriptInterface
@@ -52,6 +85,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        UpdatePollJobService.ensureNotificationChannel(this);
+        UpdatePollJobService.schedulePeriodic(this);
+        askNotificationPermissionIfNeeded(false);
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#FDF4EB"));
@@ -76,7 +113,7 @@ public class MainActivity extends Activity {
         ws.setDisplayZoomControls(false);
         ws.setLoadWithOverviewMode(true);
         ws.setUseWideViewPort(true);
-        ws.setUserAgentString(ws.getUserAgentString() + " PallapattiOneUserAPK/40");
+        ws.setUserAgentString(ws.getUserAgentString() + " PallapattiOneUserAPK/43");
         ws.setCacheMode(isOnline() ? WebSettings.LOAD_DEFAULT : WebSettings.LOAD_CACHE_ELSE_NETWORK);
 
         CookieManager.getInstance().setAcceptCookie(true);
@@ -148,6 +185,17 @@ public class MainActivity extends Activity {
         webView.loadUrl(APP_URL);
     }
 
+    private void askNotificationPermissionIfNeeded(boolean forcePrompt) {
+        if (Build.VERSION.SDK_INT < 33) return;
+        if (UpdatePollJobService.canPostNotifications(this)) return;
+        SharedPreferences prefs = getSharedPreferences(UpdatePollJobService.PREFS_NAME, MODE_PRIVATE);
+        if (!forcePrompt && prefs.getBoolean("asked_notif_once", false)) return;
+        prefs.edit().putBoolean("asked_notif_once", true).apply();
+        try {
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_POST_NOTIF);
+        } catch (Exception ignored) {}
+    }
+
     private boolean isOnline() {
         try {
             ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
@@ -165,14 +213,11 @@ public class MainActivity extends Activity {
         String host = uri.getHost() != null ? uri.getHost().toLowerCase() : "";
         String urlStr = uri.toString();
 
-        // Keep Pallapatti One pages inside WebView
         if (("https".equals(scheme) || "http".equals(scheme))
                 && APP_HOST.equals(host)
                 && urlStr.contains("/pallapatti-one")) {
             return false;
         }
-
-        // Open Phone Dialer, WhatsApp, Google Maps, Mailto, Intent externally
         openExternalUri(uri);
         return true;
     }
@@ -225,9 +270,7 @@ public class MainActivity extends Activity {
         webView.evaluateJavascript(
             "(function(){ return (typeof window.p1UserHandleBack === 'function') ? window.p1UserHandleBack() : 'default'; })();",
             value -> {
-                if (value != null && value.contains("handled")) {
-                    return;
-                }
+                if (value != null && value.contains("handled")) return;
                 if (value != null && value.contains("exit")) {
                     finish();
                     return;

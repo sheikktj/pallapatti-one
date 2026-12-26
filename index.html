@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#7b9ef0" />
   <title>Pallapatti One v1.10.1 PRO | பள்ளப்பட்டி ஒன்</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./styles.css?v=clay-v15-u42" />
-  <link rel="stylesheet" href="./user-only-patch.css?v=clay-v15-u42" />
+  <link rel="stylesheet" href="./styles.css?v=clay-v15-u43" />
+  <link rel="stylesheet" href="./user-only-patch.css?v=clay-v15-u43" />
   <link rel="icon" type="image/png" href="./logo.png" />
   <link rel="apple-touch-icon" href="./logo.png" />
   <!-- P1_OG_START -->
@@ -29,6 +29,25 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Pallapatti One" />
+<!-- P1-ONESIGNAL-START -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    (function () {
+      if (window.P1UserAPK || /PallapattiOneUserAPK/i.test(navigator.userAgent || '')) return;
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(async function (OneSignal) {
+        try {
+          await OneSignal.init({
+            appId: "095b739c-1fed-44c3-b2a3-9fd2ba3616e0",
+            serviceWorkerPath: "/pallapatti-one/OneSignalSDKWorker.js",
+            serviceWorkerUpdaterPath: "/pallapatti-one/OneSignalSDKUpdaterWorker.js",
+            serviceWorkerParam: { scope: "/pallapatti-one/onesignal/" }
+          });
+        } catch (e) {}
+      });
+    })();
+  </script>
+  <!-- P1-ONESIGNAL-END -->
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;" aria-hidden="true">
@@ -778,8 +797,8 @@
 
   <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
 
-  <script src="./app.js?v=clay-v15-u42"></script>
-  <script src="./sound.js?v=clay-v15-u42"></script>
-  <script src="./user-only-patch.js?v=clay-v15-u42"></script>
+  <script src="./app.js?v=clay-v15-u43"></script>
+  <script src="./sound.js?v=clay-v15-u43"></script>
+  <script src="./user-only-patch.js?v=clay-v15-u43"></script>
 </body>
 </html>
