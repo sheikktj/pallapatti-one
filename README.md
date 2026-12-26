@@ -104,8 +104,3 @@ cat << 'EOF' > README.md
 - `android-app/` & `.github/workflows/build-user-apk.yml`
 
 ## Changelog
-
-- `clay-v15-u43`: OneSignal Push + `OneSignalPush.gs` + Android APK v43 background alerts
-- `clay-v15-u42`: Bus route search accuracy fix
-- `clay-v15-u41`: Admin request routing
-- `clay-v15-u40`: Android APK & iPhone PWA safe-area support
