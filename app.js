@@ -1833,23 +1833,126 @@ function updateQiblaAngleFromGPS() {}
     );
   }
 
+  const BUS_SEARCH_ALIASES = {
+    cbe: ['coimbatore', 'கோயம்புத்தூர்', 'கோவை'],
+    kovai: ['coimbatore', 'கோயம்புத்தூர்', 'கோவை'],
+    'கோவை': ['coimbatore', 'கோயம்புத்தூர்'],
+    dgl: ['dindigul', 'திண்டுக்கல்'],
+    dindugal: ['dindigul', 'திண்டுக்கல்'],
+    trichy: ['trichy', 'tiruchy', 'tiruchirappalli', 'திருச்சி'],
+    tiruchy: ['trichy', 'tiruchirappalli', 'திருச்சி'],
+    aravai: ['aravakurichi', 'அரவக்குறிச்சி', 'அரவை'],
+    'அரவை': ['aravakurichi', 'அரவக்குறிச்சி'],
+    madras: ['chennai', 'சென்னை'],
+    pdp: ['pallapatti', 'பள்ளப்பட்டி'],
+    tirupur: ['tirupur', 'tiruppur', 'திருப்பூர்'],
+    tiruppur: ['tirupur', 'tiruppur', 'திருப்பூர்'],
+    bangalore: ['bangalore', 'bengaluru', 'பெங்களூரு'],
+    bengaluru: ['bangalore', 'bengaluru', 'பெங்களூரு'],
+    udumalai: ['udumalpet', 'உடுமலை'],
+    palni: ['palani', 'பழனி'],
+    tnstc: ['govt', 'tnstc', 'அரசு'],
+    govt: ['govt', 'tnstc', 'setc', 'அரசு'],
+    setc: ['setc', 'govt', 'அரசு']
+  };
+
+  function stripBusTimeNoise(str) {
+    return String(str || '')
+      .replace(/[•|]\s*(?:morning|afternoon|evening|night|dawn|noon|காலை|மதியம்|மாலை|இரவு)(?:\s*\/\s*(?:morning|afternoon|evening|night|காலை|மதியம்|மாலை|இரவு))*/gi, ' ')
+      .replace(/\b(?:morning|afternoon|evening|night)\b/gi, ' ')
+      .replace(/(?:காலை|மதியம்|மாலை|இரவு)/g, ' ')
+      .trim();
+  }
+
+  function tokenizeBusText(str) {
+    return String(str || '')
+      .toLowerCase()
+      .split(/[\s→←↔\-–—•|/(),.:;]+/)
+      .filter(Boolean);
+  }
+
+  function matchBusCandidate(cand, fieldText, fieldTokens) {
+    if (!cand) return false;
+    const hasTamil = /[\u0B80-\u0BFF]/.test(cand);
+    const hasDigit = /\d/.test(cand);
+    for (let i = 0; i < fieldTokens.length; i++) {
+      if (fieldTokens[i].indexOf(cand) === 0) return true;
+    }
+    if (hasTamil || hasDigit) {
+      return fieldText.indexOf(cand) !== -1;
+    }
+    if (cand.length >= 4 && fieldText.indexOf(cand) !== -1) {
+      return true;
+    }
+    return false;
+  }
+
+  function scoreBusSearchMatch(b, rawQuery) {
+    const q = String(rawQuery || '').trim().toLowerCase();
+    if (!q) return 1;
+    const terms = q.split(/[\s→←↔,]+/).filter(Boolean);
+    if (!terms.length) return 1;
+
+    const titleText = ((b.titleTa || '') + ' ' + (b.titleEn || '')).toLowerCase();
+    const titleTokens = tokenizeBusText(titleText);
+
+    const routeChipText = (stripBusTimeNoise(b.chipTa) + ' ' + stripBusTimeNoise(b.chipEn)).toLowerCase();
+    const routeChipTokens = tokenizeBusText(routeChipText);
+
+    const subText = (stripBusTimeNoise(b.subTa) + ' ' + stripBusTimeNoise(b.subEn)).toLowerCase();
+    const subTokens = tokenizeBusText(subText);
+
+    const timeText = String(b.time || '').toLowerCase();
+    const timeTokens = tokenizeBusText(timeText);
+    const rawChipText = ((b.chipTa || '') + ' ' + (b.chipEn || '')).toLowerCase();
+
+    const TIME_KEYWORDS = ['morning', 'afternoon', 'evening', 'night', 'காலை', 'மதியம்', 'மாலை', 'இரவு'];
+    let totalScore = 0;
+
+    for (let tIdx = 0; tIdx < terms.length; tIdx++) {
+      const qt = terms[tIdx];
+      const candidates = [qt];
+      if (BUS_SEARCH_ALIASES[qt]) {
+        BUS_SEARCH_ALIASES[qt].forEach(function (al) {
+          if (candidates.indexOf(al) === -1) candidates.push(al);
+        });
+      }
+
+      let termBest = 0;
+      for (let cIdx = 0; cIdx < candidates.length; cIdx++) {
+        const cand = candidates[cIdx];
+        if (matchBusCandidate(cand, titleText, titleTokens)) {
+          termBest = Math.max(termBest, 4);
+        } else if (matchBusCandidate(cand, routeChipText, routeChipTokens)) {
+          termBest = Math.max(termBest, 3);
+        } else if (matchBusCandidate(cand, subText, subTokens)) {
+          termBest = Math.max(termBest, 2);
+        } else if (matchBusCandidate(cand, timeText, timeTokens)) {
+          termBest = Math.max(termBest, 1);
+        } else if (TIME_KEYWORDS.indexOf(cand) !== -1 && rawChipText.indexOf(cand) !== -1) {
+          termBest = Math.max(termBest, 1);
+        }
+      }
+
+      if (termBest === 0) return 0;
+      totalScore += termBest;
+    }
+    return totalScore;
+  }
+
   function renderBuses() {
     const sorted = getSortedBusesWithCountdown(new Date());
 
     const homeEl = document.getElementById('homeBusList');
     if (homeEl) {
-      const q = state.search.trim().toLowerCase();
-      const matched = sorted.filter(function (entry) {
-        const b = entry.bus;
-        if (!q) return true;
-        return (
-          (b.titleTa || '').toLowerCase().indexOf(q) !== -1 ||
-          (b.titleEn || '').toLowerCase().indexOf(q) !== -1 ||
-          (b.chipTa || '').toLowerCase().indexOf(q) !== -1 ||
-          (b.chipEn || '').toLowerCase().indexOf(q) !== -1 ||
-          (b.time || '').toLowerCase().indexOf(q) !== -1
-        );
-      });
+      const q = state.search.trim();
+      const matched = q
+        ? sorted
+            .map(function (entry, idx) { return { entry: entry, score: scoreBusSearchMatch(entry.bus, q), idx: idx }; })
+            .filter(function (x) { return x.score > 0; })
+            .sort(function (a, b) { return (b.score - a.score) || (a.idx - b.idx); })
+            .map(function (x) { return x.entry; })
+        : sorted;
       const shown = q ? matched : matched.slice(0, 3);
       homeEl.innerHTML = shown.length
         ? shown.map(function (entry, i) { return renderBusCard(entry, i === 0 && !entry.isTomorrow); }).join('')
@@ -1858,24 +1961,31 @@ function updateQiblaAngleFromGPS() {}
 
     const fullEl = document.getElementById('fullBusList');
     if (fullEl) {
-      const q2 = state.busSearch.trim().toLowerCase();
-      const filtered = sorted.filter(function (entry) {
+      const q2 = state.busSearch.trim();
+      const baseFiltered = sorted.filter(function (entry) {
         const b = entry.bus;
         if (state.busFilter === 'out' && b.type !== 'out') return false;
         if (state.busFilter === 'return' && b.type !== 'return') return false;
         if (state.busFilter === 'fav' && state.favorites.indexOf(b.id) === -1) return false;
-        if (!q2) return true;
-        return (
-          (b.titleTa || '').toLowerCase().indexOf(q2) !== -1 ||
-          (b.titleEn || '').toLowerCase().indexOf(q2) !== -1 ||
-          (b.chipTa || '').toLowerCase().indexOf(q2) !== -1 ||
-          (b.chipEn || '').toLowerCase().indexOf(q2) !== -1 ||
-          (b.time || '').toLowerCase().indexOf(q2) !== -1
-        );
+        return true;
       });
+      const filtered = q2
+        ? baseFiltered
+            .map(function (entry, idx) { return { entry: entry, score: scoreBusSearchMatch(entry.bus, q2), idx: idx }; })
+            .filter(function (x) { return x.score > 0; })
+            .sort(function (a, b) { return (b.score - a.score) || (a.idx - b.idx); })
+            .map(function (x) { return x.entry; })
+        : baseFiltered;
+      const countHint = q2
+        ? '<div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin:2px 4px 8px;">' +
+            (state.lang === 'ta'
+              ? ('🔍 "' + escapeHtml(q2) + '" — ' + filtered.length + ' பேருந்துகள் கிடைத்தன')
+              : ('🔍 "' + escapeHtml(q2) + '" — ' + filtered.length + ' buses found')) +
+          '</div>'
+        : '';
       fullEl.innerHTML = filtered.length
-        ? filtered.map(function (entry, i) { return renderBusCard(entry, i === 0 && !entry.isTomorrow); }).join('')
-        : '<p style="color:var(--muted);margin:8px 0;">' + escapeHtml(t('noBuses')) + '</p>';
+        ? countHint + filtered.map(function (entry, i) { return renderBusCard(entry, i === 0 && !entry.isTomorrow); }).join('')
+        : countHint + '<p style="color:var(--muted);margin:8px 0;">' + escapeHtml(t('noBuses')) + '</p>';
     }
 
     document.querySelectorAll('[data-action="bus-filter"]').forEach(function (btn) {
@@ -2257,16 +2367,14 @@ function updateQiblaAngleFromGPS() {}
     const q = (query || '').trim().toLowerCase();
     const isTa = state.lang === 'ta';
 
-    const busMatches = getAllBuses().filter(function (b) {
-      if (!q) return true;
-      return (
-        (b.titleTa || '').toLowerCase().indexOf(q) !== -1 ||
-        (b.titleEn || '').toLowerCase().indexOf(q) !== -1 ||
-        (b.chipTa || '').toLowerCase().indexOf(q) !== -1 ||
-        (b.chipEn || '').toLowerCase().indexOf(q) !== -1 ||
-        (b.time || '').toLowerCase().indexOf(q) !== -1
-      );
-    }).slice(0, 3);
+    const busMatches = (q
+      ? getAllBuses()
+          .map(function (b, idx) { return { b: b, score: scoreBusSearchMatch(b, q), idx: idx }; })
+          .filter(function (x) { return x.score > 0; })
+          .sort(function (a, b) { return (b.score - a.score) || (a.idx - b.idx); })
+          .map(function (x) { return x.b; })
+      : getAllBuses()
+    ).slice(0, 3);
 
     const masjidMatches = getAllMasjids().filter(function (m) {
       if (!q) return false;
@@ -3035,6 +3143,20 @@ function updateQiblaAngleFromGPS() {}
         renderQuickSearchResults(e.target.value);
       } else if (e.target.id === 'zCash' || e.target.id === 'zGold' || e.target.id === 'zStock' || e.target.id === 'zDebt') {
         updateZakat();
+      }
+    });
+
+    document.addEventListener('search', function (e) {
+      if (!e.target) return;
+      if (e.target.id === 'searchInput') {
+        state.search = e.target.value;
+        renderBuses();
+      } else if (e.target.id === 'busSearchInput') {
+        state.busSearch = e.target.value;
+        renderBuses();
+      } else if (e.target.id === 'dirSearchInput') {
+        state.dirSearch = e.target.value;
+        renderDirectory();
       }
     });
 
