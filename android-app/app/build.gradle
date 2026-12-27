@@ -10,7 +10,7 @@ android {
         applicationId "com.pallapattione.user"
         minSdk 24
         targetSdk 34
-        versionCode 43
+        versionCode 46
         versionName "1.10.43"
     }
 
