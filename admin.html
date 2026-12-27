@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#3b82f6" />
+<title>Pallapatti One — Admin Pro v2</title>
+<style>
+  :root {
+    --bg: linear-gradient(160deg, #eff6ff 0%, #f8fafc 45%, #ecfdf5 100%);
+    --card: #ffffff;
+    --card-soft: #f8fafc;
+    --text: #0f172a;
+    --sub: #475569;
+    --border: rgba(148, 163, 184, 0.25);
+    --clay-shadow: 0 10px 26px rgba(15, 23, 42, 0.08), inset 0 2px 3px rgba(255, 255, 255, 0.95);
+    --btn-shadow: 0 6px 16px rgba(37, 99, 235, 0.24), inset 0 2px 2px rgba(255, 255, 255, 0.35);
+    --primary: #2563eb;
+    --primary-g: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    --green-g: linear-gradient(135deg, #10b981, #059669);
+    --red-g: linear-gradient(135deg, #ef4444, #dc2626);
+    --amber-g: linear-gradient(135deg, #f59e0b, #d97706);
+    --purple-g: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    --input-bg: #f1f5f9;
+  }
+  body.dark {
+    --bg: linear-gradient(160deg, #0b1120 0%, #0f172a 55%, #111827 100%);
+    --card: #1e293b;
+    --card-soft: #0f172a;
+    --text: #f8fafc;
+    --sub: #94a3b8;
+    --border: rgba(148, 163, 184, 0.18);
+    --clay-shadow: 0 12px 28px rgba(0, 0, 0, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+    --input-bg: #0f172a;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; min-height: 100%; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--text); background: var(--bg); background-attachment: fixed; }
+  body { padding-bottom: 86px; }
+
+  .topbar { position: sticky; top: 0; z-index: 90; padding: 10px 12px 6px 12px; background: transparent; }
+  .topbar-inner {
+    max-width: 780px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 14px; border-radius: 22px;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 55%, #1d4ed8 100%);
+    color: #fff;
+    box-shadow: 0 12px 28px rgba(37, 99, 235, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.35);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-logo { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #fff; border: 2px solid rgba(255,255,255,0.8); flex-shrink: 0; }
+  .brand-title { font-size: 15px; font-weight: 900; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { font-size: 11px; opacity: 0.92; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+  .role-pill { background: rgba(255,255,255,0.22); padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .top-btn {
+    border: 1px solid rgba(255,255,255,0.38); background: rgba(255,255,255,0.18); color: #fff;
+    height: 34px; padding: 0 11px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .top-btn:active { transform: scale(0.94); }
+
+  .wrap { max-width: 780px; margin: 0 auto; padding: 8px 12px 20px 12px; }
+  .card {
+    background: var(--card); border-radius: 22px; padding: 15px;
+    border: 1.5px solid var(--border); box-shadow: var(--clay-shadow); margin-bottom: 14px;
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .card-title { font-size: 15px; font-weight: 900; display: flex; align-items: center; gap: 7px; }
+  .card-sub { font-size: 12px; color: var(--sub); font-weight: 600; margin-top: 2px; }
+
+  .login-wrap { max-width: 440px; margin: 28px auto; padding: 0 12px; }
+  .login-logo { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 10px auto; display: block; border: 3px solid #3b82f6; box-shadow: 0 10px 22px rgba(37,99,235,0.25); background:#fff; object-fit:cover; }
+
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; font-weight: 800; color: var(--sub); margin-bottom: 4px; }
+  input[type="text"], input[type="password"], input[type="tel"], input[type="url"], input[type="datetime-local"], select, textarea {
+    width: 100%; padding: 11px 13px; border-radius: 14px;
+    border: 1.5px solid var(--border); background: var(--input-bg); color: var(--text);
+    font-family: inherit; font-size: 13.5px; font-weight: 600; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: #3b82f6; }
+  textarea { resize: vertical; min-height: 92px; line-height: 1.48; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 480px) { .row2 { grid-template-columns: 1fr; } }
+
+  .btn {
+    border: none; border-radius: 14px; padding: 11px 15px; font-size: 13px; font-weight: 800;
+    cursor: pointer; color: #fff; background: var(--primary-g); box-shadow: var(--btn-shadow);
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-green { background: var(--green-g); box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25); }
+  .btn-red { background: var(--red-g); box-shadow: 0 6px 16px rgba(239, 68, 68, 0.25); }
+  .btn-amber { background: var(--amber-g); box-shadow: 0 6px 16px rgba(245, 158, 11, 0.25); }
+  .btn-purple { background: var(--purple-g); box-shadow: 0 6px 16px rgba(139, 92, 246, 0.25); }
+  .btn-soft { background: var(--input-bg); color: var(--text); border: 1.5px solid var(--border); box-shadow: none; }
+  .btn-sm { padding: 7px 11px; font-size: 11.5px; border-radius: 11px; }
+  .btn-full { width: 100%; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 14px; }
+  @media (max-width: 480px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--card); border-radius: 18px; padding: 12px; border: 1.5px solid var(--border); box-shadow: var(--clay-shadow); }
+  .kpi-ico { font-size: 20px; margin-bottom: 4px; }
+  .kpi-val { font-size: 22px; font-weight: 900; line-height: 1.1; }
+  .kpi-lbl { font-size: 11px; font-weight: 800; color: var(--sub); margin-top: 3px; }
+  .kpi.accent-blue .kpi-val { color: #2563eb; }
+  .kpi.accent-green .kpi-val { color: #059669; }
+  .kpi.accent-red .kpi-val { color: #dc2626; }
+  .kpi.accent-purple .kpi-val { color: #7c3aed; }
+  .kpi.accent-amber .kpi-val { color: #d97706; }
+
+  .trend-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; height: 92px; padding-top: 14px; }
+  .t-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+  .t-val { font-size: 10px; font-weight: 800; color: var(--sub); }
+  .t-bar { width: 100%; max-width: 34px; border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, #3b82f6, #10b981); min-height: 6px; }
+  .t-lbl { font-size: 10px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip {
+    border: 1.5px solid var(--border); background: var(--input-bg); color: var(--text);
+    padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .chip.active { background: var(--primary-g); color: #fff; border-color: transparent; }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; border-radius: 14px; background: var(--input-bg);
+    border: 1px solid var(--border); margin-bottom: 10px;
+  }
+  .toggle-row label { margin: 0; font-size: 12.5px; font-weight: 800; color: var(--text); cursor: pointer; }
+  .toggle-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: #2563eb; cursor: pointer; }
+
+  .preview-box {
+    margin: 10px 0 12px 0; padding: 12px; border-radius: 16px;
+    background: linear-gradient(180deg, #fff5f5 0%, #fef2f2 100%);
+    border: 1.5px solid #fca5a5; color: #7f1d1d; font-size: 13px; line-height: 1.55;
+  }
+  body.dark .preview-box { background: #2a1216; border-color: #991b1b; color: #fecaca; }
+  .prev-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 7px; padding-bottom: 6px; border-bottom: 1px dashed rgba(220,38,38,0.3); }
+  .prev-badge { background: #dc2626; color: #fff; font-size: 10.5px; font-weight: 900; padding: 2px 8px; border-radius: 999px; }
+  .prev-phone {
+    display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px; margin: 1px 2px;
+    border-radius: 999px; background: #16a34a; color: #fff !important; font-size: 11.5px; font-weight: 800; text-decoration: none;
+  }
+
+  .item-list { display: flex; flex-direction: column; gap: 10px; }
+  .item-card { background: var(--card-soft); border: 1.5px solid var(--border); border-radius: 16px; padding: 12px; }
+  .item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .item-title { font-size: 13.5px; font-weight: 800; line-height: 1.4; white-space: pre-line; word-break: break-word; }
+  .item-meta { font-size: 11.5px; color: var(--sub); font-weight: 700; margin-top: 3px; }
+  .item-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
+  .b-live { background: #dcfce7; color: #166534; }
+  .b-exp { background: #fee2e2; color: #991b1b; }
+  .b-pend { background: #fef3c7; color: #92400e; }
+  .b-cat { background: #e0e7ff; color: #3730a3; }
+  .b-urg { background: #dc2626; color: #fff; }
+  body.dark .b-live { background: rgba(16,185,129,0.22); color: #6ee7b7; }
+  body.dark .b-exp { background: rgba(239,68,68,0.22); color: #fca5a5; }
+  body.dark .b-pend { background: rgba(245,158,11,0.22); color: #fcd34d; }
+  body.dark .b-cat { background: rgba(99,102,241,0.25); color: #c7d2fe; }
+
+  .bnav {
+    position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 95;
+    max-width: 760px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-around; gap: 4px;
+    padding: 6px; border-radius: 24px; background: #1e293b; color: #cbd5e1;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.35);
+  }
+  .bnav-btn {
+    flex: 1; border: none; background: transparent; color: #cbd5e1;
+    padding: 7px 4px; border-radius: 16px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: 10.5px; font-weight: 800; position: relative;
+  }
+  .bnav-btn .ico { font-size: 17px; line-height: 1; }
+  .bnav-btn.active { background: linear-gradient(135deg, #2dd4bf, #0d9488); color: #fff; }
+  .bnav-dot { position: absolute; top: 3px; right: 18%; background: #ef4444; color: #fff; font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 999px; }
+
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 120; background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-card {
+    width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+    background: var(--card); border-radius: 24px; padding: 16px;
+    border: 1.5px solid var(--border); box-shadow: 0 22px 50px rgba(0, 0, 0, 0.35);
+  }
+
+  .toast {
+    position: fixed; top: 72px; left: 50%; transform: translateX(-50%) translateY(-20px);
+    z-index: 150; background: #0f172a; color: #fff; padding: 10px 16px;
+    border-radius: 999px; font-size: 12.5px; font-weight: 800;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.3); opacity: 0; pointer-events: none;
+    transition: all 0.25s ease; max-width: 92vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.err { background: #dc2626; }
+  .toast.ok { background: #059669; }
+
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+  .hidden { display: none !important; }
+  .sub-tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <img src="./logo.png" alt="P1" class="brand-logo" onerror="this.style.display='none'" />
+      <div>
+        <div class="brand-title" id="hdrTitle">பள்ளப்பட்டி ஒன் — Admin Pro</div>
+        <div class="brand-sub">
+          <span id="hdrSub">Live Control Center</span>
+          <span id="roleBadge" class="role-pill hidden">👑 Super Admin</span>
+        </div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="top-btn" id="refreshBtn" title="Refresh" style="display:none">🔄</button>
+      <button class="top-btn" id="langBtn">EN</button>
+      <button class="top-btn" id="themeBtn">🌙</button>
+      <button class="top-btn" id="logoutBtn" style="display:none" title="Logout">🚪</button>
+    </div>
+  </div>
+</header>
+
+<section id="loginScreen" class="login-wrap">
+  <div class="card">
+    <img src="./logo.png" alt="Pallapatti One" class="login-logo" onerror="this.style.display='none'" />
+    <div style="text-align:center; margin-bottom:14px;">
+      <div style="font-size:18px;font-weight:900;" data-ta="🔐 அட்மின் உள்நுழைவு" data-en="🔐 Admin Login">🔐 அட்மின் உள்நுழைவு</div>
+      <div class="card-sub" data-ta="Super Admin அல்லது Sub-Admin (Notices) PIN உள்ளிடவும்" data-en="Enter Super Admin or Sub-Admin (Notice-Only) PIN">Super Admin அல்லது Sub-Admin (Notices) PIN உள்ளிடவும்</div>
+    </div>
+    <div class="field">
+      <label data-ta="Google Apps Script Web App URL" data-en="Google Apps Script Web App URL">Google Apps Script Web App URL</label>
+      <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+    </div>
+    <div class="field">
+      <label data-ta="Admin / Sub-Admin PIN" data-en="Admin / Sub-Admin PIN">Admin / Sub-Admin PIN</label>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="••••" autocomplete="current-password" />
+    </div>
+    <div class="toggle-row">
+      <label for="rememberChk" data-ta="இந்த மொபைலில் உள்நுழைவைச் சேமி" data-en="Remember login on this device">இந்த மொபைலில் உள்நுழைவைச் சேமி</label>
+      <input type="checkbox" id="rememberChk" checked />
+    </div>
+    <button class="btn btn-full" id="loginBtn" data-ta="🔓 உள்நுழை" data-en="🔓 Login">🔓 உள்நுழை</button>
+  </div>
+</section>
+
+<main id="appMain" class="wrap hidden">
+
+  <!-- TAB 1: DASHBOARD -->
+  <section id="tab-dash" class="tab-pane active">
+    <div class="kpi-grid">
+      <div class="kpi accent-green">
+        <div class="kpi-ico">👥</div>
+        <div class="kpi-val" id="kToday">0</div>
+        <div class="kpi-lbl" data-ta="இன்று திறந்தவர்கள்" data-en="Today Active">இன்று திறந்தவர்கள்</div>
+      </div>
+      <div class="kpi accent-blue">
+        <div class="kpi-ico">📈</div>
+        <div class="kpi-val" id="kWeek">0</div>
+        <div class="kpi-lbl" data-ta="7-நாள் பயனர்கள்" data-en="7-Day Active">7-நாள் பயனர்கள்</div>
+      </div>
+      <div class="kpi accent-purple">
+        <div class="kpi-ico">🌍</div>
+        <div class="kpi-val" id="kTotal">0</div>
+        <div class="kpi-lbl" data-ta="மொத்தப் பயனர்கள்" data-en="Total Users">மொத்தப் பயனர்கள்</div>
+      </div>
+      <div class="kpi accent-red">
+        <div class="kpi-ico">🔴</div>
+        <div class="kpi-val" id="kNotices">0</div>
+        <div class="kpi-lbl" data-ta="நேரடி அறிவிப்புகள்" data-en="Active Notices">நேரடி அறிவிப்புகள்</div>
+      </div>
+      <div class="kpi accent-amber super-only">
+        <div class="kpi-ico">🚩</div>
+        <div class="kpi-val" id="kReports">0</div>
+        <div class="kpi-lbl" data-ta="நிலுவை புகார்கள்" data-en="Pending Reports">நிலுவை புகார்கள்</div>
+      </div>
+      <div class="kpi accent-blue super-only">
+        <div class="kpi-ico">🏪</div>
+        <div class="kpi-val" id="kServices">0</div>
+        <div class="kpi-lbl" data-ta="ஊர் சேவைகள்" data-en="Town Services">ஊர் சேவைகள்</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title" data-ta="📊 7-நாள் பயனர் பயன்பாடு (Live Usage)" data-en="📊 7-Day Active Users Trend">📊 7-நாள் பயனர் பயன்பாடு (Live Usage)</div>
+          <div class="card-sub" id="osStatusLine">OneSignal Push Status: Checking...</div>
+        </div>
+        <button class="btn btn-soft btn-sm super-only" id="quickBackupBtn" data-ta="💾 Backup" data-en="💾 Backup">💾 Backup</button>
+      </div>
+      <div class="trend-bars" id="trendBars"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title" data-ta="🚀 1-Tap உடனடி Push Notification" data-en="🚀 1-Tap Instant Push Notification">🚀 1-Tap உடனடி Push Notification</div>
+          <div class="card-sub" data-ta="OneSignal வழியாக அனைத்துப் பயனர்களுக்கும் உடனே அனுப்பும்" data-en="Sends immediately via OneSignal to all subscribers">OneSignal வழியாக அனைத்துப் பயனர்களுக்கும் உடனே அனுப்பும்</div>
+        </div>
+      </div>
+      <div class="chips" id="pushTplChips">
+        <button type="button" class="chip" data-tpl="blood">🩸 இரத்தத் தேவை</button>
+        <button type="button" class="chip" data-tpl="eb">⚡ மின் தடை</button>
+        <button type="button" class="chip" data-tpl="doc">🩺 மருத்துவர் வருகை</button>
+        <button type="button" class="chip" data-tpl="vafath">📢 வபாத் அறிவிப்பு</button>
+        <button type="button" class="chip" data-tpl="update">♻️ ஆப் அப்டேட்</button>
+      </div>
+      <div class="field">
+        <label data-ta="Push தலைப்பு (Title)" data-en="Push Title">Push தலைப்பு (Title)</label>
+        <input type="text" id="qpTitle" maxlength="80" placeholder="🔔 பள்ளப்பட்டி ஒன் — முக்கிய அறிவிப்பு" />
+      </div>
+      <div class="field">
+        <label data-ta="Push செய்தி (சுருக்கமாக 150 எழுத்துகளுக்குள்)" data-en="Push Message (short, under 150 chars)">Push செய்தி (சுருக்கமாக 150 எழுத்துகளுக்குள்)</label>
+        <textarea id="qpMsg" style="min-height:66px" maxlength="220" placeholder="செய்தியை உள்ளிடவும்..."></textarea>
+      </div>
+      <button class="btn btn-red btn-full" id="sendQuickPushBtn" data-ta="🚀 உடனே Push அனுப்பு" data-en="🚀 Send Push Now">🚀 உடனே Push அனுப்பு</button>
+    </div>
+  </section>
+
+  <!-- TAB 2: NOTICES -->
+  <section id="tab-notices" class="tab-pane">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title" id="noticeFormHeading" data-ta="🔴 புதிய நேரடி அறிவிப்பு சேர்" data-en="🔴 Add Live Notice">🔴 புதிய நேரடி அறிவிப்பு சேர்</div>
+          <div class="card-sub" data-ta="WhatsApp செய்தியை ஒட்டி 'Auto-Format' தட்டவும்" data-en="Paste WhatsApp notice and tap 'Auto-Format'">WhatsApp செய்தியை ஒட்டி 'Auto-Format' தட்டவும்</div>
+        </div>
+        <button type="button" class="btn btn-purple btn-sm" id="autoFormatBtn" data-ta="✨ Auto-Format" data-en="✨ Auto-Format">✨ Auto-Format</button>
+      </div>
+
+      <input type="hidden" id="editNoticeId" />
+
+      <div class="field">
+        <label data-ta="தமிழ் அறிவிப்பு (WhatsApp உரையை அப்படியே ஒட்டலாம்)" data-en="Tamil Notice (Paste raw WhatsApp text)">தமிழ் அறிவிப்பு (WhatsApp உரையை அப்படியே ஒட்டலாம்)</label>
+        <textarea id="nTitleTa" placeholder="🩺 சிறப்பு மருத்துவர் வருகை..."></textarea>
+      </div>
+
+      <div class="field">
+        <label data-ta="English Notice (விருப்பம் / Optional)" data-en="English Notice (Optional)">English Notice (விருப்பம் / Optional)</label>
+        <textarea id="nTitleEn" style="min-height:62px" placeholder="Optional English version..."></textarea>
+      </div>
+
+      <div id="noticePreviewWrap" class="hidden">
+        <div style="font-size:11.5px;font-weight:800;color:var(--sub);margin-bottom:4px;" data-ta="📱 User App நேரடி முன்னோட்டம் (Live Preview):" data-en="📱 Live User App Preview:">📱 User App நேரடி முன்னோட்டம் (Live Preview):</div>
+        <div class="preview-box" id="noticePreviewBox"></div>
+      </div>
+
+      <div class="field">
+        <label data-ta="⏰ தானாக மறையும் நேரம் (Auto-Expiry)" data-en="⏰ Auto-Expiry Time">⏰ தானாக மறையும் நேரம் (Auto-Expiry)</label>
+        <div class="chips" id="expiryChips">
+          <button type="button" class="chip active" data-exp="0" data-ta="எப்போதும்" data-en="Never">எப்போதும்</button>
+          <button type="button" class="chip" data-exp="6" data-ta="6 மணி" data-en="6 Hours">6 மணி</button>
+          <button type="button" class="chip" data-exp="24" data-ta="24 மணி" data-en="24 Hours">24 மணி</button>
+          <button type="button" class="chip" data-exp="48" data-ta="48 மணி" data-en="48 Hours">48 மணி</button>
+          <button type="button" class="chip" data-exp="custom" data-ta="தேதி தேர்வு" data-en="Pick Date">தேதி தேர்வு</button>
+        </div>
+        <input type="datetime-local" id="nExpiresAt" class="hidden" />
+      </div>
+
+      <div class="toggle-row">
+        <label for="nUrgentChk" data-ta="🚨 அவசர அறிவிப்பு (Urgent Alert Sound)" data-en="🚨 Urgent Notice (Alert Sound)">🚨 அவசர அறிவிப்பு (Urgent Alert Sound)</label>
+        <input type="checkbox" id="nUrgentChk" />
+      </div>
+
+      <div class="toggle-row">
+        <label for="nSendPushChk" data-ta="🔔 சேமி + உடனே OneSignal Push அனுப்பு" data-en="🔔 Save + Send Instant OneSignal Push">🔔 சேமி + உடனே OneSignal Push அனுப்பு</label>
+        <input type="checkbox" id="nSendPushChk" checked />
+      </div>
+
+      <div id="nPushExtra" class="field">
+        <div class="row2">
+          <div>
+            <label data-ta="Push தலைப்பு (காலியாக விட்டால் தானாக எடுக்கும்)" data-en="Push Title (auto if blank)">Push தலைப்பு (காலியாக விட்டால் தானாக எடுக்கும்)</label>
+            <input type="text" id="nPushTitle" maxlength="80" placeholder="🔔 பள்ளப்பட்டி ஒன் அறிவிப்பு" />
+          </div>
+          <div>
+            <label data-ta="சுருக்கமான Push செய்தி (விருப்பம்)" data-en="Short Push Message (optional)">சுருக்கமான Push செய்தி (விருப்பம்)</label>
+            <input type="text" id="nPushMsg" maxlength="180" placeholder="முதல் வரி தானாக அனுப்பப்படும்..." />
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-green btn-full" id="saveNoticeBtn" data-ta="✅ அறிவிப்பை வெளியிடு" data-en="✅ Publish Notice">✅ அறிவிப்பை வெளியிடு</button>
+        <button class="btn btn-soft hidden" id="cancelNoticeEditBtn" data-ta="ரத்து" data-en="Cancel">ரத்து</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title" data-ta="📋 தற்போதைய அறிவிப்புகள்" data-en="📋 All Notices">📋 தற்போதைய அறிவிப்புகள்</div>
+        <span class="badge b-live" id="noticeCountBadge">0</span>
+      </div>
+      <div class="item-list" id="noticesList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: REPORTS -->
+  <section id="tab-reports" class="tab-pane super-only">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title" data-ta="🚩 பயனர் கோரிக்கைகள் & புகார்கள்" data-en="🚩 User Requests & Reports">🚩 பயனர் கோரிக்கைகள் & புகார்கள்</div>
+          <div class="card-sub" data-ta="ஒரே தட்டில் புதிய சேவைகளை Directory-இல் அனுமதிக்கலாம்" data-en="1-Tap approve user requests directly into the Services Directory">ஒரே தட்டில் புதிய சேவைகளை Directory-இல் அனுமதிக்கலாம்</div>
+        </div>
+      </div>
+      <div class="chips" id="repFilterChips">
+        <button type="button" class="chip active" data-rf="pending" data-ta="நிலுவை" data-en="Pending">நிலுவை</button>
+        <button type="button" class="chip" data-rf="approved" data-ta="அனுமதிக்கப்பட்டவை" data-en="Approved">அனுமதிக்கப்பட்டவை</button>
+        <button type="button" class="chip" data-rf="all" data-ta="அனைத்தும்" data-en="All">அனைத்தும்</button>
+      </div>
+      <div class="item-list" id="reportsList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SERVICES -->
+  <section id="tab-services" class="tab-pane super-only">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title" id="svcFormHeading" data-ta="🏪 ஊர் சேவை சேர் (21+ பிரிவுகள்)" data-en="🏪 Add Town Service (21+ Categories)">🏪 ஊர் சேவை சேர் (21+ பிரிவுகள்)</div>
+      </div>
+      <input type="hidden" id="editSvcId" />
+      <div class="row2">
+        <div class="field">
+          <label data-ta="பிரிவு (Category)" data-en="Category">பிரிவு (Category)</label>
+          <select id="sCategory"></select>
+        </div>
+        <div class="field">
+          <label data-ta="தொலைபேசி எண் (Phone)" data-en="Phone Number">தொலைபேசி எண் (Phone)</label>
+          <input type="tel" id="sPhone" placeholder="+91 98765 43210" />
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label data-ta="பெயர் — தமிழ்" data-en="Name (Tamil)">பெயர் — தமிழ்</label>
+          <input type="text" id="sNameTa" placeholder="PEC ஹாஸ்பிட்டல்" />
+        </div>
+        <div class="field">
+          <label data-ta="Name — English" data-en="Name (English)">Name — English</label>
+          <input type="text" id="sNameEn" placeholder="PEC Hospital" />
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label data-ta="பகுதி / முகவரி (Area)" data-en="Area / Address">பகுதி / முகவரி (Area)</label>
+          <input type="text" id="sArea" placeholder="பள்ளப்பட்டி மெயின் ரோடு" />
+        </div>
+        <div class="field">
+          <label data-ta="கூடுதல் விபரம் (Specialty / Timing)" data-en="Extra Info / Timing">கூடுதல் விபரம் (Specialty / Timing)</label>
+          <input type="text" id="sInfoTa" placeholder="24x7 அவசர சிகிச்சை" />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-green btn-full" id="saveSvcBtn" data-ta="💾 சேவையைச் சேமி" data-en="💾 Save Service">💾 சேவையைச் சேமி</button>
+        <button class="btn btn-soft hidden" id="cancelSvcEditBtn" data-ta="ரத்து" data-en="Cancel">ரத்து</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title" data-ta="📂 சேவைகள் பட்டியல்" data-en="📂 Services Directory">📂 சேவைகள் பட்டியல்</div>
+        <span class="badge b-cat" id="svcCountBadge">0</span>
+      </div>
+      <div class="row2" style="margin-bottom:10px;">
+        <select id="svcFilterCat"></select>
+        <input type="text" id="svcSearchInput" placeholder="🔍 பெயர் / எண் தேடு..." />
+      </div>
+      <div class="item-list" id="servicesList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: MORE -->
+  <section id="tab-more" class="tab-pane">
+    <div class="sub-tabs" id="moreSubTabs">
+      <button type="button" class="chip active super-only" data-sub="buses">🚌 பேருந்துகள்</button>
+      <button type="button" class="chip super-only" data-sub="settings">⚙️ அமைப்புகள் & PIN</button>
+      <button type="button" class="chip" data-sub="log">📜 Activity Log</button>
+    </div>
+
+    <div id="sub-buses" class="super-only">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title" id="busFormHeading" data-ta="🚌 புதிய பேருந்து நேரம் சேர்" data-en="🚌 Add Bus Timing">🚌 புதிய பேருந்து நேரம் சேர்</div>
+        </div>
+        <input type="hidden" id="editBusId" />
+        <div class="row2">
+          <div class="field">
+            <label data-ta="ஊர் / வழித்தடம் (English)" data-en="Destination (EN)">ஊர் / வழித்தடம் (English)</label>
+            <input type="text" id="bChipEn" placeholder="Karur" />
+          </div>
+          <div class="field">
+            <label data-ta="ஊர் / வழித்தடம் (தமிழ்)" data-en="Destination (TA)">ஊர் / வழித்தடம் (தமிழ்)</label>
+            <input type="text" id="bChipTa" placeholder="கரூர்" />
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label data-ta="புறப்படும் நேரம் (Time)" data-en="Departure Time">புறப்படும் நேரம் (Time)</label>
+            <input type="text" id="bTime" placeholder="06:30 AM" />
+          </div>
+          <div class="field">
+            <label data-ta="பேருந்து வகை / விபரம்" data-en="Bus Type / Via">பேருந்து வகை / விபரம்</label>
+            <input type="text" id="bSubTa" placeholder="டவுன் பஸ் • அரவக்குறிச்சி வழியாக" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-green btn-full" id="saveBusBtn" data-ta="💾 பேருந்து சேமி" data-en="💾 Save Bus">💾 பேருந்து சேமி</button>
+          <button class="btn btn-soft hidden" id="cancelBusEditBtn" data-ta="ரத்து" data-en="Cancel">ரத்து</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title" data-ta="🚌 நேரடி பேருந்துகள்" data-en="🚌 Live Buses">🚌 நேரடி பேருந்துகள்</div>
+          <span class="badge b-cat" id="busCountBadge">0</span>
+        </div>
+        <div class="field"><input type="text" id="busSearchInput" placeholder="🔍 ஊர் / நேரம் தேடு..." /></div>
+        <div class="item-list" id="busesList"></div>
+      </div>
+    </div>
+
+    <div id="sub-settings" class="hidden super-only">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title" data-ta="⚙️ WhatsApp & பாதுகாப்பு அமைப்புகள்" data-en="⚙️ WhatsApp & Security Settings">⚙️ WhatsApp & பாதுகாப்பு அமைப்புகள்</div>
+        </div>
+        <div class="field">
+          <label data-ta="புகார் WhatsApp எண் (91 உடன்)" data-en="Report WhatsApp Number (with 91)">புகார் WhatsApp எண் (91 உடன்)</label>
+          <input type="tel" id="setWaNum" placeholder="919876543210" />
+        </div>
+        <div class="field">
+          <label data-ta="WhatsApp குழு இணைப்பு (Group URL)" data-en="WhatsApp Community / Group URL">WhatsApp குழு இணைப்பு (Group URL)</label>
+          <input type="url" id="setWaGrp" placeholder="https://chat.whatsapp.com/..." />
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label data-ta="புதிய Super Admin PIN (மாற்ற மட்டும்)" data-en="New Super Admin PIN (optional)">புதிய Super Admin PIN (மாற்ற மட்டும்)</label>
+            <input type="password" id="setNewPin" inputmode="numeric" placeholder="மாற்ற விரும்பினால் மட்டும்" />
+          </div>
+          <div class="field">
+            <label data-ta="Notice-Only Sub-Admin PIN (நண்பர்களுக்கு)" data-en="Notice-Only Sub-Admin PIN">Notice-Only Sub-Admin PIN (நண்பர்களுக்கு)</label>
+            <input type="password" id="setSubPin" inputmode="numeric" placeholder="குறைந்தது 4 இலக்கம் (அல்லது CLEAR)" />
+          </div>
+        </div>
+        <div class="card-sub" id="subPinStatus" style="margin-bottom:10px;"></div>
+        <button class="btn btn-full" id="saveSettingsBtn" data-ta="💾 அமைப்புகளைச் சேமி" data-en="💾 Save Settings">💾 அமைப்புகளைச் சேமி</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title" data-ta="💾 1-Tap முழு JSON Backup" data-en="💾 1-Tap Full JSON Backup">💾 1-Tap முழு JSON Backup</div>
+            <div class="card-sub" data-ta="அனைத்து அறிவிப்புகள், சேவைகள், பேருந்துகள் & புகார்களைப் பாதுகாப்பாகப் பதிவிறக்கவும்" data-en="Download full backup of Notices, Services, Buses, Reports & Settings">அனைத்து அறிவிப்புகள், சேவைகள், பேருந்துகள் & புகார்களைப் பாதுகாப்பாகப் பதிவிறக்கவும்</div>
+          </div>
+        </div>
+        <button class="btn btn-purple btn-full" id="downloadBackupBtn" data-ta="⬇️ JSON Backup பதிவிறக்கு" data-en="⬇️ Download JSON Backup">⬇️ JSON Backup பதிவிறக்கு</button>
+      </div>
+    </div>
+
+    <div id="sub-log" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title" data-ta="📜 மாற்றங்கள் வரலாறு (Activity Log)" data-en="📜 Admin Activity Log">📜 மாற்றங்கள் வரலாறு (Activity Log)</div>
+            <div class="card-sub" data-ta="கடைசி 50 அட்மின் & சப்-அட்மின் மாற்றங்கள்" data-en="Last 50 Super Admin & Sub-Admin actions">கடைசி 50 அட்மின் & சப்-அட்மின் மாற்றங்கள்</div>
+          </div>
+        </div>
+        <div class="item-list" id="activityLogList"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<nav id="bottomNav" class="bnav hidden">
+  <button class="bnav-btn active" data-tab="dash"><span class="ico">📊</span><span data-ta="முகப்பு" data-en="Stats">முகப்பு</span></button>
+  <button class="bnav-btn" data-tab="notices"><span class="ico">🔴</span><span data-ta="அறிவிப்பு" data-en="Notices">அறிவிப்பு</span></button>
+  <button class="bnav-btn super-only" data-tab="reports"><span class="ico">🚩</span><span data-ta="புகார்" data-en="Reports">புகார்</span><span id="repBadgeDot" class="bnav-dot hidden">0</span></button>
+  <button class="bnav-btn super-only" data-tab="services"><span class="ico">🏪</span><span data-ta="சேவைகள்" data-en="Services">சேவைகள்</span></button>
+  <button class="bnav-btn" data-tab="more"><span class="ico">⚙️</span><span data-ta="மேலும்" data-en="More">மேலும்</span></button>
+</nav>
+
+<div id="approveModal" class="modal-bg">
+  <div class="modal-card">
+    <div class="card-head">
+      <div class="card-title" data-ta="✅ கோரிக்கையை Directory-இல் சேர்" data-en="✅ Approve Request to Directory">✅ கோரிக்கையை Directory-இல் சேர்</div>
+      <button type="button" class="btn btn-soft btn-sm" id="closeApproveModal">✕</button>
+    </div>
+    <input type="hidden" id="apReportId" />
+    <div class="card-sub" id="apOriginalNote" style="margin-bottom:10px;padding:8px;border-radius:10px;background:var(--input-bg);"></div>
+    <div class="row2">
+      <div class="field">
+        <label data-ta="பிரிவு" data-en="Category">பிரிவு</label>
+        <select id="apCat"></select>
+      </div>
+      <div class="field">
+        <label data-ta="தொலைபேசி எண்" data-en="Phone">தொலைபேசி எண்</label>
+        <input type="tel" id="apPhone" placeholder="+91 ..." />
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label data-ta="பெயர் (தமிழ்)" data-en="Name (TA)">பெயர் (தமிழ்)</label>
+        <input type="text" id="apNameTa" />
+      </div>
+      <div class="field">
+        <label data-ta="Name (EN)" data-en="Name (EN)">Name (EN)</label>
+        <input type="text" id="apNameEn" />
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label data-ta="பகுதி / முகவரி" data-en="Area">பகுதி / முகவரி</label>
+        <input type="text" id="apArea" />
+      </div>
+      <div class="field">
+        <label data-ta="விபரம்" data-en="Details">விபரம்</label>
+        <input type="text" id="apInfo" />
+      </div>
+    </div>
+    <button class="btn btn-green btn-full" id="confirmApproveBtn" data-ta="✅ அனுமதி & Live-இல் சேர்" data-en="✅ Approve & Publish Live">✅ அனுமதி & Live-இல் சேர்</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function () {
+  const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxAvBhrPhIWHEdHeSqckX0a6YU0chpqz5UyZnNEcN1pacpHDt-Y43qLhryOfC70igUh/exec';
+  const STORE_API = 'p1_admin_api_v2';
+  const STORE_PIN = 'p1_admin_pin_v2';
+  const STORE_LANG = 'p1_admin_lang_v2';
+  const STORE_DARK = 'p1_admin_dark_v2';
+
+  const SERVICE_CATEGORIES = [
+    { key: 'ambulance',   ta: '🚑 ஆம்புலன்ஸ்',            en: '🚑 Ambulance' },
+    { key: 'doctors',     ta: '🩺 மருத்துவர்கள்',          en: '🩺 Doctors' },
+    { key: 'hospitals',   ta: '🏥 மருத்துவமனைகள்',        en: '🏥 Hospitals & Labs' },
+    { key: 'medicals',    ta: '💊 மருந்தகங்கள்',          en: '💊 Medicals' },
+    { key: 'blood',       ta: '🩸 இரத்த தானம்',           en: '🩸 Blood Donors' },
+    { key: 'emergency',   ta: '🆘 அவசர உதவி',             en: '🆘 Emergency' },
+    { key: 'auto',        ta: '🛺 ஆட்டோ / டாக்ஸி',        en: '🛺 Auto / Taxi' },
+    { key: 'masjids',     ta: '🕌 பள்ளிவாசல்கள்',         en: '🕌 Masjids' },
+    { key: 'eb',          ta: '⚡ மின்சாரம் (EB)',         en: '⚡ EB / Electricity' },
+    { key: 'water',       ta: '💧 தண்ணீர் / கேஸ்',         en: '💧 Water / Gas' },
+    { key: 'shops',       ta: '🏪 கடைகள்',                en: '🏪 Shops' },
+    { key: 'technicians', ta: '🔧 எலக்ட்ரீஷியன்/பிளம்பர்', en: '🔧 Technicians' },
+    { key: 'banks',       ta: '🏦 வங்கி / ATM',           en: '🏦 Banks / ATM' },
+    { key: 'govt',        ta: '🏛️ அரசு / நகராட்சி',       en: '🏛️ Govt / Municipality' },
+    { key: 'education',   ta: '🎓 பள்ளி / கல்லூரி',       en: '🎓 Schools & Colleges' },
+    { key: 'jobs',        ta: '💼 வேலை / வாடகை',          en: '💼 Jobs / Rentals' },
+    { key: 'assocs',      ta: '🤝 சங்கங்கள்',             en: '🤝 Associations' },
+    { key: 'cooks',       ta: '🍛 சமையல்காரர்கள்',        en: '🍛 Biryani & Cooks' },
+    { key: 'halls',       ta: '🏛️ திருமண மண்டபங்கள்',     en: '🏛️ Marriage Halls' },
+    { key: 'decor',       ta: '✨ அலங்காரம் / கேட்டரிங்',  en: '✨ Decor & Catering' },
+    { key: 'teachers',    ta: '👩‍🏫 ஆசிரியர்கள்',           en: '👩‍🏫 Teachers' },
+    { key: 'advocates',   ta: '⚖️ வழக்கறிஞர்கள்',        en: '⚖️ Advocates / Legal' },
+    { key: 'tuition',     ta: '📚 டியூஷன் மையங்கள்',      en: '📚 Tuition Centres' }
+  ];
+
+  const PUSH_TEMPLATES = {
+    blood:  { title: '🩸 அவசர இரத்தத் தேவை — பள்ளப்பட்டி', msg: '[O+ / B+] இரத்தம் அவசரமாகத் தேவைப்படுகிறது. உதவ விரும்புவோர் தொடர்பு கொள்ள: +91 ' },
+    eb:     { title: '⚡ பள்ளப்பட்டி மின் தடை அறிவிப்பு', msg: 'நாளை காலை 9:00 முதல் மாலை 5:00 மணி வரை பராமரிப்புப் பணிகளால் மின் விநியோகம் இருக்காது.' },
+    doc:    { title: '🩺 சிறப்பு மருத்துவர் வருகை — பள்ளப்பட்டி', msg: 'நாளை காலை 10:00 – 12:00 மணி வரை சிறப்பு மருத்துவர் ஆலோசனை வழங்குகிறார். முன்பதிவிற்கு தட்டவும்.' },
+    vafath: { title: '📢 பள்ளப்பட்டி — வபாத் அறிவிப்பு', msg: '[பெயர்] அவர்கள் இன்று வபாத் ஆகிவிட்டார்கள். முழு விபரம் & தொடர்பு எண்ணுக்கு இங்கே தட்டவும்.' },
+    update: { title: '♻️ பள்ளப்பட்டி ஒன் புதிய அப்டேட்!', msg: 'புதிய வசதிகள் & நேரடி அறிவிப்புகள் இணைக்கப்பட்டுள்ளன. ஆப்பைத் திறந்து பாருங்கள்.' }
+  };
+
+  let lang = localStorage.getItem(STORE_LANG) || 'ta';
+  let apiUrl = localStorage.getItem(STORE_API) || DEFAULT_API_URL;
+  let adminPin = localStorage.getItem(STORE_PIN) || '';
+  let userRole = '';
+  let appData = { notices: [], services: [], buses: [], reports: [], settings: {}, stats: {}, activityLog: [] };
+  let activeReportFilter = 'pending';
+
+  const $ = (id) => document.getElementById(id);
+
+  function showToast(msg, type) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + (type || '');
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => { t.className = 'toast'; }, 3000);
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function applyLanguage() {
+    document.querySelectorAll('[data-ta]').forEach(el => {
+      el.textContent = lang === 'ta' ? el.getAttribute('data-ta') : el.getAttribute('data-en');
+    });
+    $('langBtn').textContent = lang === 'ta' ? 'EN' : 'த';
+    $('hdrTitle').textContent = lang === 'ta' ? 'பள்ளப்பட்டி ஒன் — Admin Pro' : 'Pallapatti One — Admin Pro';
+    populateCategorySelects();
+    if (userRole) renderAll();
+  }
+
+  function populateCategorySelects() {
+    const opts = SERVICE_CATEGORIES.map(c => `<option value="${c.key}">${lang === 'ta' ? c.ta : c.en}</option>`).join('');
+    ['sCategory', 'apCat'].forEach(id => {
+      const sel = $(id);
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = opts;
+      if (prev) sel.value = prev;
+    });
+    const flt = $('svcFilterCat');
+    if (flt) {
+      const prev = flt.value;
+      flt.innerHTML = `<option value="all">${lang === 'ta' ? 'அனைத்துப் பிரிவுகளும் (21+)' : 'All Categories (21+)'}</option>` + opts;
+      if (prev) flt.value = prev;
+    }
+  }
+
+  function normalizeIndianPhones(text) {
+    return text.replace(/(?:\+?91[\s\-]*)?(?:[6-9](?:[\s\-]?\d){9})\b/g, (m) => {
+      const digits = m.replace(/\D/g, '');
+      const ten = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : (digits.length === 10 ? digits : '');
+      if (!ten) return m;
+      return `+91 ${ten.slice(0, 5)} ${ten.slice(5)}`;
+    });
+  }
+
+  function cleanWhatsAppText(raw) {
+    let text = String(raw || '').replace(/\r\n?/g, '\n');
+    text = text.replace(/[\u25A0-\u25CF\u25FB-\u25FE\u2610\u2611\u2612\uFFFD\uE000-\uF8FF]\uFE0F?/g, ' ');
+    if (/\*[ \t]*\*/.test(text)) {
+      text = text.replace(/\*[ \t]*\*/g, '\n');
+    }
+    const lines = text.split('\n').map(ln => {
+      let s = ln.replace(/\*/g, '').replace(/[ \t]{2,}/g, ' ').trim();
+      s = s.replace(/^\s*•\s*•\s*/, '• ');
+      return normalizeIndianPhones(s);
+    }).filter(Boolean);
+    return lines.join('\n');
+  }
+
+  function renderNoticePreview() {
+    const raw = ($('nTitleTa').value || $('nTitleEn').value || '').trim();
+    const wrap = $('noticePreviewWrap');
+    const box = $('noticePreviewBox');
+    if (!raw) { wrap.classList.add('hidden'); return; }
+    wrap.classList.remove('hidden');
+
+    const lines = raw.split('\n').filter(Boolean);
+    const bodyHtml = lines.map((ln, idx) => {
+      let safe = esc(ln).replace(/\*([^*\n]+?)\*/g, '<strong>$1</strong>').replace(/\*/g, '');
+      safe = safe.replace(/(?:\+?91[\s\-]?)?(?:[6-9]\d{4}[\s\-]?\d{5}|[6-9]\d{3}[\s\-]?\d{6})\b/g, (m) => {
+        const d = m.replace(/\D/g, '');
+        const dial = d.length === 10 ? ('+91' + d) : ('+' + d);
+        return `<a class="prev-phone" href="tel:${dial}">📞 ${m.trim()}</a>`;
+      });
+      return `<div style="${idx === 0 ? 'font-weight:900;font-size:14px;margin-bottom:3px;' : 'margin-bottom:2px;'}">${safe}</div>`;
+    }).join('');
+
+    const expVal = $('nExpiresAt').value;
+    const expTag = expVal ? `⏰ Auto-Hide: ${expVal.replace('T', ' ')}` : '🕒 Now';
+    box.innerHTML = `
+      <div class="prev-head">
+        <span class="prev-badge">${$('nUrgentChk').checked ? '🚨 URGENT LIVE' : '🔴 LIVE அறிவிப்பு'}</span>
+        <span style="font-size:11px;font-weight:700;">${esc(expTag)}</span>
+      </div>
+      <div>${bodyHtml}</div>
+    `;
+  }
+
+  async function apiGet(params) {
+    const qs = new URLSearchParams(params).toString();
+    const res = await fetch(apiUrl + '?' + qs + '&_t=' + Date.now());
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  }
+
+  async function apiPost(payload) {
+    const res = await fetch(apiUrl, {
+      method: 'POST',
+      body: JSON.stringify(Object.assign({ pin: adminPin }, payload))
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  }
+
+  async function loadAdminData(silent) {
+    if (!silent) $('refreshBtn').textContent = '⏳';
+    try {
+      const data = await apiGet({ action: 'admin_data', pin: adminPin });
+      if (!data.ok) {
+        showToast(data.error || 'PIN தவறு / Invalid PIN', 'err');
+        return false;
+      }
+      userRole = data.role || 'super';
+      appData = data;
+      enterApp();
+      renderAll();
+      if (!silent) showToast(lang === 'ta' ? '✅ நேரடித் தரவு புதுப்பிக்கப்பட்டது' : '✅ Live data synced', 'ok');
+      return true;
+    } catch (err) {
+      showToast((lang === 'ta' ? 'இணைப்புப் பிழை: ' : 'Connection error: ') + err.message, 'err');
+      return false;
+    } finally {
+      $('refreshBtn').textContent = '🔄';
+    }
+  }
+
+  function enterApp() {
+    $('loginScreen').classList.add('hidden');
+    $('appMain').classList.remove('hidden');
+    $('bottomNav').classList.remove('hidden');
+    $('refreshBtn').style.display = 'inline-flex';
+    $('logoutBtn').style.display = 'inline-flex';
+
+    const badge = $('roleBadge');
+    badge.classList.remove('hidden');
+    badge.textContent = userRole === 'super' ? '👑 Super Admin' : '📝 Sub-Admin';
+
+    document.querySelectorAll('.super-only').forEach(el => {
+      el.classList.toggle('hidden', userRole !== 'super');
+    });
+    if (userRole !== 'super') {
+      switchMoreSub('log');
+    }
+  }
+
+  function renderAll() {
+    renderDashboard();
+    renderNotices();
+    if (userRole === 'super') {
+      renderReports();
+      renderServices();
+      renderBuses();
+      renderSettings();
+    }
+    renderActivityLog();
+  }
+
+  function renderDashboard() {
+    const st = appData.stats || {};
+    $('kToday').textContent = st.todayActive || 0;
+    $('kWeek').textContent = st.weekActive || 0;
+    $('kTotal').textContent = st.totalUsers || 0;
+    $('kNotices').textContent = st.activeNotices || 0;
+    $('kReports').textContent = st.pendingReports || 0;
+    $('kServices').textContent = st.totalServices || 0;
+
+    const dot = $('repBadgeDot');
+    if ((st.pendingReports || 0) > 0) {
+      dot.textContent = st.pendingReports;
+      dot.classList.remove('hidden');
+    } else {
+      dot.classList.add('hidden');
+    }
+
+    $('osStatusLine').textContent = appData.oneSignalReady
+      ? (lang === 'ta' ? '🔔 OneSignal Instant Push: தயார் (Connected ✅)' : '🔔 OneSignal Instant Push: Ready ✅')
+      : (lang === 'ta' ? '⚠️ OneSignal REST Key Apps Script-இல் சேர்க்கவும்' : '⚠️ Add ONESIGNAL_REST_API_KEY in Script Properties');
+
+    const trend = Array.isArray(st.trend) ? st.trend : [];
+    const maxVal = Math.max(1, ...trend.map(x => x.count || 0));
+    $('trendBars').innerHTML = trend.map(d => {
+      const h = Math.max(8, Math.round(((d.count || 0) / maxVal) * 62));
+      return `<div class="t-col"><div class="t-val">${d.count || 0}</div><div class="t-bar" style="height:${h}px"></div><div class="t-lbl">${esc(d.label)}</div></div>`;
+    }).join('');
+  }
+
+  function renderNotices() {
+    const list = (appData.notices || []).slice().reverse();
+    $('noticeCountBadge').textContent = list.length;
+    const box = $('noticesList');
+    if (!list.length) {
+      box.innerHTML = `<div class="card-sub" style="text-align:center;padding:12px;">${lang === 'ta' ? 'அறிவிப்புகள் எதுவும் இல்லை' : 'No notices yet'}</div>`;
+      return;
+    }
+    box.innerHTML = list.map(n => {
+      const text = (lang === 'ta' ? (n.titleTa || n.titleEn) : (n.titleEn || n.titleTa)) || '';
+      const statusBadge = n.expired
+        ? `<span class="badge b-exp">⏰ ${lang === 'ta' ? 'காலாவதியானது' : 'Expired'}</span>`
+        : `<span class="badge b-live">🔴 LIVE</span>`;
+      const urgBadge = String(n.urgent).toLowerCase() === 'true' ? `<span class="badge b-urg">🚨 URGENT</span>` : '';
+      const expNote = n.expiresAt ? ` • ⏰ ${esc(String(n.expiresAt).replace('T', ' '))}` : '';
+      return `
+        <div class="item-card">
+          <div class="item-top">
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">${statusBadge}${urgBadge}</div>
+            <span class="item-meta">🕒 ${esc(n.info || '')}</span>
+          </div>
+          <div class="item-title">${esc(text)}</div>
+          <div class="item-meta">${esc(n.createdBy || 'Admin')}${expNote}</div>
+          <div class="item-actions">
+            <button class="btn btn-soft btn-sm" data-act="edit-n" data-id="${esc(n.id)}">✏️ ${lang === 'ta' ? 'திருத்து' : 'Edit'}</button>
+            <button class="btn btn-amber btn-sm" data-act="push-n" data-id="${esc(n.id)}">🔔 ${lang === 'ta' ? 'Push அனுப்பு' : 'Push Again'}</button>
+            <button class="btn btn-red btn-sm" data-act="del-n" data-id="${esc(n.id)}">🗑️ ${lang === 'ta' ? 'நீக்கு' : 'Delete'}</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderReports() {
+    const all = appData.reports || [];
+    const list = all.filter(r => {
+      const st = String(r.status || 'pending').toLowerCase();
+      if (activeReportFilter === 'pending') return st === 'pending';
+      if (activeReportFilter === 'approved') return st === 'approved' || st === 'resolved';
+      return true;
+    });
+    const box = $('reportsList');
+    if (!list.length) {
+      box.innerHTML = `<div class="card-sub" style="text-align:center;padding:12px;">${lang === 'ta' ? 'கோரிக்கைகள் எதுவும் இல்லை 🎉' : 'No requests here 🎉'}</div>`;
+      return;
+    }
+    box.innerHTML = list.map(r => {
+      const st = String(r.status || 'pending').toLowerCase();
+      const badge = st === 'pending'
+        ? `<span class="badge b-pend">⏳ ${lang === 'ta' ? 'நிலுவை' : 'Pending'}</span>`
+        : `<span class="badge b-live">✅ ${esc(st)}</span>`;
+      return `
+        <div class="item-card">
+          <div class="item-top">
+            <span class="badge b-cat">${esc(r.catLabel || 'Request')}</span>
+            ${badge}
+          </div>
+          <div class="item-title">${esc(r.itemLabel || '-')}</div>
+          <div class="item-meta">${esc(r.reasonLabel || '')}</div>
+          <div class="item-meta">👤 ${esc(r.reporter || 'User')} • 🕒 ${esc(r.timestamp || '')}</div>
+          <div class="item-actions">
+            ${st === 'pending' ? `<button class="btn btn-green btn-sm" data-act="approve-r" data-id="${esc(r.id)}">✅ ${lang === 'ta' ? 'அனுமதி & Directory சேர்' : 'Approve → Directory'}</button>` : ''}
+            ${st === 'pending' ? `<button class="btn btn-soft btn-sm" data-act="resolve-r" data-id="${esc(r.id)}">✓ ${lang === 'ta' ? 'முடிந்தது' : 'Done'}</button>` : ''}
+            <button class="btn btn-red btn-sm" data-act="del-r" data-id="${esc(r.id)}">🗑️</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderServices() {
+    const catFlt = $('svcFilterCat').value || 'all';
+    const q = ($('svcSearchInput').value || '').trim().toLowerCase();
+    const list = (appData.services || []).filter(s => {
+      if (catFlt !== 'all' && String(s.category || '').toLowerCase() !== catFlt) return false;
+      if (q && !`${s.nameTa || ''} ${s.nameEn || ''} ${s.phone || ''} ${s.area || ''} ${s.infoTa || ''}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    $('svcCountBadge').textContent = list.length;
+    const box = $('servicesList');
+    if (!list.length) {
+      box.innerHTML = `<div class="card-sub" style="text-align:center;padding:12px;">${lang === 'ta' ? 'சேவைகள் எதுவும் இல்லை' : 'No services found'}</div>`;
+      return;
+    }
+    box.innerHTML = list.map(s => {
+      const catMeta = SERVICE_CATEGORIES.find(c => c.key === String(s.category || '').toLowerCase());
+      const catName = catMeta ? (lang === 'ta' ? catMeta.ta : catMeta.en) : (s.category || 'Service');
+      const dial = String(s.phone || '').replace(/[^\d+]/g, '');
+      return `
+        <div class="item-card">
+          <div class="item-top">
+            <span class="badge b-cat">${esc(catName)}</span>
+            ${dial ? `<a href="tel:${esc(dial)}" class="prev-phone">📞 ${esc(s.phone)}</a>` : ''}
+          </div>
+          <div class="item-title">${esc(s.nameTa || s.nameEn)} ${s.nameTa && s.nameEn ? '• ' + esc(s.nameEn) : ''}</div>
+          <div class="item-meta">${esc([s.area, s.infoTa || s.infoEn].filter(Boolean).join(' • '))}</div>
+          <div class="item-actions">
+            <button class="btn btn-soft btn-sm" data-act="edit-s" data-id="${esc(s.id)}">✏️ ${lang === 'ta' ? 'திருத்து' : 'Edit'}</button>
+            <button class="btn btn-red btn-sm" data-act="del-s" data-id="${esc(s.id)}">🗑️ ${lang === 'ta' ? 'நீக்கு' : 'Delete'}</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderBuses() {
+    const q = ($('busSearchInput').value || '').trim().toLowerCase();
+    const list = (appData.buses || []).filter(b => {
+      if (!q) return true;
+      return `${b.chipEn || ''} ${b.chipTa || ''} ${b.routeEn || ''} ${b.time || ''} ${b.subTa || ''}`.toLowerCase().includes(q);
+    });
+    $('busCountBadge').textContent = list.length;
+    const box = $('busesList');
+    if (!list.length) {
+      box.innerHTML = `<div class="card-sub" style="text-align:center;padding:12px;">${lang === 'ta' ? 'பேருந்துப் பதிவுகள் இல்லை' : 'No live bus overrides yet'}</div>`;
+      return;
+    }
+    box.innerHTML = list.slice(0, 60).map(b => `
+      <div class="item-card">
+        <div class="item-top">
+          <div class="item-title">🚌 ${esc(b.chipTa || b.chipEn || b.routeTa || b.routeEn)}</div>
+          <span class="badge b-pend">🕒 ${esc(b.time || '')}</span>
+        </div>
+        <div class="item-meta">${esc(b.subTa || b.subEn || b.type || '')}</div>
+        <div class="item-actions">
+          <button class="btn btn-soft btn-sm" data-act="edit-b" data-id="${esc(b.id)}">✏️ ${lang === 'ta' ? 'திருத்து' : 'Edit'}</button>
+          <button class="btn btn-red btn-sm" data-act="del-b" data-id="${esc(b.id)}">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderSettings() {
+    const st = appData.settings || {};
+    $('setWaNum').value = st.report_whatsapp || '';
+    $('setWaGrp').value = st.whatsapp_group_url || '';
+    $('subPinStatus').textContent = st.has_sub_pin
+      ? (lang === 'ta' ? '✅ Notice-Only Sub-Admin PIN செயலில் உள்ளது (நீக்க "CLEAR" என உள்ளிடவும்)' : '✅ Sub-Admin PIN is active (type CLEAR to disable)')
+      : (lang === 'ta' ? 'ℹ️ Sub-Admin PIN இன்னும் அமைக்கப்படவில்லை' : 'ℹ️ No Sub-Admin PIN set yet');
+  }
+
+  function renderActivityLog() {
+    const logs = appData.activityLog || [];
+    const box = $('activityLogList');
+    if (!logs.length) {
+      box.innerHTML = `<div class="card-sub" style="text-align:center;padding:12px;">${lang === 'ta' ? 'மாற்றங்கள் பதிவு இல்லை' : 'No activity logs yet'}</div>`;
+      return;
+    }
+    box.innerHTML = logs.map(l => `
+      <div class="item-card" style="padding:9px 12px;">
+        <div class="item-top" style="margin-bottom:3px;">
+          <span class="badge ${l.role === 'super' ? 'b-cat' : 'b-pend'}">${esc(l.actor || 'Admin')} • ${esc(l.action || '')}</span>
+          <span class="item-meta" style="margin:0;">${esc(l.timestamp || '')}</span>
+        </div>
+        <div style="font-size:12.5px;font-weight:700;">${esc(l.summary || '')}</div>
+      </div>
+    `).join('');
+  }
+
+  function guessCategoryFromReport(text) {
+    const low = String(text || '').toLowerCase();
+    const map = [
+      ['cook', 'cooks'], ['சமையல்', 'cooks'], ['biryani', 'cooks'],
+      ['hall', 'halls'], ['மண்டபம்', 'halls'],
+      ['decor', 'decor'], ['cater', 'decor'], ['அலங்காரம்', 'decor'],
+      ['teacher', 'teachers'], ['ஆசிரியர்', 'teachers'],
+      ['advocate', 'advocates'], ['lawyer', 'advocates'], ['வழக்கறிஞர்', 'advocates'],
+      ['tuition', 'tuition'], ['டியூஷன்', 'tuition'],
+      ['amb', 'ambulance'], ['ஆம்புலன்ஸ்', 'ambulance'],
+      ['doc', 'doctors'], ['மருத்துவர்', 'doctors'],
+      ['hosp', 'hospitals'], ['மருத்துவமனை', 'hospitals'],
+      ['blood', 'blood'], ['இரத்த', 'blood'], ['ரத்த', 'blood'],
+      ['auto', 'auto'], ['taxi', 'auto'], ['ஆட்டோ', 'auto'],
+      ['masjid', 'masjids'], ['பள்ளிவாசல்', 'masjids'],
+      ['eb', 'eb'], ['மின்', 'eb'],
+      ['water', 'water'], ['gas', 'water'], ['தண்ணீர்', 'water']
+    ];
+    for (const [k, v] of map) {
+      if (low.includes(k)) return v;
+    }
+    return 'shops';
+  }
+
+  function openApproveModal(rep) {
+    $('apReportId').value = rep.id;
+    $('apOriginalNote').textContent = `${rep.catLabel || ''} | ${rep.itemLabel || ''} | ${rep.reasonLabel || ''}`;
+    const combined = `${rep.catLabel || ''} ${rep.itemLabel || ''} ${rep.reasonLabel || ''}`;
+    $('apCat').value = guessCategoryFromReport(combined);
+
+    const phoneMatch = combined.match(/(?:\+?91[\s\-]*)?[6-9](?:[\s\-]?\d){9}/);
+    $('apPhone').value = phoneMatch ? normalizeIndianPhones(phoneMatch[0]) : '';
+
+    const cleanName = String(rep.itemLabel || '')
+      .replace(/\[[^\]]+\]\s*/g, '')
+      .replace(/(?:\+?91[\s\-]*)?[6-9](?:[\s\-]?\d){9}/g, '')
+      .replace(/[|\-•]+/g, ' ')
+      .trim();
+    $('apNameTa').value = cleanName;
+    $('apNameEn').value = cleanName;
+    $('apArea').value = 'பள்ளப்பட்டி';
+    $('apInfo').value = String(rep.reasonLabel || '').slice(0, 120);
+    $('approveModal').classList.add('open');
+  }
+
+  $('apiUrlInput').value = apiUrl;
+  if (adminPin) $('pinInput').value = adminPin;
+
+  if (localStorage.getItem(STORE_DARK) === '1') {
+    document.body.classList.add('dark');
+    $('themeBtn').textContent = '☀️';
+  }
+  $('themeBtn').addEventListener('click', () => {
+    const dk = document.body.classList.toggle('dark');
+    localStorage.setItem(STORE_DARK, dk ? '1' : '0');
+    $('themeBtn').textContent = dk ? '☀️' : '🌙';
+  });
+  $('langBtn').addEventListener('click', () => {
+    lang = lang === 'ta' ? 'en' : 'ta';
+    localStorage.setItem(STORE_LANG, lang);
+    applyLanguage();
+  });
+
+  $('loginBtn').addEventListener('click', async () => {
+    const u = ($('apiUrlInput').value || '').trim();
+    const p = ($('pinInput').value || '').trim();
+    if (!u || !u.startsWith('http')) return showToast(lang === 'ta' ? 'சரியான Apps Script URL உள்ளிடவும்' : 'Enter valid Apps Script URL', 'err');
+    if (!p) return showToast(lang === 'ta' ? 'PIN உள்ளிடவும்' : 'Enter PIN', 'err');
+    apiUrl = u;
+    adminPin = p;
+    $('loginBtn').disabled = true;
+    const ok = await loadAdminData(false);
+    $('loginBtn').disabled = false;
+    if (ok && $('rememberChk').checked) {
+      localStorage.setItem(STORE_API, apiUrl);
+      localStorage.setItem(STORE_PIN, adminPin);
+    }
+  });
+
+  $('logoutBtn').addEventListener('click', () => {
+    localStorage.removeItem(STORE_PIN);
+    adminPin = '';
+    userRole = '';
+    $('appMain').classList.add('hidden');
+    $('bottomNav').classList.add('hidden');
+    $('refreshBtn').style.display = 'none';
+    $('logoutBtn').style.display = 'none';
+    $('roleBadge').classList.add('hidden');
+    $('loginScreen').classList.remove('hidden');
+    $('pinInput').value = '';
+  });
+
+  $('refreshBtn').addEventListener('click', () => loadAdminData(false));
+
+  document.querySelectorAll('#bottomNav .bnav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#bottomNav .bnav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = btn.dataset.tab;
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      const pane = $('tab-' + tab);
+      if (pane) pane.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  function switchMoreSub(sub) {
+    document.querySelectorAll('#moreSubTabs .chip').forEach(c => c.classList.toggle('active', c.dataset.sub === sub));
+    ['buses', 'settings', 'log'].forEach(k => {
+      const el = $('sub-' + k);
+      if (el) el.classList.toggle('hidden', k !== sub);
+    });
+  }
+  document.querySelectorAll('#moreSubTabs .chip').forEach(c => {
+    c.addEventListener('click', () => switchMoreSub(c.dataset.sub));
+  });
+
+  document.querySelectorAll('#pushTplChips .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      const tpl = PUSH_TEMPLATES[c.dataset.tpl];
+      if (!tpl) return;
+      $('qpTitle').value = tpl.title;
+      $('qpMsg').value = tpl.msg;
+    });
+  });
+
+  $('sendQuickPushBtn').addEventListener('click', async () => {
+    const title = ($('qpTitle').value || '').trim();
+    const message = ($('qpMsg').value || '').trim();
+    if (!message) return showToast(lang === 'ta' ? 'Push செய்தியை உள்ளிடவும்' : 'Enter push message', 'err');
+    $('sendQuickPushBtn').disabled = true;
+    try {
+      const res = await apiPost({ action: 'send_push', title, message });
+      if (res.ok) {
+        showToast(lang === 'ta' ? '🚀 Push Notification அனுப்பப்பட்டது!' : '🚀 Push Notification sent!', 'ok');
+        $('qpMsg').value = '';
+        loadAdminData(true);
+      } else {
+        showToast('❌ ' + (res.error || 'Push failed'), 'err');
+      }
+    } catch (e) { showToast('❌ ' + e.message, 'err'); }
+    $('sendQuickPushBtn').disabled = false;
+  });
+
+  $('autoFormatBtn').addEventListener('click', () => {
+    const ta = $('nTitleTa').value;
+    const en = $('nTitleEn').value;
+    if (ta.trim()) $('nTitleTa').value = cleanWhatsAppText(ta);
+    if (en.trim()) $('nTitleEn').value = cleanWhatsAppText(en);
+    renderNoticePreview();
+    showToast(lang === 'ta' ? '✨ WhatsApp வடிவம் & 1-Tap எண்கள் சரிசெய்யப்பட்டன!' : '✨ WhatsApp text & 1-Tap numbers cleaned!', 'ok');
+  });
+  $('nTitleTa').addEventListener('input', renderNoticePreview);
+  $('nTitleEn').addEventListener('input', renderNoticePreview);
+  $('nUrgentChk').addEventListener('change', renderNoticePreview);
+  $('nExpiresAt').addEventListener('change', renderNoticePreview);
+  $('nSendPushChk').addEventListener('change', () => {
+    $('nPushExtra').classList.toggle('hidden', !$('nSendPushChk').checked);
+  });
+
+  function setExpiryHours(hours) {
+    const inp = $('nExpiresAt');
+    if (hours === '0') {
+      inp.value = '';
+      inp.classList.add('hidden');
+    } else if (hours === 'custom') {
+      inp.classList.remove('hidden');
+      inp.focus();
+    } else {
+      const d = new Date(Date.now() + Number(hours) * 3600000);
+      const pad = n => String(n).padStart(2, '0');
+      inp.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      inp.classList.remove('hidden');
+    }
+    renderNoticePreview();
+  }
+  document.querySelectorAll('#expiryChips .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      document.querySelectorAll('#expiryChips .chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      setExpiryHours(c.dataset.exp);
+    });
+  });
+
+  function resetNoticeForm() {
+    $('editNoticeId').value = '';
+    $('nTitleTa').value = '';
+    $('nTitleEn').value = '';
+    $('nPushTitle').value = '';
+    $('nPushMsg').value = '';
+    $('nUrgentChk').checked = false;
+    $('nExpiresAt').value = '';
+    $('nExpiresAt').classList.add('hidden');
+    $('noticePreviewWrap').classList.add('hidden');
+    $('cancelNoticeEditBtn').classList.add('hidden');
+    $('noticeFormHeading').textContent = lang === 'ta' ? '🔴 புதிய நேரடி அறிவிப்பு சேர்' : '🔴 Add Live Notice';
+  }
+  $('cancelNoticeEditBtn').addEventListener('click', resetNoticeForm);
+
+  $('saveNoticeBtn').addEventListener('click', async () => {
+    const titleTa = ($('nTitleTa').value || '').trim();
+    const titleEn = ($('nTitleEn').value || '').trim();
+    if (!titleTa && !titleEn) return showToast(lang === 'ta' ? 'அறிவிப்பு உரையை உள்ளிடவும்' : 'Enter notice text', 'err');
+    const editId = $('editNoticeId').value;
+    const expRaw = $('nExpiresAt').value;
+    const expiresAt = expRaw ? new Date(expRaw).toISOString() : '';
+
+    $('saveNoticeBtn').disabled = true;
+    try {
+      const res = await apiPost({
+        action: editId ? 'update_notice' : 'add_notice',
+        id: editId || undefined,
+        titleTa, titleEn,
+        urgent: $('nUrgentChk').checked,
+        expiresAt,
+        sendPush: $('nSendPushChk').checked,
+        pushTitle: ($('nPushTitle').value || '').trim(),
+        pushMessage: ($('nPushMsg').value || '').trim()
+      });
+      if (res.ok) {
+        const pushOk = res.push && res.push.ok;
+        showToast(pushOk
+          ? (lang === 'ta' ? '✅ அறிவிப்பு வெளியிடப்பட்டது + Push அனுப்பப்பட்டது!' : '✅ Published + Instant Push sent!')
+          : (lang === 'ta' ? '✅ அறிவிப்பு சேமிக்கப்பட்டது!' : '✅ Notice saved!'), 'ok');
+        resetNoticeForm();
+        loadAdminData(true);
+      } else {
+        showToast('❌ ' + (res.error || 'Failed'), 'err');
+      }
+    } catch (e) { showToast('❌ ' + e.message, 'err'); }
+    $('saveNoticeBtn').disabled = false;
+  });
+
+  $('noticesList').addEventListener('click', async (ev) => {
+    const btn = ev.target.closest('button[data-act]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const n = (appData.notices || []).find(x => String(x.id) === String(id));
+    if (!n) return;
+
+    if (btn.dataset.act === 'edit-n') {
+      $('editNoticeId').value = n.id;
+      $('nTitleTa').value = n.titleTa || '';
+      $('nTitleEn').value = n.titleEn || '';
+      $('nUrgentChk').checked = String(n.urgent).toLowerCase() === 'true';
+      $('nSendPushChk').checked = false;
+      $('nPushExtra').classList.add('hidden');
+      $('cancelNoticeEditBtn').classList.remove('hidden');
+      $('noticeFormHeading').textContent = lang === 'ta' ? '✏️ அறிவிப்பைத் திருத்து' : '✏️ Edit Notice';
+      renderNoticePreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (btn.dataset.act === 'push-n') {
+      btn.disabled = true;
+      const res = await apiPost({
+        action: 'send_push',
+        title: String(n.urgent).toLowerCase() === 'true' ? '🚨 அவசர அறிவிப்பு — பள்ளப்பட்டி ஒன்' : '🔔 பள்ளப்பட்டி ஒன் அறிவிப்பு',
+        message: (n.titleTa || n.titleEn || '').slice(0, 180)
+      });
+      btn.disabled = false;
+      showToast(res.ok ? '🚀 Push அனுப்பப்பட்டது!' : ('❌ ' + (res.error || 'Failed')), res.ok ? 'ok' : 'err');
+    } else if (btn.dataset.act === 'del-n') {
+      if (!confirm(lang === 'ta' ? 'இந்த அறிவிப்பை நீக்கவா?' : 'Delete this notice?')) return;
+      const res = await apiPost({ action: 'delete_notice', id });
+      if (res.ok) { showToast('🗑️ நீக்கப்பட்டது', 'ok'); loadAdminData(true); }
+    }
+  });
+
+  document.querySelectorAll('#repFilterChips .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      document.querySelectorAll('#repFilterChips .chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      activeReportFilter = c.dataset.rf;
+      renderReports();
+    });
+  });
+
+  $('reportsList').addEventListener('click', async (ev) => {
+    const btn = ev.target.closest('button[data-act]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const rep = (appData.reports || []).find(x => String(x.id) === String(id));
+    if (!rep) return;
+
+    if (btn.dataset.act === 'approve-r') {
+      openApproveModal(rep);
+    } else if (btn.dataset.act === 'resolve-r') {
+      const res = await apiPost({ action: 'resolve_report', id, status: 'resolved' });
+      if (res.ok) { showToast('✅ முடிந்ததாகக் குறிக்கப்பட்டது', 'ok'); loadAdminData(true); }
+    } else if (btn.dataset.act === 'del-r') {
+      if (!confirm(lang === 'ta' ? 'இந்தப் புகாரை நீக்கவா?' : 'Delete this report?')) return;
+      const res = await apiPost({ action: 'delete_report', id });
+      if (res.ok) { showToast('🗑️ நீக்கப்பட்டது', 'ok'); loadAdminData(true); }
+    }
+  });
+
+  $('closeApproveModal').addEventListener('click', () => $('approveModal').classList.remove('open'));
+  $('confirmApproveBtn').addEventListener('click', async () => {
+    const nameTa = ($('apNameTa').value || '').trim();
+    const nameEn = ($('apNameEn').value || '').trim();
+    if (!nameTa && !nameEn) return showToast('பெயர் அவசியம்', 'err');
+    $('confirmApproveBtn').disabled = true;
+    try {
+      const res = await apiPost({
+        action: 'approve_report',
+        reportId: $('apReportId').value,
+        category: $('apCat').value,
+        nameTa, nameEn,
+        phone: normalizeIndianPhones(($('apPhone').value || '').trim()),
+        area: ($('apArea').value || '').trim(),
+        infoTa: ($('apInfo').value || '').trim(),
+        infoEn: ($('apInfo').value || '').trim()
+      });
+      if (res.ok) {
+        $('approveModal').classList.remove('open');
+        showToast(lang === 'ta' ? '✅ Directory-இல் Live ஆகச் சேர்க்கப்பட்டது!' : '✅ Approved & added live to Directory!', 'ok');
+        loadAdminData(true);
+      } else { showToast('❌ ' + (res.error || 'Failed'), 'err'); }
+    } catch (e) { showToast('❌ ' + e.message, 'err'); }
+    $('confirmApproveBtn').disabled = false;
+  });
+
+  function resetSvcForm() {
+    $('editSvcId').value = '';
+    $('sNameTa').value = ''; $('sNameEn').value = '';
+    $('sPhone').value = ''; $('sArea').value = ''; $('sInfoTa').value = '';
+    $('cancelSvcEditBtn').classList.add('hidden');
+    $('svcFormHeading').textContent = lang === 'ta' ? '🏪 ஊர் சேவை சேர் (21+ பிரிவுகள்)' : '🏪 Add Town Service (21+ Categories)';
+  }
+  $('cancelSvcEditBtn').addEventListener('click', resetSvcForm);
+
+  $('saveSvcBtn').addEventListener('click', async () => {
+    const nameTa = ($('sNameTa').value || '').trim();
+    const nameEn = ($('sNameEn').value || '').trim();
+    if (!nameTa && !nameEn) return showToast(lang === 'ta' ? 'சேவைப் பெயரை உள்ளிடவும்' : 'Enter service name', 'err');
+    const id = $('editSvcId').value;
+    $('saveSvcBtn').disabled = true;
+    try {
+      const res = await apiPost({
+        action: id ? 'update_service' : 'add_service',
+        id: id || undefined,
+        category: $('sCategory').value,
+        nameTa, nameEn,
+        phone: normalizeIndianPhones(($('sPhone').value || '').trim()),
+        area: ($('sArea').value || '').trim(),
+        infoTa: ($('sInfoTa').value || '').trim(),
+        infoEn: ($('sInfoTa').value || '').trim()
+      });
+      if (res.ok) { showToast('✅ சேவை சேமிக்கப்பட்டது!', 'ok'); resetSvcForm(); loadAdminData(true); }
+      else showToast('❌ ' + (res.error || 'Failed'), 'err');
+    } catch (e) { showToast('❌ ' + e.message, 'err'); }
+    $('saveSvcBtn').disabled = false;
+  });
+
+  $('svcFilterCat').addEventListener('change', renderServices);
+  $('svcSearchInput').addEventListener('input', renderServices);
+
+  $('servicesList').addEventListener('click', async (ev) => {
+    const btn = ev.target.closest('button[data-act]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const s = (appData.services || []).find(x => String(x.id) === String(id));
+    if (!s) return;
+    if (btn.dataset.act === 'edit-s') {
+      $('editSvcId').value = s.id;
+      $('sCategory').value = String(s.category || 'shops').toLowerCase();
+      $('sNameTa').value = s.nameTa || '';
+      $('sNameEn').value = s.nameEn || '';
+      $('sPhone').value = s.phone || '';
+      $('sArea').value = s.area || '';
+      $('sInfoTa').value = s.infoTa || s.infoEn || '';
+      $('cancelSvcEditBtn').classList.remove('hidden');
+      $('svcFormHeading').textContent = lang === 'ta' ? '✏️ சேவையைத் திருத்து' : '✏️ Edit Service';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (btn.dataset.act === 'del-s') {
+      if (!confirm(lang === 'ta' ? 'இந்தச் சேவையை நீக்கவா?' : 'Delete this service?')) return;
+      const res = await apiPost({ action: 'delete_service', id });
+      if (res.ok) { showToast('🗑️ நீக்கப்பட்டது', 'ok'); loadAdminData(true); }
+    }
+  });
+
+  function resetBusForm() {
+    $('editBusId').value = '';
+    $('bChipEn').value = ''; $('bChipTa').value = '';
+    $('bTime').value = ''; $('bSubTa').value = '';
+    $('cancelBusEditBtn').classList.add('hidden');
+  }
+  $('cancelBusEditBtn').addEventListener('click', resetBusForm);
+  $('busSearchInput').addEventListener('input', renderBuses);
+
+  $('saveBusBtn').addEventListener('click', async () => {
+    const chipEn = ($('bChipEn').value || '').trim();
+    const chipTa = ($('bChipTa').value || '').trim();
+    const time = ($('bTime').value || '').trim();
+    if ((!chipEn && !chipTa) || !time) return showToast('ஊர் & நேரம் அவசியம்', 'err');
+    const id = $('editBusId').value;
+    $('saveBusBtn').disabled = true;
+    try {
+      const res = await apiPost({
+        action: id ? 'update_bus' : 'add_bus',
+        id: id || undefined,
+        chipEn, chipTa,
+        routeEn: chipEn, routeTa: chipTa,
+        time,
+        subTa: ($('bSubTa').value || '').trim(),
+        subEn: ($('bSubTa').value || '').trim()
+      });
+      if (res.ok) { showToast('✅ பேருந்து நேரம் சேமிக்கப்பட்டது!', 'ok'); resetBusForm(); loadAdminData(true); }
+      else showToast('❌ ' + (res.error || 'Failed'), 'err');
+    } catch (e) { showToast('❌ ' + e.message, 'err'); }
+    $('saveBusBtn').disabled = false;
+  });
+
+  $('busesList').addEventListener('click', async (ev) => {
+    const btn = ev.target.closest('button[data-act]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const b = (appData.buses || []).find(x => String(x.id) === String(id));
+    if (!b) return;
+    if (btn.dataset.act === 'edit-b') {
+      $('editBusId').value = b.id;
+      $('bChipEn').value = b.chipEn || b.routeEn || '';
+      $('bChipTa').value = b.chipTa || b.routeTa || '';
+      $('bTime').value = b.time || '';
+      $('bSubTa').value = b.subTa || b.subEn || '';
+      $('cancelBusEditBtn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (btn.dataset.act === 'del-b') {
+      if (!confirm('இந்தப் பேருந்து நேரத்தை நீக்கவா?')) return;
+      const res = await apiPost({ action: 'delete_bus', id });
+      if (res.ok) { showToast('🗑️ நீக்கப்பட்டது', 'ok'); loadAdminData(true); }
+    }
+  });
+
+  $('saveSettingsBtn').addEventListener('click', async () => {
+    const newPin = ($('setNewPin').value || '').trim();
+    const subPin = ($('setSubPin').value || '').trim();
+    $('saveSettingsBtn').disabled = true;
+    try {
+      const payload = {
+        action: 'save_settings',
+        report_whatsapp: ($('setWaNum').value || '').trim(),
+        whatsapp_group_url: ($('setWaGrp').value || '').trim()
+      };
+      if (newPin) payload.new_admin_pin = newPin;
+      if (subPin) payload.sub_admin_pin = subPin;
+      const res = await apiPost(payload);
+      if (res.ok) {
+        if (newPin && newPin.length >= 4) {
+          adminPin = newPin;
+          localStorage.setItem(STORE_PIN, adminPin);
+        }
+        $('setNewPin').value = '';
+        $('setSubPin').value = '';
+        showToast('✅ அமைப்புகள் சேமிக்கப்பட்டன!', 'ok');
+        loadAdminData(true);
+      } else showToast('❌ ' + (res.error || 'Failed'), 'err');
+    } catch (e) { showToast('❌ ' + e.message, 'err'); }
+    $('saveSettingsBtn').disabled = false;
+  });
+
+  async function runJsonBackup() {
+    try {
+      showToast('⏳ Backup தயாராகிறது...');
+      const res = await apiPost({ action: 'export_backup' });
+      if (!res.ok || !res.backup) return showToast('❌ Backup failed', 'err');
+      const blob = new Blob([JSON.stringify(res.backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const d = new Date();
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      a.href = url;
+      a.download = `pallapatti-one-backup-${iso}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast('💾 JSON Backup பதிவிறக்கப்பட்டது!', 'ok');
+    } catch (e) { showToast('❌ ' + e.message, 'err'); }
+  }
+  $('downloadBackupBtn').addEventListener('click', runJsonBackup);
+  $('quickBackupBtn').addEventListener('click', runJsonBackup);
+
+  applyLanguage();
+  if (apiUrl && adminPin) {
+    loadAdminData(true);
+  }
+})();
+</script>
+</body>
+</html>
