@@ -5055,366 +5055,6 @@
   setTimeout(() => { try { ensureTopHeaderShield(); if (p1LastLiveNoticesList.length) renderLiveNoticeBanner(p1LastLiveNoticesList[0].msg, p1LastLiveNoticesList[0].ts, p1LastLiveNoticesList); } catch (e) {} }, 1200);
 })();
 
-/* P1_13_SHOP_SUBCATS_JS_START */
-(function initP1ShopSubCategories() {
-  if (window.__p1ShopSubcatsLoaded) return;
-  window.__p1ShopSubcatsLoaded = true;
-
-  const SHOP_CACHE_KEY = 'p1_shop_subcats_cache_v1';
-  const LIVE_SVC_KEY   = 'p1_live_services_cache_v1';
-
-  const SHOP_SUBCATS = [
-    { key: 'all',         ico: '🛍️', ta: 'அனைத்து கடைகள்',          en: 'All Shops',          kw: [] },
-    { key: 'salon',       ico: '💇', ta: 'சலூன் கடைகள்',             en: 'Salons',             kw: ['salon', 'saloon', 'barber', 'hair', 'beauty', 'சலூன்', 'முடி'] },
-    { key: 'tea_shop',    ico: '☕', ta: 'டீக்கடைகள்',               en: 'Tea Shops',          kw: ['tea', 'coffee', 'cafe', 'chai', 'டீக்கடை', 'டீ', 'காபி'] },
-    { key: 'electrical',  ico: '⚡', ta: 'எலக்ட்ரீசியன் கடைகள்',     en: 'Electrical Shops',   kw: ['electric', 'electrical', 'winding', 'hardware', 'எலக்ட்ரி', 'மின்'] },
-    { key: 'vadai_shop',  ico: '🍩', ta: 'வடைகடைகள்',               en: 'Vadai & Snacks',     kw: ['vadai', 'vada', 'bonda', 'bajji', 'snack', 'வடை', 'பஜ்ஜி', 'போண்டா'] },
-    { key: 'fruits',      ico: '🍎', ta: 'பழக்கடைகள்',               en: 'Fruit Shops',        kw: ['fruit', 'fruits', 'juice', 'பழம்', 'பழக்கடை', 'ஜூஸ்'] },
-    { key: 'hotels',      ico: '🍽️', ta: 'உணவகங்கள்',               en: 'Hotels & Food',      kw: ['hotel', 'restaurant', 'mess', 'biryani', 'briyani', 'food', 'parotta', 'உணவகம்', 'ஹோட்டல்', 'மெஸ்', 'பிரியாணி'] },
-    { key: 'bike_repair', ico: '🏍️', ta: 'இருசக்கர வாகன ரிப்பேர்',   en: 'Bike Repair',        kw: ['bike', 'two wheeler', 'puncture', 'mechanic', 'motor', 'workshop', 'இருசக்கர', 'பைக்', 'மெக்கானிக்', 'பஞ்சர்'] },
-    { key: 'fish',        ico: '🐟', ta: 'மீன் கடைகள்',              en: 'Fish Shops',         kw: ['fish', 'seafood', 'dry fish', 'மீன்', 'கருவாடு'] },
-    { key: 'furniture',   ico: '🛋️', ta: 'பர்னிச்சர் கடைகள்',        en: 'Furniture Shops',    kw: ['furniture', 'wood', 'sofa', 'cot', 'mattress', 'பர்னிச்சர்', 'மரக்கடை', 'சோபா'] },
-    { key: 'milk',        ico: '🥛', ta: 'பால் கடைகள்',              en: 'Milk & Dairy',       kw: ['milk', 'dairy', 'curd', 'ghee', 'aavin', 'பால்', 'தயிர்', 'நெய்'] },
-    { key: 'footwear',    ico: '👟', ta: 'செப்பல் கடைகள்',           en: 'Footwear Shops',     kw: ['footwear', 'chappal', 'slipper', 'shoe', 'sandal', 'செப்பல்', 'காலணி', 'ஷூ'] },
-    { key: 'vegetables',  ico: '🥬', ta: 'காய்கறி கடைகள்',           en: 'Vegetable Shops',    kw: ['veg', 'vegetable', 'vegetables', 'greens', 'காய்கறி', 'கீரை'] },
-    { key: 'sweets',      ico: '🍬', ta: 'இனிப்பகங்கள்',             en: 'Sweet Stalls',       kw: ['sweet', 'sweets', 'bakery', 'cake', 'halwa', 'laddu', 'இனிப்பகம்', 'இனிப்பு', 'பேக்கரி'] }
-  ];
-
-  const SHOP_KEY_SET = new Set(SHOP_SUBCATS.filter(x => x.key !== 'all').map(x => x.key));
-
-  let activeSubKey = 'all';
-  let isShopsViewActive = false;
-  let allLiveServices = [];
-  let hiddenNativeListEl = null;
-
-  function getLang() {
-    try {
-      const l = localStorage.getItem('p1_lang') || localStorage.getItem('lang') || document.documentElement.lang || 'ta';
-      return String(l).toLowerCase().startsWith('en') ? 'en' : 'ta';
-    } catch (e) { return 'ta'; }
-  }
-
-  function esc(s) {
-    return String(s || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function classifyShopService(svc) {
-    const rawCat = String(svc.category || svc.cat || '').trim().toLowerCase();
-    if (SHOP_KEY_SET.has(rawCat)) return rawCat;
-    if (rawCat !== 'shops' && rawCat !== 'shop') return null;
-
-    const hay = `${svc.nameTa || ''} ${svc.nameEn || ''} ${svc.infoTa || ''} ${svc.infoEn || ''} ${svc.area || ''}`.toLowerCase();
-    for (let i = 1; i < SHOP_SUBCATS.length; i++) {
-      const sc = SHOP_SUBCATS[i];
-      if (sc.kw.some(k => hay.includes(k))) return sc.key;
-    }
-    return 'shops';
-  }
-
-  function getShopItemsForKey(subKey) {
-    const out = [];
-    const seen = new Set();
-    allLiveServices.forEach((s, idx) => {
-      const matched = classifyShopService(s);
-      if (!matched) return;
-      if (subKey === 'all') {
-        // Under 'all', show items stored in the 13 specific sub-categories
-        // (items with raw category === 'shops' are already shown by app.js)
-        const rawCat = String(s.category || s.cat || '').trim().toLowerCase();
-        if (!SHOP_KEY_SET.has(rawCat)) return;
-      } else {
-        if (matched !== subKey) return;
-      }
-      const key = String(s.id || '') + '::' + String(s.nameEn || s.nameTa || idx);
-      if (seen.has(key)) return;
-      seen.add(key);
-      out.push(Object.assign({}, s, { _subKey: matched }));
-    });
-    return out;
-  }
-
-  function countForKey(subKey) {
-    if (subKey === 'all') {
-      return allLiveServices.filter(s => Boolean(classifyShopService(s))).length;
-    }
-    return allLiveServices.filter(s => classifyShopService(s) === subKey).length;
-  }
-
-  function loadCachedServices() {
-    try {
-      const c1 = JSON.parse(localStorage.getItem(SHOP_CACHE_KEY) || 'null');
-      if (Array.isArray(c1) && c1.length) {
-        allLiveServices = c1;
-        return;
-      }
-    } catch (e) {}
-    try {
-      const c2 = JSON.parse(localStorage.getItem(LIVE_SVC_KEY) || 'null');
-      if (Array.isArray(c2) && c2.length) {
-        allLiveServices = c2;
-      } else if (c2 && Array.isArray(c2.services)) {
-        allLiveServices = c2.services;
-      }
-    } catch (e) {}
-  }
-
-  function ingestServicesArray(arr) {
-    if (!Array.isArray(arr)) return;
-    allLiveServices = arr;
-    try { localStorage.setItem(SHOP_CACHE_KEY, JSON.stringify(arr)); } catch (e) {}
-    renderShopSubUI();
-  }
-
-  function hookLiveSync() {
-    const origSync = window.p1SyncLiveCatalog;
-    window.p1SyncLiveCatalog = function (data) {
-      if (data && Array.isArray(data.services)) {
-        ingestServicesArray(data.services);
-      }
-      if (typeof origSync === 'function') {
-        return origSync.apply(this, arguments);
-      }
-    };
-
-    if (typeof window.fetch === 'function' && !window.__p1ShopFetchWrapped) {
-      window.__p1ShopFetchWrapped = true;
-      const origFetch = window.fetch;
-      window.fetch = function (input, init) {
-        const p = origFetch.apply(this, arguments);
-        try {
-          const url = typeof input === 'string' ? input : (input && input.url) || '';
-          if (url.includes('script.google.com') && (!init || !init.method || String(init.method).toUpperCase() === 'GET')) {
-            p.then(resp => {
-              if (!resp || !resp.ok) return;
-              resp.clone().json().then(json => {
-                if (json && Array.isArray(json.services)) ingestServicesArray(json.services);
-              }).catch(() => {});
-            }).catch(() => {});
-          }
-        } catch (e) {}
-        return p;
-      };
-    }
-  }
-
-  function findNativeDirList(anchorEl) {
-    const known = document.querySelector('#dirList, #directoryList, #dirCards, .dir-list');
-    if (known) return known;
-    const sec = anchorEl && anchorEl.closest('section, .screen, .view, main');
-    if (!sec) return null;
-    const candidates = sec.querySelectorAll('[id*="dir" i][id*="list" i], [class*="dir" i][class*="list" i]');
-    return candidates.length ? candidates[0] : null;
-  }
-
-  function ensureDomContainers() {
-    const dfSh = document.getElementById('dfSh') || document.querySelector('[data-action="dir-filter"][data-filter="shops"]');
-    if (!dfSh || !dfSh.parentElement) return null;
-
-    let wrap = document.getElementById('p1ShopSubWrap');
-    let panel = document.getElementById('p1ShopSubPanel');
-
-    if (!wrap) {
-      wrap = document.createElement('div');
-      wrap.id = 'p1ShopSubWrap';
-      wrap.className = 'p1-shop-subwrap';
-
-      panel = document.createElement('div');
-      panel.id = 'p1ShopSubPanel';
-      panel.className = 'p1-shop-panel';
-
-      // Insert right after the filter bar (and after blood-filter bar if directly adjacent)
-      let insertAfter = dfSh.parentElement;
-      if (insertAfter.nextElementSibling && insertAfter.nextElementSibling.querySelector && insertAfter.nextElementSibling.querySelector('[data-action="blood-filter"]')) {
-        insertAfter = insertAfter.nextElementSibling;
-      }
-      insertAfter.insertAdjacentElement('afterend', wrap);
-      wrap.insertAdjacentElement('afterend', panel);
-    }
-
-    return { dfSh, wrap, panel };
-  }
-
-  function openSuggestShop(subCatObj) {
-    // Open built-in Add Contact / Report modal if available, else WhatsApp fallback
-    const addBtn = document.querySelector('[data-action="open-add-contact"], #addContactBtn, [data-action="open-report"]');
-    if (addBtn) {
-      addBtn.click();
-      setTimeout(() => {
-        const catSel = document.getElementById('contactCat');
-        if (catSel) catSel.value = 'shops';
-        const noteEl = document.querySelector('#contactInfo, #reportReason, textarea');
-        if (noteEl && subCatObj && !noteEl.value) {
-          noteEl.value = (getLang() === 'ta' ? subCatObj.ta : subCatObj.en) + ' — ';
-        }
-      }, 120);
-      return;
-    }
-    const label = subCatObj ? `${subCatObj.ta} (${subCatObj.en})` : 'Shop';
-    const msg = encodeURIComponent(`பள்ளப்பட்டி ஒன் ஆப்பில் புதிய கடை சேர்க்க:\nவகை: ${label}\nகடை பெயர்:\nபகுதி:\nதொலைபேசி எண்:`);
-    window.open('https://wa.me/?text=' + msg, '_blank');
-  }
-
-  function renderShopSubUI() {
-    const refs = ensureDomContainers();
-    if (!refs) return;
-    const { dfSh, wrap, panel } = refs;
-    const lang = getLang();
-
-    if (!isShopsViewActive) {
-      wrap.classList.remove('show');
-      panel.classList.remove('show');
-      if (hiddenNativeListEl) {
-        hiddenNativeListEl.style.display = '';
-        hiddenNativeListEl = null;
-      }
-      return;
-    }
-
-    wrap.classList.add('show');
-
-    // Render 13 Sub-Category Chips
-    const titleTxt = lang === 'ta' ? '🛍️ கடை வகைகள் (13 பிரிவுகள்)' : '🛍️ Shop Categories (13 Types)';
-    const chipsHtml = SHOP_SUBCATS.map(sc => {
-      const cnt = countForKey(sc.key);
-      const isAct = activeSubKey === sc.key;
-      const lbl = lang === 'ta' ? sc.ta : sc.en;
-      return `<button type="button" class="p1-shop-chip${isAct ? ' active' : ''}" data-shop-sub="${sc.key}">
-        <span>${sc.ico}</span><span>${esc(lbl)}</span>${cnt > 0 ? `<span class="p1-shop-cnt">${cnt}</span>` : ''}
-      </button>`;
-    }).join('');
-
-    wrap.innerHTML = `<div class="p1-shop-subhdr"><span>${titleTxt}</span></div><div class="p1-shop-subscroll">${chipsHtml}</div>`;
-
-    wrap.querySelectorAll('.p1-shop-chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeSubKey = btn.getAttribute('data-shop-sub') || 'all';
-        renderShopSubUI();
-      });
-    });
-
-    // Manage native list visibility when a specific sub-category is selected
-    const nativeList = findNativeDirList(dfSh);
-    if (activeSubKey === 'all') {
-      if (hiddenNativeListEl) {
-        hiddenNativeListEl.style.display = '';
-        hiddenNativeListEl = null;
-      }
-    } else if (nativeList) {
-      nativeList.style.display = 'none';
-      hiddenNativeListEl = nativeList;
-    }
-
-    // Render Live Shop Cards for the active sub-category
-    const items = getShopItemsForKey(activeSubKey);
-    const activeObj = SHOP_SUBCATS.find(x => x.key === activeSubKey) || SHOP_SUBCATS[0];
-
-    if (activeSubKey === 'all' && !items.length) {
-      panel.classList.remove('show');
-      panel.innerHTML = '';
-      return;
-    }
-
-    panel.classList.add('show');
-
-    if (!items.length) {
-      const catLabel = lang === 'ta' ? activeObj.ta : activeObj.en;
-      panel.innerHTML = `
-        <div class="p1-shop-empty">
-          <div style="font-size:26px;margin-bottom:4px;">${activeObj.ico}</div>
-          <div style="font-weight:800;margin-bottom:3px;">${esc(catLabel)}</div>
-          <div>${lang === 'ta'
-            ? 'இந்தப் பிரிவில் இன்னும் கடைகள் சேர்க்கப்படவில்லை. உங்கள் கடையைச் சேர்க்க கீழே தட்டவும்.'
-            : 'No shops added in this category yet. Tap below to suggest a shop.'}</div>
-          <button type="button" class="p1-shop-suggest-btn" id="p1ShopSuggestBtn">
-            ${lang === 'ta' ? '➕ இந்தப் பிரிவில் கடை சேர்' : '➕ Add Shop to This Category'}
-          </button>
-        </div>`;
-      const sBtn = document.getElementById('p1ShopSuggestBtn');
-      if (sBtn) sBtn.addEventListener('click', () => openSuggestShop(activeObj));
-      return;
-    }
-
-    panel.innerHTML = items.map(s => {
-      const catObj = SHOP_SUBCATS.find(x => x.key === s._subKey) || activeObj;
-      const name = lang === 'ta' ? (s.nameTa || s.nameEn || 'கடை') : (s.nameEn || s.nameTa || 'Shop');
-      const info = lang === 'ta' ? (s.infoTa || s.infoEn || '') : (s.infoEn || s.infoTa || '');
-      const area = s.area || (lang === 'ta' ? 'பள்ளப்பட்டி' : 'Pallapatti');
-      const phoneClean = String(s.phone || '').replace(/[^\d+]/g, '');
-      const mapHref = (s.mapUrl && String(s.mapUrl).startsWith('http'))
-        ? s.mapUrl
-        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((s.nameEn || s.nameTa || '') + ', Pallapatti, Tamil Nadu')}`;
-      const shareTxt = encodeURIComponent(`${name}\n${area}${s.phone ? '\n📞 ' + s.phone : ''}\n${mapHref}`);
-
-      return `
-        <div class="p1-shop-card">
-          <div class="p1-shop-card-top">
-            <div class="p1-shop-name">${esc(name)}</div>
-            <span class="p1-shop-badge">${catObj.ico} ${esc(lang === 'ta' ? catObj.ta : catObj.en)}</span>
-          </div>
-          <div class="p1-shop-meta">
-            📍 ${esc(area)}${info ? ' • ' + esc(info) : ''}${s.phone ? '<br/>📞 ' + esc(s.phone) : ''}
-          </div>
-          <div class="p1-shop-acts">
-            ${phoneClean.length >= 6 ? `<a class="p1-shop-btn p1-shop-btn-call" href="tel:${esc(phoneClean)}">📞 ${lang === 'ta' ? 'அழை' : 'Call'}</a>` : ''}
-            <a class="p1-shop-btn p1-shop-btn-map" href="${esc(mapHref)}" target="_blank" rel="noopener">🧭 ${lang === 'ta' ? 'வழி' : 'Map'}</a>
-            <a class="p1-shop-btn p1-shop-btn-wa" href="https://wa.me/?text=${shareTxt}" target="_blank" rel="noopener">📤 ${lang === 'ta' ? 'பகிர்' : 'Share'}</a>
-          </div>
-        </div>`;
-    }).join('');
-  }
-
-  function syncShopsActiveState() {
-    const dfSh = document.getElementById('dfSh') || document.querySelector('[data-action="dir-filter"][data-filter="shops"]');
-    if (!dfSh) return;
-    const nowActive = dfSh.classList.contains('active') || dfSh.classList.contains('is-active') || dfSh.getAttribute('aria-pressed') === 'true';
-    if (nowActive !== isShopsViewActive) {
-      isShopsViewActive = nowActive;
-      if (!nowActive) activeSubKey = 'all';
-      renderShopSubUI();
-    }
-  }
-
-  function bindObservers() {
-    document.addEventListener('click', (e) => {
-      const t = e.target && e.target.closest ? e.target.closest('[data-tile], [data-action="dir-filter"], #langBtn, [data-action="toggle-lang"]') : null;
-      if (!t) return;
-      if (t.getAttribute('data-tile') === 'shops' || t.getAttribute('data-filter') === 'shops') {
-        isShopsViewActive = true;
-        setTimeout(renderShopSubUI, 40);
-      } else if (t.hasAttribute('data-filter') && t.getAttribute('data-filter') !== 'shops') {
-        isShopsViewActive = false;
-        activeSubKey = 'all';
-        renderShopSubUI();
-      } else {
-        setTimeout(() => { syncShopsActiveState(); renderShopSubUI(); }, 80);
-      }
-    }, true);
-
-    const dfSh = document.getElementById('dfSh') || document.querySelector('[data-action="dir-filter"][data-filter="shops"]');
-    if (dfSh && typeof MutationObserver !== 'undefined') {
-      const obs = new MutationObserver(() => syncShopsActiveState());
-      obs.observe(dfSh, { attributes: true, attributeFilter: ['class', 'aria-pressed'] });
-    }
-  }
-
-  function boot() {
-    loadCachedServices();
-    hookLiveSync();
-    bindObservers();
-    syncShopsActiveState();
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
-})();
-/* P1_13_SHOP_SUBCATS_JS_END */
 
 /* P1_MASJID_LIVE_SYNC_START */
 (function initP1LiveMasjidSync() {
@@ -5703,3 +5343,366 @@
   }
 })();
 /* P1_MASJID_LIVE_SYNC_END */
+
+/* P1_13_SHOP_SUBCATS_JS_START */
+(function initP1ShopSubCategories() {
+  if (window.__p1ShopSubcatsLoaded) return;
+  window.__p1ShopSubcatsLoaded = true;
+
+  const SHOP_CACHE_KEY = 'p1_shop_subcats_cache_v1';
+  const LIVE_SVC_KEY   = 'p1_live_services_cache_v1';
+
+  const SHOP_SUBCATS = [
+    { key: 'all',              ico: '🛍️', ta: 'அனைத்து கடைகள்',                   en: 'All Shops',              kw: [] },
+    { key: 'salon',            ico: '💇', ta: 'சலூன் கடைகள்',                      en: 'Salons',                 kw: ['salon', 'saloon', 'barber', 'hair', 'beauty', 'சலூன்', 'முடி'] },
+    { key: 'tea_shop',         ico: '☕', ta: 'டீக்கடைகள்',                        en: 'Tea Shops',              kw: ['tea', 'coffee', 'cafe', 'chai', 'டீக்கடை', 'டீ', 'காபி'] },
+    { key: 'electrical',       ico: '⚡', ta: 'எலக்ட்ரீசியன் கடைகள்',              en: 'Electrical Shops',       kw: ['electric', 'electrical', 'winding', 'hardware', 'எலக்ட்ரி', 'மின்'] },
+    { key: 'vadai_shop',       ico: '🍩', ta: 'வடைகடைகள்',                        en: 'Vadai & Snacks',         kw: ['vadai', 'vada', 'bonda', 'bajji', 'snack', 'வடை', 'பஜ்ஜி', 'போண்டா'] },
+    { key: 'fruits',           ico: '🍎', ta: 'பழக்கடைகள்',                        en: 'Fruit Shops',            kw: ['fruit', 'fruits', 'juice', 'பழம்', 'பழக்கடை', 'ஜூஸ்'] },
+    { key: 'hotels',           ico: '🍽️', ta: 'உணவகங்கள்',                        en: 'Hotels & Food',          kw: ['hotel', 'restaurant', 'mess', 'biryani', 'briyani', 'food', 'parotta', 'உணவகம்', 'ஹோட்டல்', 'மெஸ்', 'பிரியாணி'] },
+    { key: 'bike_repair',      ico: '🏍️', ta: 'இருசக்கர வாகன ரிப்பேர்',            en: 'Bike Repair',            kw: ['bike', 'two wheeler', 'puncture', 'mechanic', 'motor', 'workshop', 'இருசக்கர', 'பைக்', 'மெக்கானிக்', 'பஞ்சர்'] },
+    { key: 'fish',             ico: '🐟', ta: 'மீன் கடைகள்',                       en: 'Fish Shops',             kw: ['fish', 'seafood', 'dry fish', 'மீன்', 'கருவாடு'] },
+    { key: 'furniture',        ico: '🛋️', ta: 'பர்னிச்சர் கடைகள்',                 en: 'Furniture Shops',        kw: ['furniture', 'wood', 'sofa', 'cot', 'mattress', 'பர்னிச்சர்', 'மரக்கடை', 'சோபா'] },
+    { key: 'milk',             ico: '🥛', ta: 'பால் கடைகள்',                       en: 'Milk & Dairy',           kw: ['milk', 'dairy', 'curd', 'ghee', 'aavin', 'பால்', 'தயிர்', 'நெய்'] },
+    { key: 'footwear',         ico: '👟', ta: 'செப்பல் கடைகள்',                    en: 'Footwear Shops',         kw: ['footwear', 'chappal', 'slipper', 'shoe', 'sandal', 'செப்பல்', 'காலணி', 'ஷூ'] },
+    { key: 'vegetables',       ico: '🥬', ta: 'காய்கறி கடைகள்',                    en: 'Vegetable Shops',        kw: ['veg', 'vegetable', 'vegetables', 'greens', 'காய்கறி', 'கீரை'] },
+    { key: 'sweets',           ico: '🍬', ta: 'இனிப்பகங்கள்',                      en: 'Sweet Stalls',           kw: ['sweet', 'sweets', 'bakery', 'cake', 'halwa', 'laddu', 'இனிப்பகம்', 'இனிப்பு', 'பேக்கரி'] },
+    { key: 'meat_shop',        ico: '🍖', ta: 'கறிக்கடைகள்',                       en: 'Meat & Chicken Shops',   kw: ['meat', 'mutton', 'chicken', 'beef', 'broiler', 'butcher', 'halal', 'கறி', 'மட்டன்', 'சிக்கன்', 'இறைச்சி'] },
+    { key: 'cap_shop',         ico: '🧢', ta: 'தொப்பி கடைகள்',                     en: 'Cap & Topi Shops',       kw: ['cap', 'topi', 'skullcap', 'kufi', 'hat', 'தொப்பி'] },
+    { key: 'attar_shop',       ico: '🧴', ta: 'அத்தர் கடைகள்',                     en: 'Attar & Perfume Shops',  kw: ['attar', 'athar', 'perfume', 'oud', 'oudh', 'bakhoor', 'scent', 'அத்தர்', 'வாசனை'] },
+    { key: 'mobile_shop',      ico: '📱', ta: 'மொபைல் கடைகள்',                     en: 'Mobile Shops',           kw: ['mobile', 'phone', 'smartphone', 'recharge', 'sim', 'cell', 'display', 'மொபைல்', 'போன்', 'செல்போன்'] },
+    { key: 'tailor_shop',      ico: '🧵', ta: 'டைலர் கடைகள்',                      en: 'Tailor Shops',           kw: ['tailor', 'tailoring', 'stitching', 'blouse', 'garment', 'alteration', 'டைலர்', 'தையல்', 'தையலகம்'] },
+    { key: 'appliance_repair', ico: '🔧', ta: 'வீட்டு உபயோகப் பொருள் ரிப்பேர்',   en: 'Home Appliance Repair',  kw: ['appliance', 'mixie', 'mixer', 'grinder', 'fridge', 'washing', 'ac repair', 'tv repair', 'fan', 'stove', 'வீட்டு உபயோக', 'மிக்ஸி', 'கிரைண்டர்', 'பிரிட்ஜ்', 'வாஷிங்', 'ரிப்பேர்'] }
+  ];
+
+  const SHOP_KEY_SET = new Set(SHOP_SUBCATS.filter(x => x.key !== 'all').map(x => x.key));
+
+  let activeSubKey = 'all';
+  let isShopsViewActive = false;
+  let allLiveServices = [];
+  let hiddenNativeListEl = null;
+
+  function getLang() {
+    try {
+      const l = localStorage.getItem('p1_lang') || localStorage.getItem('lang') || document.documentElement.lang || 'ta';
+      return String(l).toLowerCase().startsWith('en') ? 'en' : 'ta';
+    } catch (e) { return 'ta'; }
+  }
+
+  function esc(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function classifyShopService(svc) {
+    const rawCat = String(svc.category || svc.cat || '').trim().toLowerCase();
+    if (SHOP_KEY_SET.has(rawCat)) return rawCat;
+    if (rawCat !== 'shops' && rawCat !== 'shop') return null;
+
+    const hay = `${svc.nameTa || ''} ${svc.nameEn || ''} ${svc.infoTa || ''} ${svc.infoEn || ''} ${svc.area || ''}`.toLowerCase();
+    for (let i = 1; i < SHOP_SUBCATS.length; i++) {
+      const sc = SHOP_SUBCATS[i];
+      if (sc.kw.some(k => hay.includes(k))) return sc.key;
+    }
+    return 'shops';
+  }
+
+  function getShopItemsForKey(subKey) {
+    const out = [];
+    const seen = new Set();
+    allLiveServices.forEach((s, idx) => {
+      const matched = classifyShopService(s);
+      if (!matched) return;
+      if (subKey === 'all') {
+        const rawCat = String(s.category || s.cat || '').trim().toLowerCase();
+        if (!SHOP_KEY_SET.has(rawCat)) return;
+      } else {
+        if (matched !== subKey) return;
+      }
+      const key = String(s.id || '') + '::' + String(s.nameEn || s.nameTa || idx);
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push(Object.assign({}, s, { _subKey: matched }));
+    });
+    return out;
+  }
+
+  function countForKey(subKey) {
+    if (subKey === 'all') {
+      return allLiveServices.filter(s => Boolean(classifyShopService(s))).length;
+    }
+    return allLiveServices.filter(s => classifyShopService(s) === subKey).length;
+  }
+
+  function loadCachedServices() {
+    try {
+      const c1 = JSON.parse(localStorage.getItem(SHOP_CACHE_KEY) || 'null');
+      if (Array.isArray(c1) && c1.length) {
+        allLiveServices = c1;
+        return;
+      }
+    } catch (e) {}
+    try {
+      const c2 = JSON.parse(localStorage.getItem(LIVE_SVC_KEY) || 'null');
+      if (Array.isArray(c2) && c2.length) {
+        allLiveServices = c2;
+      } else if (c2 && Array.isArray(c2.services)) {
+        allLiveServices = c2.services;
+      }
+    } catch (e) {}
+  }
+
+  function ingestServicesArray(arr) {
+    if (!Array.isArray(arr)) return;
+    allLiveServices = arr;
+    try { localStorage.setItem(SHOP_CACHE_KEY, JSON.stringify(arr)); } catch (e) {}
+    renderShopSubUI();
+  }
+
+  function hookLiveSync() {
+    const origSync = window.p1SyncLiveCatalog;
+    window.p1SyncLiveCatalog = function (data) {
+      if (data && Array.isArray(data.services)) {
+        ingestServicesArray(data.services);
+      }
+      if (typeof origSync === 'function') {
+        return origSync.apply(this, arguments);
+      }
+    };
+
+    if (typeof window.fetch === 'function' && !window.__p1ShopFetchWrapped) {
+      window.__p1ShopFetchWrapped = true;
+      const origFetch = window.fetch;
+      window.fetch = function (input, init) {
+        const p = origFetch.apply(this, arguments);
+        try {
+          const url = typeof input === 'string' ? input : (input && input.url) || '';
+          if (url.includes('script.google.com') && (!init || !init.method || String(init.method).toUpperCase() === 'GET')) {
+            p.then(resp => {
+              if (!resp || !resp.ok) return;
+              resp.clone().json().then(json => {
+                if (json && Array.isArray(json.services)) ingestServicesArray(json.services);
+              }).catch(() => {});
+            }).catch(() => {});
+          }
+        } catch (e) {}
+        return p;
+      };
+    }
+  }
+
+  function findNativeDirList(anchorEl) {
+    const known = document.querySelector('#dirList, #directoryList, #dirCards, .dir-list');
+    if (known) return known;
+    const sec = anchorEl && anchorEl.closest('section, .screen, .view, main');
+    if (!sec) return null;
+    const candidates = sec.querySelectorAll('[id*="dir" i][id*="list" i], [class*="dir" i][class*="list" i]');
+    return candidates.length ? candidates[0] : null;
+  }
+
+  function ensureDomContainers() {
+    const dfSh = document.getElementById('dfSh') || document.querySelector('[data-action="dir-filter"][data-filter="shops"]');
+    if (!dfSh || !dfSh.parentElement) return null;
+
+    let wrap = document.getElementById('p1ShopSubWrap');
+    let panel = document.getElementById('p1ShopSubPanel');
+
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'p1ShopSubWrap';
+      wrap.className = 'p1-shop-subwrap';
+
+      panel = document.createElement('div');
+      panel.id = 'p1ShopSubPanel';
+      panel.className = 'p1-shop-panel';
+
+      let insertAfter = dfSh.parentElement;
+      if (insertAfter.nextElementSibling && insertAfter.nextElementSibling.querySelector && insertAfter.nextElementSibling.querySelector('[data-action="blood-filter"]')) {
+        insertAfter = insertAfter.nextElementSibling;
+      }
+      insertAfter.insertAdjacentElement('afterend', wrap);
+      wrap.insertAdjacentElement('afterend', panel);
+    }
+
+    return { dfSh, wrap, panel };
+  }
+
+  function openSuggestShop(subCatObj) {
+    const addBtn = document.querySelector('[data-action="open-add-contact"], #addContactBtn, [data-action="open-report"]');
+    if (addBtn) {
+      addBtn.click();
+      setTimeout(() => {
+        const catSel = document.getElementById('contactCat');
+        if (catSel) catSel.value = 'shops';
+        const noteEl = document.querySelector('#contactInfo, #reportReason, textarea');
+        if (noteEl && subCatObj && !noteEl.value) {
+          noteEl.value = (getLang() === 'ta' ? subCatObj.ta : subCatObj.en) + ' — ';
+        }
+      }, 120);
+      return;
+    }
+    const label = subCatObj ? `${subCatObj.ta} (${subCatObj.en})` : 'Shop';
+    const msg = encodeURIComponent(`பள்ளப்பட்டி ஒன் ஆப்பில் புதிய கடை சேர்க்க:\nவகை: ${label}\nகடை பெயர்:\nபகுதி:\nதொலைபேசி எண்:`);
+    window.open('https://wa.me/?text=' + msg, '_blank');
+  }
+
+  function renderShopSubUI() {
+    const refs = ensureDomContainers();
+    if (!refs) return;
+    const { dfSh, wrap, panel } = refs;
+    const lang = getLang();
+
+    if (!isShopsViewActive) {
+      wrap.classList.remove('show');
+      panel.classList.remove('show');
+      if (hiddenNativeListEl) {
+        hiddenNativeListEl.style.display = '';
+        hiddenNativeListEl = null;
+      }
+      return;
+    }
+
+    wrap.classList.add('show');
+
+    const totalTypes = SHOP_SUBCATS.length - 1;
+    const titleTxt = lang === 'ta'
+      ? `🛍️ கடை வகைகள் (${totalTypes} பிரிவுகள்)`
+      : `🛍️ Shop Categories (${totalTypes} Types)`;
+    const chipsHtml = SHOP_SUBCATS.map(sc => {
+      const cnt = countForKey(sc.key);
+      const isAct = activeSubKey === sc.key;
+      const lbl = lang === 'ta' ? sc.ta : sc.en;
+      return `<button type="button" class="p1-shop-chip${isAct ? ' active' : ''}" data-shop-sub="${sc.key}">
+        <span>${sc.ico}</span><span>${esc(lbl)}</span>${cnt > 0 ? `<span class="p1-shop-cnt">${cnt}</span>` : ''}
+      </button>`;
+    }).join('');
+
+    wrap.innerHTML = `<div class="p1-shop-subhdr"><span>${titleTxt}</span></div><div class="p1-shop-subscroll">${chipsHtml}</div>`;
+
+    wrap.querySelectorAll('.p1-shop-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeSubKey = btn.getAttribute('data-shop-sub') || 'all';
+        renderShopSubUI();
+      });
+    });
+
+    const nativeList = findNativeDirList(dfSh);
+    if (activeSubKey === 'all') {
+      if (hiddenNativeListEl) {
+        hiddenNativeListEl.style.display = '';
+        hiddenNativeListEl = null;
+      }
+    } else if (nativeList) {
+      nativeList.style.display = 'none';
+      hiddenNativeListEl = nativeList;
+    }
+
+    const items = getShopItemsForKey(activeSubKey);
+    const activeObj = SHOP_SUBCATS.find(x => x.key === activeSubKey) || SHOP_SUBCATS[0];
+
+    if (activeSubKey === 'all' && !items.length) {
+      panel.classList.remove('show');
+      panel.innerHTML = '';
+      return;
+    }
+
+    panel.classList.add('show');
+
+    if (!items.length) {
+      const catLabel = lang === 'ta' ? activeObj.ta : activeObj.en;
+      panel.innerHTML = `
+        <div class="p1-shop-empty">
+          <div style="font-size:26px;margin-bottom:4px;">${activeObj.ico}</div>
+          <div style="font-weight:800;margin-bottom:3px;">${esc(catLabel)}</div>
+          <div>${lang === 'ta'
+            ? 'இந்தப் பிரிவில் இன்னும் கடைகள் சேர்க்கப்படவில்லை. உங்கள் கடையைச் சேர்க்க கீழே தட்டவும்.'
+            : 'No shops added in this category yet. Tap below to suggest a shop.'}</div>
+          <button type="button" class="p1-shop-suggest-btn" id="p1ShopSuggestBtn">
+            ${lang === 'ta' ? '➕ இந்தப் பிரிவில் கடை சேர்' : '➕ Add Shop to This Category'}
+          </button>
+        </div>`;
+      const sBtn = document.getElementById('p1ShopSuggestBtn');
+      if (sBtn) sBtn.addEventListener('click', () => openSuggestShop(activeObj));
+      return;
+    }
+
+    panel.innerHTML = items.map(s => {
+      const catObj = SHOP_SUBCATS.find(x => x.key === s._subKey) || activeObj;
+      const name = lang === 'ta' ? (s.nameTa || s.nameEn || 'கடை') : (s.nameEn || s.nameTa || 'Shop');
+      const info = lang === 'ta' ? (s.infoTa || s.infoEn || '') : (s.infoEn || s.infoTa || '');
+      const area = s.area || (lang === 'ta' ? 'பள்ளப்பட்டி' : 'Pallapatti');
+      const phoneClean = String(s.phone || '').replace(/[^\d+]/g, '');
+      const mapHref = (s.mapUrl && String(s.mapUrl).startsWith('http'))
+        ? s.mapUrl
+        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((s.nameEn || s.nameTa || '') + ', Pallapatti, Tamil Nadu')}`;
+      const shareTxt = encodeURIComponent(`${name}\n${area}${s.phone ? '\n📞 ' + s.phone : ''}\n${mapHref}`);
+
+      return `
+        <div class="p1-shop-card">
+          <div class="p1-shop-card-top">
+            <div class="p1-shop-name">${esc(name)}</div>
+            <span class="p1-shop-badge">${catObj.ico} ${esc(lang === 'ta' ? catObj.ta : catObj.en)}</span>
+          </div>
+          <div class="p1-shop-meta">
+            📍 ${esc(area)}${info ? ' • ' + esc(info) : ''}${s.phone ? '<br/>📞 ' + esc(s.phone) : ''}
+          </div>
+          <div class="p1-shop-acts">
+            ${phoneClean.length >= 6 ? `<a class="p1-shop-btn p1-shop-btn-call" href="tel:${esc(phoneClean)}">📞 ${lang === 'ta' ? 'அழை' : 'Call'}</a>` : ''}
+            <a class="p1-shop-btn p1-shop-btn-map" href="${esc(mapHref)}" target="_blank" rel="noopener">🧭 ${lang === 'ta' ? 'வழி' : 'Map'}</a>
+            <a class="p1-shop-btn p1-shop-btn-wa" href="https://wa.me/?text=${shareTxt}" target="_blank" rel="noopener">📤 ${lang === 'ta' ? 'பகிர்' : 'Share'}</a>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function syncShopsActiveState() {
+    const dfSh = document.getElementById('dfSh') || document.querySelector('[data-action="dir-filter"][data-filter="shops"]');
+    if (!dfSh) return;
+    const nowActive = dfSh.classList.contains('active') || dfSh.classList.contains('is-active') || dfSh.getAttribute('aria-pressed') === 'true';
+    if (nowActive !== isShopsViewActive) {
+      isShopsViewActive = nowActive;
+      if (!nowActive) activeSubKey = 'all';
+      renderShopSubUI();
+    }
+  }
+
+  function bindObservers() {
+    document.addEventListener('click', (e) => {
+      const t = e.target && e.target.closest ? e.target.closest('[data-tile], [data-action="dir-filter"], #langBtn, [data-action="toggle-lang"]') : null;
+      if (!t) return;
+      if (t.getAttribute('data-tile') === 'shops' || t.getAttribute('data-filter') === 'shops') {
+        isShopsViewActive = true;
+        setTimeout(renderShopSubUI, 40);
+      } else if (t.hasAttribute('data-filter') && t.getAttribute('data-filter') !== 'shops') {
+        isShopsViewActive = false;
+        activeSubKey = 'all';
+        renderShopSubUI();
+      } else {
+        setTimeout(() => { syncShopsActiveState(); renderShopSubUI(); }, 80);
+      }
+    }, true);
+
+    const dfSh = document.getElementById('dfSh') || document.querySelector('[data-action="dir-filter"][data-filter="shops"]');
+    if (dfSh && typeof MutationObserver !== 'undefined') {
+      const obs = new MutationObserver(() => syncShopsActiveState());
+      obs.observe(dfSh, { attributes: true, attributeFilter: ['class', 'aria-pressed'] });
+    }
+  }
+
+  function boot() {
+    loadCachedServices();
+    hookLiveSync();
+    bindObservers();
+    syncShopsActiveState();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+/* P1_13_SHOP_SUBCATS_JS_END */
