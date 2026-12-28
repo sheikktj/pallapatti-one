@@ -2127,6 +2127,9 @@
   let subAdminsList = [];
   let savedOptSnapshots = { sCategory: null, svcFilterCat: null };
   let revealPinIds = new Set();
+  let capturedApiUrl = '';
+  let capturedPin = '';
+  let rawFetch = window.fetch ? window.fetch.bind(window) : null;
 
   function byId(id) { return document.getElementById(id); }
 
@@ -2143,6 +2146,79 @@
       window.showToast(msg, type || 'ok');
     } else {
       alert(msg);
+    }
+  }
+
+  function resolveApiCredentials() {
+    let url = capturedApiUrl;
+    let pin = capturedPin;
+
+    // 1. Check login form inputs if present in DOM
+    if (!url) {
+      const inputs = document.querySelectorAll('input');
+      for (let i = 0; i < inputs.length; i++) {
+        const v = String(inputs[i].value || '').trim();
+        if (v.includes('script.google.com/macros/')) {
+          url = v.split('?')[0];
+          break;
+        }
+      }
+    }
+    if (!pin) {
+      const pinInputs = document.querySelectorAll('input[type="password"], input[id*="pin" i]');
+      for (let i = 0; i < pinInputs.length; i++) {
+        const id = String(pinInputs[i].id || '');
+        if (id === 'setSubPin' || id === 'p1SaPin' || id.toLowerCase().includes('new')) continue;
+        const v = String(pinInputs[i].value || '').trim();
+        if (v.length >= 4) {
+          pin = v;
+          break;
+        }
+      }
+    }
+
+    // 2. Fallback to localStorage / sessionStorage
+    [window.localStorage, window.sessionStorage].forEach(store => {
+      if (!store) return;
+      try {
+        for (let i = 0; i < store.length; i++) {
+          const k = store.key(i) || '';
+          const v = String(store.getItem(k) || '').trim();
+          if (!url && v.includes('script.google.com/macros/')) {
+            url = v.split('?')[0];
+          }
+          if (!pin && /pin/i.test(k) && !/sub/i.test(k) && v.length >= 4 && v.length <= 24) {
+            pin = v;
+          }
+        }
+      } catch (e) {}
+    });
+
+    if (url) capturedApiUrl = url;
+    if (pin) capturedPin = pin;
+    return { url, pin };
+  }
+
+  async function callSubAdminApi(payload) {
+    if (typeof window.apiPost === 'function') {
+      return await window.apiPost(payload);
+    }
+    const creds = resolveApiCredentials();
+    if (!creds.url || !creds.pin) {
+      return { ok: false, error: 'Login session missing — ஒருமுறை Logout செய்து மீண்டும் உள்நுழையவும்' };
+    }
+    const fn = rawFetch || window.fetch.bind(window);
+    const body = Object.assign({ pin: creds.pin }, payload);
+    const resp = await fn(creds.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    });
+    const txt = await resp.text();
+    try {
+      return JSON.parse(txt);
+    } catch (e) {
+      return { ok: false, error: 'Invalid server response' };
     }
   }
 
@@ -2185,7 +2261,6 @@
           })
         : snap;
 
-      // Only rewrite if option set changed
       const curKeys = Array.from(sel.options).map(o => o.value).join('|');
       const nextKeys = targetOpts.map(o => o.value).join('|');
       if (curKeys !== nextKeys && targetOpts.length) {
@@ -2202,10 +2277,8 @@
 
   function scopeServicesListForSub(isSub) {
     const list = byId('servicesList');
-    if (!list) return;
-    if (!isSub) return;
+    if (!list || !isSub) return;
 
-    // Hide Delete buttons by text/icon as well as CSS classes
     list.querySelectorAll('button').forEach(btn => {
       const txt = (btn.textContent || '').toLowerCase();
       if (txt.includes('🗑') || txt.includes('delete') || txt.includes('நீக்கு') || txt.includes('remove')) {
@@ -2213,7 +2286,6 @@
       }
     });
 
-    // Hide non-shop/non-masjid items from Sub-Admin view
     const allowedLabels = ['கடை', 'shop', 'பள்ளிவாசல்', 'masjid', 'சலூன்', 'salon', 'டீக்கடை', 'tea', 'வடை', 'vadai', 'பழம்', 'fruit', 'உணவகம்', 'hotel', 'பைக்', 'bike', 'மீன்', 'fish', 'பர்னிச்சர்', 'furniture', 'பால்', 'milk', 'செப்பல்', 'footwear', 'காய்கறி', 'veg', 'இனிப்பகம்', 'sweet', 'கறி', 'meat', 'தொப்பி', 'cap', 'அத்தர்', 'attar', 'மொபைல்', 'mobile', 'டைலர்', 'tailor', 'ரிப்பேர்', 'repair', 'எலக்ட்ரி', 'electric'];
     Array.from(list.children).forEach(card => {
       const badge = card.querySelector('.badge, .b-cat, [class*="cat"]');
@@ -2230,14 +2302,12 @@
     const isSub = (role === 'sub');
     document.body.classList.toggle('p1-role-sub', isSub);
 
-    // Update role badge with individual Sub-Admin name if present
     const badge = byId('roleBadge');
     if (badge && isSub && currentSubName) {
       const desired = `📝 Sub-Admin (${currentSubName})`;
       if (badge.textContent !== desired) badge.textContent = desired;
     }
 
-    // Ensure Services tab & bottom nav button stay visible for Sub-Admin
     const tabSvc = byId('tab-services');
     const navSvc = document.querySelector('.bnav-btn[data-tab="services"]');
     if (tabSvc) tabSvc.classList.remove('super-only');
@@ -2246,7 +2316,6 @@
       navSvc.classList.remove('hidden');
     }
 
-    // Show Sub-Admin permission banner inside Services tab
     const banner = byId('p1SubPermBanner');
     if (banner) banner.classList.toggle('show', isSub);
 
@@ -2295,16 +2364,15 @@
         const id = btn.getAttribute('data-sa-del');
         const nm = btn.getAttribute('data-sa-name') || 'Sub-Admin';
         if (!confirm(`"${nm}" Sub-Admin அணுகலை நீக்கவா?`)) return;
-        if (typeof window.apiPost !== 'function') return toast('❌ API not ready', 'err');
         btn.disabled = true;
         try {
-          const res = await window.apiPost({ action: 'delete_sub_admin', id: id });
+          const res = await callSubAdminApi({ action: 'delete_sub_admin', id: id });
           if (res && res.ok) {
             subAdminsList = Array.isArray(res.sub_admins) ? res.sub_admins : subAdminsList.filter(x => x.id !== id);
             renderSubAdminsManager();
             toast(`✅ ${nm} நீக்கப்பட்டார்`, 'ok');
           } else {
-            toast('❌ ' + ((res && res.error) || 'Failed — Code.gs-ஐ Re-deploy செய்யவும்'), 'err');
+            toast('❌ ' + ((res && res.error) || 'Failed'), 'err');
           }
         } catch (e) {
           toast('❌ Error: ' + e.message, 'err');
@@ -2316,9 +2384,8 @@
 
   async function refreshSubAdminsFromServer() {
     if (detectRoleFromDom() !== 'super') return;
-    if (typeof window.apiPost !== 'function') return;
     try {
-      const res = await window.apiPost({ action: 'list_sub_admins' });
+      const res = await callSubAdminApi({ action: 'list_sub_admins' });
       if (res && res.ok && Array.isArray(res.sub_admins)) {
         subAdminsList = res.sub_admins;
         renderSubAdminsManager();
@@ -2327,7 +2394,6 @@
   }
 
   function mountUI() {
-    // 1. Permission notice banner inside Services tab
     const headingEl = byId('svcFormHeading');
     if (headingEl && !byId('p1SubPermBanner')) {
       const b = document.createElement('div');
@@ -2337,7 +2403,6 @@
       headingEl.insertAdjacentElement('beforebegin', b);
     }
 
-    // 2. Unlimited Sub-Admins Manager Card inside Settings (Super Admin only)
     const saveSetBtn = byId('saveSettingsBtn');
     if (saveSetBtn && !byId('p1SubAdminsCard')) {
       const card = document.createElement('div');
@@ -2363,11 +2428,10 @@
         const pin  = (pinEl.value || '').trim();
         if (!name) return toast('⚠️ Sub-Admin பெயரை உள்ளிடவும்', 'err');
         if (!/^\d{4,12}$/.test(pin)) return toast('⚠️ 4 முதல் 12 இலக்க எண் PIN உள்ளிடவும்', 'err');
-        if (typeof window.apiPost !== 'function') return toast('❌ API not ready', 'err');
 
         btn.disabled = true;
         try {
-          const res = await window.apiPost({ action: 'add_sub_admin', name: name, sub_pin: pin });
+          const res = await callSubAdminApi({ action: 'add_sub_admin', name: name, sub_pin: pin });
           if (res && res.ok) {
             subAdminsList = Array.isArray(res.sub_admins) ? res.sub_admins : subAdminsList;
             nameEl.value = '';
@@ -2375,7 +2439,7 @@
             renderSubAdminsManager();
             toast(`✅ ${name} Sub-Admin ஆக சேர்க்கப்பட்டார்`, 'ok');
           } else {
-            toast('❌ ' + ((res && res.error) || 'Code.gs-ஐ Google Apps Script-இல் Re-deploy செய்யவும்'), 'err');
+            toast('❌ ' + ((res && res.error) || 'Failed'), 'err');
           }
         } catch (e) {
           toast('❌ Error: ' + e.message, 'err');
@@ -2391,7 +2455,23 @@
     if (typeof window.fetch !== 'function' || window.__p1SubAdminFetchWrapped) return;
     window.__p1SubAdminFetchWrapped = true;
     const origFetch = window.fetch;
+    rawFetch = origFetch.bind(window);
     window.fetch = function (input, init) {
+      try {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        if (url.includes('script.google.com/macros/')) {
+          capturedApiUrl = url.split('?')[0];
+          const pm = url.match(/[?&]pin=([^&]+)/i);
+          if (pm && pm[1]) capturedPin = decodeURIComponent(pm[1]);
+          if (init && typeof init.body === 'string') {
+            try {
+              const parsed = JSON.parse(init.body);
+              if (parsed && parsed.pin) capturedPin = String(parsed.pin);
+            } catch (e) {}
+          }
+        }
+      } catch (e) {}
+
       const p = origFetch.apply(this, arguments);
       try {
         const url = typeof input === 'string' ? input : (input && input.url) || '';
