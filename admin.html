@@ -1543,5 +1543,405 @@
   }
 })();
 </script>
+<!-- P1_MASJID_ADMIN_START -->
+<style id="p1MasjidAdminCss">
+  .p1-masjid-quickbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 8px 0 10px;
+    padding: 9px 11px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(14,165,233,0.10));
+    border: 1px solid rgba(16,185,129,0.28);
+  }
+  .p1-masjid-qbtn {
+    border: none;
+    border-radius: 10px;
+    padding: 7px 11px;
+    background: linear-gradient(135deg, #059669, #0d9488);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .p1-masjid-box {
+    display: none;
+    margin: 10px 0 12px;
+    padding: 12px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(240,253,244,0.96), rgba(236,253,245,0.96));
+    border: 1.5px solid rgba(16,185,129,0.35);
+    box-shadow: 0 6px 16px rgba(15,23,42,0.06);
+  }
+  body.dark .p1-masjid-box,
+  [data-theme="dark"] .p1-masjid-box {
+    background: linear-gradient(145deg, rgba(6,78,59,0.45), rgba(15,23,42,0.9));
+    border-color: rgba(52,211,153,0.35);
+    color: #ecfdf5;
+  }
+  .p1-masjid-box.show { display: block; }
+  .p1-masjid-box-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #065f46;
+    margin-bottom: 8px;
+  }
+  body.dark .p1-masjid-box-title,
+  [data-theme="dark"] .p1-masjid-box-title { color: #6ee7b7; }
+  .p1-masjid-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .p1-mp-chip {
+    border: 1px solid rgba(5,150,105,0.32);
+    background: #ffffff;
+    color: #065f46;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  body.dark .p1-mp-chip,
+  [data-theme="dark"] .p1-mp-chip {
+    background: #1e293b;
+    color: #6ee7b7;
+  }
+  .p1-mp-chip.active {
+    background: #059669;
+    color: #ffffff;
+    border-color: transparent;
+  }
+  .p1-masjid-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .p1-masjid-subsec {
+    margin: 11px 0 7px;
+    padding-top: 9px;
+    border-top: 1px dashed rgba(5,150,105,0.3);
+    font-size: 12px;
+    font-weight: 800;
+    color: #b45309;
+  }
+  body.dark .p1-masjid-subsec,
+  [data-theme="dark"] .p1-masjid-subsec { color: #fcd34d; }
+  .p1-mf label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #0f766e;
+    margin-bottom: 3px;
+  }
+  body.dark .p1-mf label,
+  [data-theme="dark"] .p1-mf label { color: #a7f3d0; }
+  .p1-mf input {
+    width: 100%;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    padding: 0 9px;
+    font-size: 13px;
+    font-weight: 700;
+    background: #ffffff;
+    color: #0f172a;
+    box-sizing: border-box;
+  }
+  .p1-mf-full { grid-column: 1 / -1; }
+  .p1-masjid-hint {
+    margin-top: 8px;
+    font-size: 11px;
+    color: #475569;
+    line-height: 1.35;
+  }
+  body.dark .p1-masjid-hint,
+  [data-theme="dark"] .p1-masjid-hint { color: #cbd5e1; }
+</style>
+<script id="p1MasjidAdminJs">
+(function initP1MasjidAdminEditor() {
+  if (window.__p1MasjidAdminLoaded) return;
+  window.__p1MasjidAdminLoaded = true;
+
+  const BUILTIN_PRESETS = [
+    {
+      ref: 'm-periya',
+      label: '✏️ பெரிய பள்ளிவாசல்',
+      nameTa: 'பள்ளப்பட்டி பெரிய பள்ளிவாசல்',
+      nameEn: 'Pallapatti Periya Pallivasal',
+      area: 'Main Bazaar, 639205',
+      fajr: '05:45 AM', dhuhr: '01:00 PM', asr: '04:30 PM',
+      maghrib: '06:05 PM', isha: '08:00 PM', jummah: '01:15 PM',
+      qadr: '', ramadan: '', bakrid: ''
+    },
+    {
+      ref: 'm-bazaar',
+      label: '✏️ கடைவீதி ஜும்ஆ பள்ளி',
+      nameTa: 'கடைவீதி ஜும்ஆ பள்ளிவாசல்',
+      nameEn: 'Bazaar Street Jummah Masjid',
+      area: 'Bazaar Street, Pallapatti',
+      fajr: '05:50 AM', dhuhr: '01:15 PM', asr: '04:35 PM',
+      maghrib: '06:05 PM', isha: '08:15 PM', jummah: '01:30 PM',
+      qadr: '', ramadan: '', bakrid: ''
+    },
+    {
+      ref: 'm-new',
+      label: '✏️ புது பள்ளிவாசல்',
+      nameTa: 'புது பள்ளிவாசல் (New Masjid)',
+      nameEn: 'New Town Masjid',
+      area: 'Near Bus Stand, 639205',
+      fajr: '05:45 AM', dhuhr: '01:00 PM', asr: '04:30 PM',
+      maghrib: '06:05 PM', isha: '08:00 PM', jummah: '01:15 PM',
+      qadr: '', ramadan: '', bakrid: ''
+    }
+  ];
+
+  let activeRefId = '';
+  let lastWrittenInfo = null;
+  let lastSeenCat = '';
+
+  function byId(id) { return document.getElementById(id); }
+
+  function parseTimeVal(txt, keys, fallback) {
+    const s = String(txt || '');
+    for (let i = 0; i < keys.length; i++) {
+      const m = s.match(new RegExp(keys[i] + '\\s*[:=-]?\\s*([0-9]{1,2}:[0-9]{2}(?:\\s*[AaPp][Mm])?)', 'i'));
+      if (m && m[1]) return m[1].trim().toUpperCase();
+    }
+    return fallback;
+  }
+
+  function parseSpecialVal(txt, keys) {
+    const s = String(txt || '');
+    for (let i = 0; i < keys.length; i++) {
+      const m = s.match(new RegExp(keys[i] + '\\s*[:=-]\\s*([^|\\n]+)', 'i'));
+      if (m && m[1] && m[1].trim()) return m[1].trim();
+    }
+    return '';
+  }
+
+  function buildInfoString() {
+    const fajr    = (byId('p1mFajr').value || '').trim()    || '05:45 AM';
+    const dhuhr   = (byId('p1mDhuhr').value || '').trim()   || '01:00 PM';
+    const asr     = (byId('p1mAsr').value || '').trim()     || '04:30 PM';
+    const maghrib = (byId('p1mMaghrib').value || '').trim() || '06:05 PM';
+    const isha    = (byId('p1mIsha').value || '').trim()    || '08:00 PM';
+    const jummah  = (byId('p1mJummah').value || '').trim()  || '01:15 PM';
+    const qadr    = (byId('p1mQadr').value || '').trim().replace(/\|/g, '/');
+    const ramadan = (byId('p1mRamadan').value || '').trim().replace(/\|/g, '/');
+    const bakrid  = (byId('p1mBakrid').value || '').trim().replace(/\|/g, '/');
+
+    let out = `Fajr: ${fajr} | Dhuhr: ${dhuhr} | Asr: ${asr} | Maghrib: ${maghrib} | Isha: ${isha} | Jummah: ${jummah}`;
+    if (qadr)    out += ` | Qadr: ${qadr}`;
+    if (ramadan) out += ` | Ramadan: ${ramadan}`;
+    if (bakrid)  out += ` | Bakrid: ${bakrid}`;
+    if (activeRefId) out += ` | Ref: ${activeRefId}`;
+    return out;
+  }
+
+  function writeToServiceInfo() {
+    const catEl = byId('sCategory');
+    const infoEl = byId('sInfoTa');
+    if (!catEl || !infoEl) return;
+    if (String(catEl.value || '').toLowerCase() !== 'masjids') return;
+    const formatted = buildInfoString();
+    infoEl.value = formatted;
+    lastWrittenInfo = formatted;
+  }
+
+  function loadFromServiceInfo() {
+    const infoEl = byId('sInfoTa');
+    if (!infoEl) return;
+    const txt = String(infoEl.value || '');
+    const refM = txt.match(/Ref\s*:\s*([a-zA-Z0-9_-]+)/i);
+    activeRefId = refM ? refM[1].trim() : '';
+
+    byId('p1mFajr').value    = parseTimeVal(txt, ['fajr', 'பஜ்ர்'], '05:45 AM');
+    byId('p1mDhuhr').value   = parseTimeVal(txt, ['dhuhr', 'zuhr', 'லுஹர்'], '01:00 PM');
+    byId('p1mAsr').value     = parseTimeVal(txt, ['asr', 'அஸர்'], '04:30 PM');
+    byId('p1mMaghrib').value = parseTimeVal(txt, ['maghrib', 'மக்ரிப்'], '06:05 PM');
+    byId('p1mIsha').value    = parseTimeVal(txt, ['isha', 'இஷா'], '08:00 PM');
+    byId('p1mJummah').value  = parseTimeVal(txt, ['jummah', 'jumma', 'ஜும்ஆ'], '01:15 PM');
+    byId('p1mQadr').value    = parseSpecialVal(txt, ['qadr', 'laylatul qadr', 'லைலத்துல் கதர்']);
+    byId('p1mRamadan').value = parseSpecialVal(txt, ['ramadan', 'ramzan', 'ரமலான்']);
+    byId('p1mBakrid').value  = parseSpecialVal(txt, ['bakrid', 'bakreed', 'பக்ரீத்']);
+    lastWrittenInfo = txt;
+    updatePresetChipHighlight();
+  }
+
+  function updatePresetChipHighlight() {
+    document.querySelectorAll('.p1-mp-chip').forEach(ch => {
+      ch.classList.toggle('active', ch.getAttribute('data-ref') === activeRefId);
+    });
+  }
+
+  function applyPreset(preset) {
+    const catEl = byId('sCategory');
+    if (catEl) {
+      catEl.value = 'masjids';
+      catEl.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    if (!preset) {
+      activeRefId = '';
+      if (byId('sNameTa')) byId('sNameTa').value = '';
+      if (byId('sNameEn')) byId('sNameEn').value = '';
+      if (byId('sArea'))   byId('sArea').value = 'Pallapatti, 639205';
+      byId('p1mFajr').value    = '05:45 AM';
+      byId('p1mDhuhr').value   = '01:00 PM';
+      byId('p1mAsr').value     = '04:30 PM';
+      byId('p1mMaghrib').value = '06:05 PM';
+      byId('p1mIsha').value    = '08:00 PM';
+      byId('p1mJummah').value  = '01:15 PM';
+      byId('p1mQadr').value    = '';
+      byId('p1mRamadan').value = '';
+      byId('p1mBakrid').value  = '';
+    } else {
+      activeRefId = preset.ref;
+      if (byId('sNameTa')) byId('sNameTa').value = preset.nameTa;
+      if (byId('sNameEn')) byId('sNameEn').value = preset.nameEn;
+      if (byId('sArea'))   byId('sArea').value = preset.area;
+      byId('p1mFajr').value    = preset.fajr;
+      byId('p1mDhuhr').value   = preset.dhuhr;
+      byId('p1mAsr').value     = preset.asr;
+      byId('p1mMaghrib').value = preset.maghrib;
+      byId('p1mIsha').value    = preset.isha;
+      byId('p1mJummah').value  = preset.jummah;
+      byId('p1mQadr').value    = preset.qadr || '';
+      byId('p1mRamadan').value = preset.ramadan || '';
+      byId('p1mBakrid').value  = preset.bakrid || '';
+    }
+    updatePresetChipHighlight();
+    writeToServiceInfo();
+  }
+
+  function syncVisibility() {
+    const catEl = byId('sCategory');
+    const box = byId('p1MasjidBox');
+    const infoEl = byId('sInfoTa');
+    if (!catEl || !box) return;
+
+    const curCat = String(catEl.value || '').toLowerCase();
+    const isMasjid = (curCat === 'masjids' || curCat === 'masjid');
+    box.classList.toggle('show', isMasjid);
+
+    if (isMasjid) {
+      if (curCat !== lastSeenCat) {
+        loadFromServiceInfo();
+        writeToServiceInfo();
+      } else if (infoEl && infoEl.value !== lastWrittenInfo) {
+        loadFromServiceInfo();
+      }
+    }
+    lastSeenCat = curCat;
+  }
+
+  function mountEditor() {
+    const catEl = byId('sCategory');
+    const infoEl = byId('sInfoTa');
+    const saveBtn = byId('saveSvcBtn');
+    const headingEl = byId('svcFormHeading');
+    if (!catEl || !infoEl || !saveBtn) return;
+
+    if (headingEl && !byId('p1MasjidQuickBar')) {
+      const qbar = document.createElement('div');
+      qbar.id = 'p1MasjidQuickBar';
+      qbar.className = 'p1-masjid-quickbar';
+      qbar.innerHTML = `
+        <span style="font-size:12px;font-weight:700;">🕌 பள்ளிவாசல் ஜமாஅத் & சிறப்பு நேரங்கள்</span>
+        <button type="button" class="p1-masjid-qbtn" id="p1OpenMasjidModeBtn">✏️ சேர் / திருத்து</button>
+      `;
+      headingEl.insertAdjacentElement('afterend', qbar);
+      byId('p1OpenMasjidModeBtn').addEventListener('click', () => {
+        catEl.value = 'masjids';
+        catEl.dispatchEvent(new Event('change', { bubbles: true }));
+        const filterEl = byId('svcFilterCat');
+        if (filterEl) {
+          filterEl.value = 'masjids';
+          filterEl.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        syncVisibility();
+        const box = byId('p1MasjidBox');
+        if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    if (!byId('p1MasjidBox')) {
+      const box = document.createElement('div');
+      box.id = 'p1MasjidBox';
+      box.className = 'p1-masjid-box';
+      box.innerHTML = `
+        <div class="p1-masjid-box-title">🕌 பள்ளிவாசல் தொழுகை நேரங்கள் (Masjid Jamaat Timings)</div>
+        <div class="p1-masjid-presets">
+          <button type="button" class="p1-mp-chip active" data-ref="">➕ புதிய பள்ளிவாசல்</button>
+          ${BUILTIN_PRESETS.map(p => `<button type="button" class="p1-mp-chip" data-ref="${p.ref}">${p.label}</button>`).join('')}
+        </div>
+        <div class="p1-masjid-grid">
+          <div class="p1-mf"><label>🌅 பஜ்ர் (Fajr)</label><input id="p1mFajr" type="text" value="05:45 AM" /></div>
+          <div class="p1-mf"><label>☀️ லுஹர் (Dhuhr)</label><input id="p1mDhuhr" type="text" value="01:00 PM" /></div>
+          <div class="p1-mf"><label>🌤️ அஸர் (Asr)</label><input id="p1mAsr" type="text" value="04:30 PM" /></div>
+          <div class="p1-mf"><label>🌇 மக்ரிப் (Maghrib)</label><input id="p1mMaghrib" type="text" value="06:05 PM" /></div>
+          <div class="p1-mf"><label>🌙 இஷா (Isha)</label><input id="p1mIsha" type="text" value="08:00 PM" /></div>
+          <div class="p1-mf"><label>🕌 ஜும்ஆ (Jummah)</label><input id="p1mJummah" type="text" value="01:15 PM" /></div>
+        </div>
+        <div class="p1-masjid-subsec">✨ சிறப்புத் தொழுகை நேரங்கள் (விருப்பம் — நிரப்பினால் User App-இல் காட்டும்)</div>
+        <div class="p1-masjid-grid">
+          <div class="p1-mf p1-mf-full"><label>✨ லைலத்துல் கதர் (Laylatul Qadr)</label><input id="p1mQadr" type="text" placeholder="எ.கா: 11:30 PM / 02:00 AM" /></div>
+          <div class="p1-mf"><label>🌙 ரமலான் (Ramadan)</label><input id="p1mRamadan" type="text" placeholder="எ.கா: 07:30 AM" /></div>
+          <div class="p1-mf"><label>🕋 பக்ரீத் (Bakrid)</label><input id="p1mBakrid" type="text" placeholder="எ.கா: 07:30 AM" /></div>
+        </div>
+        <div class="p1-masjid-hint">
+          ✅ நேரங்களை மாற்றி <b>Save Service</b> தட்டினால் User App-இல் உடனே Live ஆகும். லைலத்துல் கதர் / ரமலான் / பக்ரீத் நேரங்களைக் காலியாக விட்டால் அவை மறைந்திருக்கும்.
+        </div>
+      `;
+      saveBtn.insertAdjacentElement('beforebegin', box);
+
+      box.querySelectorAll('.p1-mp-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const ref = chip.getAttribute('data-ref') || '';
+          const found = BUILTIN_PRESETS.find(x => x.ref === ref) || null;
+          applyPreset(found);
+        });
+      });
+
+      ['p1mFajr', 'p1mDhuhr', 'p1mAsr', 'p1mMaghrib', 'p1mIsha', 'p1mJummah', 'p1mQadr', 'p1mRamadan', 'p1mBakrid'].forEach(id => {
+        const el = byId(id);
+        if (el) {
+          el.addEventListener('input', writeToServiceInfo);
+          el.addEventListener('change', writeToServiceInfo);
+        }
+      });
+    }
+
+    saveBtn.addEventListener('click', () => {
+      writeToServiceInfo();
+    }, true);
+
+    catEl.addEventListener('change', syncVisibility);
+
+    const svcList = byId('servicesList');
+    if (svcList) {
+      svcList.addEventListener('click', () => {
+        setTimeout(syncVisibility, 60);
+        setTimeout(syncVisibility, 220);
+      });
+    }
+
+    setInterval(syncVisibility, 450);
+    syncVisibility();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountEditor);
+  } else {
+    mountEditor();
+  }
+})();
+</script>
+<!-- P1_MASJID_ADMIN_END -->
 </body>
 </html>

@@ -5415,3 +5415,291 @@
   }
 })();
 /* P1_13_SHOP_SUBCATS_JS_END */
+
+/* P1_MASJID_LIVE_SYNC_START */
+(function initP1LiveMasjidSync() {
+  if (window.__p1LiveMasjidSyncLoaded) return;
+  window.__p1LiveMasjidSyncLoaded = true;
+
+  const MASJID_CACHE_KEY = 'p1_live_masjids_v1';
+  const SVC_CACHE_KEYS   = ['p1_live_services_cache_v1', 'p1_shop_subcats_cache_v1'];
+  let syncedMasjidsList  = [];
+
+  function getLang() {
+    try {
+      const l = localStorage.getItem('p1_lang') || localStorage.getItem('lang') || document.documentElement.lang || 'ta';
+      return String(l).toLowerCase().startsWith('en') ? 'en' : 'ta';
+    } catch (e) { return 'ta'; }
+  }
+
+  function esc(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function extractTime(txt, keys, fallback) {
+    const src = String(txt || '');
+    for (let i = 0; i < keys.length; i++) {
+      const rx = new RegExp(keys[i] + '\\s*[:=-]?\\s*([0-9]{1,2}:[0-9]{2}(?:\\s*[AaPp][Mm])?)', 'i');
+      const m = src.match(rx);
+      if (m && m[1]) return m[1].trim().toUpperCase();
+    }
+    return fallback;
+  }
+
+  function extractSpecialField(txt, keys) {
+    const src = String(txt || '');
+    for (let i = 0; i < keys.length; i++) {
+      const rx = new RegExp(keys[i] + '\\s*[:=-]\\s*([^|\\n]+)', 'i');
+      const m = src.match(rx);
+      if (m && m[1] && m[1].trim()) return m[1].trim();
+    }
+    return '';
+  }
+
+  function detectBuiltInMasjidId(svc, infoText) {
+    const refMatch = String(infoText || '').match(/Ref\s*:\s*([a-zA-Z0-9_-]+)/i);
+    if (refMatch && refMatch[1]) return refMatch[1].trim();
+
+    const hay = `${svc.id || ''} ${svc.nameEn || ''} ${svc.nameTa || ''}`.toLowerCase();
+    if (hay.includes('m-periya') || hay.includes('periya pallivasal') || hay.includes('பெரிய பள்ளிவாசல்')) return 'm-periya';
+    if (hay.includes('m-bazaar') || hay.includes('bazaar street jummah') || hay.includes('கடைவீதி ஜும்ஆ')) return 'm-bazaar';
+    if (hay.includes('m-new') || hay.includes('new town masjid') || hay.includes('புது பள்ளிவாசல்')) return 'm-new';
+    return 'live-m-' + String(svc.id || (svc.nameEn || svc.nameTa || 'masjid').toLowerCase().replace(/[^a-z0-9]+/g, '-'));
+  }
+
+  function serviceToMasjid(svc) {
+    if (!svc || typeof svc !== 'object') return null;
+    const cat = String(svc.category || svc.cat || '').trim().toLowerCase();
+    if (cat !== 'masjids' && cat !== 'masjid') return null;
+
+    const info = [svc.infoTa || '', svc.infoEn || '', svc.timings || ''].join(' | ');
+    const id = detectBuiltInMasjidId(svc, info);
+
+    return {
+      id: id,
+      nameTa: svc.nameTa || svc.nameEn || 'பள்ளிவாசல்',
+      nameEn: svc.nameEn || svc.nameTa || 'Masjid',
+      areaTa: svc.areaTa || svc.area || 'பள்ளப்பட்டி',
+      areaEn: svc.areaEn || svc.area || 'Pallapatti',
+      fajr:    svc.fajr    || extractTime(info, ['fajr', 'fajar', 'பஜ்ர்'], '05:45 AM'),
+      dhuhr:   svc.dhuhr   || extractTime(info, ['dhuhr', 'zuhr', 'luhar', 'லுஹர்'], '01:00 PM'),
+      asr:     svc.asr     || extractTime(info, ['asr', 'asar', 'அஸர்'], '04:30 PM'),
+      maghrib: svc.maghrib || extractTime(info, ['maghrib', 'magrib', 'மக்ரிப்'], '06:05 PM'),
+      isha:    svc.isha    || extractTime(info, ['isha', 'esha', 'இஷா'], '08:00 PM'),
+      jummah:  svc.jummah  || extractTime(info, ['jummah', 'jumma', 'juma', 'friday', 'ஜும்ஆ'], '01:15 PM'),
+      qadr:    svc.qadr    || extractSpecialField(info, ['qadr', 'laylatul qadr', 'lailatul qadr', 'லைலத்துல் கதர்']),
+      ramadan: svc.ramadan || extractSpecialField(info, ['ramadan', 'ramzan', 'ரமலான்']),
+      bakrid:  svc.bakrid  || extractSpecialField(info, ['bakrid', 'bakreed', 'eid-ul-adha', 'பக்ரீத்']),
+      phone:   svc.phone   || '',
+      mapUrl:  svc.mapUrl  || ''
+    };
+  }
+
+  function extractMasjidsFromServices(services) {
+    if (!Array.isArray(services)) return [];
+    const byId = new Map();
+    services.forEach(s => {
+      const m = serviceToMasjid(s);
+      if (m) byId.set(m.id, m);
+    });
+    return Array.from(byId.values());
+  }
+
+  function saveMasjidCache(list) {
+    if (!Array.isArray(list)) return;
+    syncedMasjidsList = list;
+    try { localStorage.setItem(MASJID_CACHE_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  function loadMasjidCache() {
+    try {
+      const c = JSON.parse(localStorage.getItem(MASJID_CACHE_KEY) || 'null');
+      if (Array.isArray(c) && c.length) {
+        syncedMasjidsList = c;
+        return c;
+      }
+    } catch (e) {}
+    for (let i = 0; i < SVC_CACHE_KEYS.length; i++) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SVC_CACHE_KEYS[i]) || 'null');
+        const arr = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.services) ? raw.services : null);
+        if (arr && arr.length) {
+          const parsed = extractMasjidsFromServices(arr);
+          if (parsed.length) {
+            syncedMasjidsList = parsed;
+            return parsed;
+          }
+        }
+      } catch (e) {}
+    }
+    return [];
+  }
+
+  function mergeMasjidLists(existingMasjids, fromServices) {
+    const byId = new Map();
+    (Array.isArray(existingMasjids) ? existingMasjids : []).forEach(m => {
+      if (m && m.id) byId.set(m.id, m);
+    });
+    (Array.isArray(fromServices) ? fromServices : []).forEach(m => {
+      if (m && m.id) byId.set(m.id, m);
+    });
+    return Array.from(byId.values());
+  }
+
+  // Inject Laylatul Qadr, Ramadan & Bakrid timings cleanly into each rendered Masjid card
+  function enhanceRenderedMasjidCards() {
+    if (!syncedMasjidsList.length) return;
+    const withSpecial = syncedMasjidsList.filter(m => m && (m.qadr || m.ramadan || m.bakrid));
+    if (!withSpecial.length) return;
+
+    const lang = getLang();
+    // Locate cards that contain Fajr + Jummah prayer grids
+    const allNodes = document.querySelectorAll('div, article, section');
+    for (let i = 0; i < allNodes.length; i++) {
+      const card = allNodes[i];
+      if (!card || card.children.length < 2 || card.children.length > 10) continue;
+      const txt = card.textContent || '';
+      if (txt.length > 900 || txt.length < 30) continue;
+      if (!/Fajr/i.test(txt) || !/Isha/i.test(txt)) continue;
+      // Skip wrapper containers that enclose multiple masjid cards
+      if ((txt.match(/Fajr/gi) || []).length > 1) continue;
+
+      const lowTxt = txt.toLowerCase();
+      const matched = withSpecial.find(m => {
+        const en = String(m.nameEn || '').trim().toLowerCase();
+        const ta = String(m.nameTa || '').trim().toLowerCase();
+        return (en && lowTxt.includes(en)) || (ta && lowTxt.includes(ta));
+      });
+      if (!matched) continue;
+
+      const tiles = [];
+      if (matched.qadr) {
+        tiles.push(`<div class="p1-masjid-sp-tile"><div class="p1-masjid-sp-lbl">✨ ${lang === 'ta' ? 'லைலத்துல் கதர்' : 'Laylatul Qadr'}</div><div class="p1-masjid-sp-val">${esc(matched.qadr)}</div></div>`);
+      }
+      if (matched.ramadan) {
+        tiles.push(`<div class="p1-masjid-sp-tile"><div class="p1-masjid-sp-lbl">🌙 ${lang === 'ta' ? 'ரமலான்' : 'Ramadan'}</div><div class="p1-masjid-sp-val">${esc(matched.ramadan)}</div></div>`);
+      }
+      if (matched.bakrid) {
+        tiles.push(`<div class="p1-masjid-sp-tile"><div class="p1-masjid-sp-lbl">🕋 ${lang === 'ta' ? 'பக்ரீத்' : 'Bakrid'}</div><div class="p1-masjid-sp-val">${esc(matched.bakrid)}</div></div>`);
+      }
+      if (!tiles.length) continue;
+
+      const sig = `${lang}|${matched.qadr}|${matched.ramadan}|${matched.bakrid}`;
+      let wrap = card.querySelector(':scope > .p1-masjid-special-wrap');
+      if (wrap && wrap.getAttribute('data-sig') === sig) continue;
+      if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.className = 'p1-masjid-special-wrap';
+        card.appendChild(wrap);
+      }
+      wrap.setAttribute('data-sig', sig);
+      wrap.innerHTML = tiles.join('');
+    }
+  }
+
+  function scheduleCardEnhance() {
+    setTimeout(enhanceRenderedMasjidCards, 60);
+    setTimeout(enhanceRenderedMasjidCards, 260);
+  }
+
+  function attachSyncHook() {
+    if (typeof window.p1SyncLiveCatalog !== 'function' || window.p1SyncLiveCatalog.__p1MasjidWrapped) {
+      return false;
+    }
+    const origSync = window.p1SyncLiveCatalog;
+    const wrapped = function (data) {
+      if (data && typeof data === 'object') {
+        const fromSvc = Array.isArray(data.services) ? extractMasjidsFromServices(data.services) : [];
+        if (fromSvc.length) {
+          const merged = mergeMasjidLists(data.masjids, fromSvc);
+          saveMasjidCache(merged);
+          const cloned = Object.assign({}, data, { masjids: merged });
+          const res = origSync.call(this, cloned);
+          scheduleCardEnhance();
+          return res;
+        }
+      }
+      const res = origSync.apply(this, arguments);
+      scheduleCardEnhance();
+      return res;
+    };
+    wrapped.__p1MasjidWrapped = true;
+    window.p1SyncLiveCatalog = wrapped;
+    return true;
+  }
+
+  function wrapFetchForMasjids() {
+    if (typeof window.fetch !== 'function' || window.__p1MasjidFetchWrapped) return;
+    window.__p1MasjidFetchWrapped = true;
+    const origFetch = window.fetch;
+    window.fetch = function (input, init) {
+      const p = origFetch.apply(this, arguments);
+      try {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        if (url.includes('script.google.com') && (!init || !init.method || String(init.method).toUpperCase() === 'GET')) {
+          p.then(resp => {
+            if (!resp || !resp.ok) return;
+            resp.clone().json().then(json => {
+              if (json && Array.isArray(json.services)) {
+                const list = extractMasjidsFromServices(json.services);
+                if (list.length) {
+                  saveMasjidCache(list);
+                  if (typeof window.p1SyncLiveCatalog === 'function') {
+                    window.p1SyncLiveCatalog({ masjids: list });
+                  }
+                  scheduleCardEnhance();
+                }
+              }
+            }).catch(() => {});
+          }).catch(() => {});
+        }
+      } catch (e) {}
+      return p;
+    };
+  }
+
+  function hydrateCachedMasjids() {
+    const cached = loadMasjidCache();
+    if (cached.length && typeof window.p1SyncLiveCatalog === 'function') {
+      window.p1SyncLiveCatalog({ masjids: cached });
+      scheduleCardEnhance();
+    }
+  }
+
+  function bindModalObserver() {
+    document.addEventListener('click', () => scheduleCardEnhance(), true);
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      let tm = null;
+      const obs = new MutationObserver(() => {
+        if (tm) return;
+        tm = setTimeout(() => {
+          tm = null;
+          enhanceRenderedMasjidCards();
+        }, 120);
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  function boot() {
+    wrapFetchForMasjids();
+    bindModalObserver();
+    if (!attachSyncHook()) {
+      setTimeout(() => { attachSyncHook(); hydrateCachedMasjids(); }, 300);
+      setTimeout(() => { attachSyncHook(); hydrateCachedMasjids(); }, 1000);
+    } else {
+      hydrateCachedMasjids();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+/* P1_MASJID_LIVE_SYNC_END */
