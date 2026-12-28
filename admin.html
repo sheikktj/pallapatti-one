@@ -426,7 +426,7 @@
   </section>
 
   <!-- TAB 4: SERVICES -->
-  <section id="tab-services" class="tab-pane super-only">
+  <section id="tab-services" class="tab-pane">
     <div class="card">
       <div class="card-head">
         <div class="card-title" id="svcFormHeading" data-ta="🏪 ஊர் சேவை சேர் (21+ பிரிவுகள்)" data-en="🏪 Add Town Service (21+ Categories)">🏪 ஊர் சேவை சேர் (21+ பிரிவுகள்)</div>
@@ -588,7 +588,7 @@
   <button class="bnav-btn active" data-tab="dash"><span class="ico">📊</span><span data-ta="முகப்பு" data-en="Stats">முகப்பு</span></button>
   <button class="bnav-btn" data-tab="notices"><span class="ico">🔴</span><span data-ta="அறிவிப்பு" data-en="Notices">அறிவிப்பு</span></button>
   <button class="bnav-btn super-only" data-tab="reports"><span class="ico">🚩</span><span data-ta="புகார்" data-en="Reports">புகார்</span><span id="repBadgeDot" class="bnav-dot hidden">0</span></button>
-  <button class="bnav-btn super-only" data-tab="services"><span class="ico">🏪</span><span data-ta="சேவைகள்" data-en="Services">சேவைகள்</span></button>
+  <button class="bnav-btn" data-tab="services"><span class="ico">🏪</span><span data-ta="சேவைகள்" data-en="Services">சேவைகள்</span></button>
   <button class="bnav-btn" data-tab="more"><span class="ico">⚙️</span><span data-ta="மேலும்" data-en="More">மேலும்</span></button>
 </nav>
 
@@ -1562,6 +1562,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
     margin: 8px 0 10px;
     padding: 9px 11px;
     border-radius: 14px;
@@ -1581,10 +1583,14 @@
   }
   .p1-masjid-box {
     display: none;
+    width: 100%;
+    flex: 0 0 100%;
+    grid-column: 1 / -1;
+    box-sizing: border-box;
     margin: 10px 0 12px;
-    padding: 12px;
+    padding: 13px;
     border-radius: 16px;
-    background: linear-gradient(145deg, rgba(240,253,244,0.96), rgba(236,253,245,0.96));
+    background: linear-gradient(145deg, rgba(240,253,244,0.97), rgba(236,253,245,0.97));
     border: 1.5px solid rgba(16,185,129,0.35);
     box-shadow: 0 6px 16px rgba(15,23,42,0.06);
   }
@@ -1596,10 +1602,10 @@
   }
   .p1-masjid-box.show { display: block; }
   .p1-masjid-box-title {
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 800;
     color: #065f46;
-    margin-bottom: 8px;
+    margin-bottom: 9px;
   }
   body.dark .p1-masjid-box-title,
   [data-theme="dark"] .p1-masjid-box-title { color: #6ee7b7; }
@@ -1607,14 +1613,14 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-bottom: 10px;
+    margin-bottom: 11px;
   }
   .p1-mp-chip {
     border: 1px solid rgba(5,150,105,0.32);
     background: #ffffff;
     color: #065f46;
     border-radius: 999px;
-    padding: 5px 10px;
+    padding: 6px 11px;
     font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
@@ -1632,33 +1638,41 @@
   .p1-masjid-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 9px;
   }
   .p1-masjid-subsec {
-    margin: 11px 0 7px;
+    margin: 12px 0 8px;
     padding-top: 9px;
-    border-top: 1px dashed rgba(5,150,105,0.3);
+    border-top: 1px dashed rgba(5,150,105,0.32);
     font-size: 12px;
     font-weight: 800;
     color: #b45309;
+    line-height: 1.35;
   }
   body.dark .p1-masjid-subsec,
   [data-theme="dark"] .p1-masjid-subsec { color: #fcd34d; }
+  .p1-mf {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
   .p1-mf label {
     display: block;
     font-size: 11.5px;
     font-weight: 800;
     color: #0f766e;
-    margin-bottom: 3px;
+    margin-bottom: 4px;
+    line-height: 1.25;
   }
   body.dark .p1-mf label,
   [data-theme="dark"] .p1-mf label { color: #a7f3d0; }
   .p1-mf input {
     width: 100%;
-    height: 36px;
+    height: 38px;
     border-radius: 10px;
     border: 1px solid #cbd5e1;
-    padding: 0 9px;
+    padding: 0 10px;
     font-size: 13px;
     font-weight: 700;
     background: #ffffff;
@@ -1667,10 +1681,10 @@
   }
   .p1-mf-full { grid-column: 1 / -1; }
   .p1-masjid-hint {
-    margin-top: 8px;
-    font-size: 11px;
+    margin-top: 9px;
+    font-size: 11.5px;
     color: #475569;
-    line-height: 1.35;
+    line-height: 1.4;
   }
   body.dark .p1-masjid-hint,
   [data-theme="dark"] .p1-masjid-hint { color: #cbd5e1; }
@@ -1852,6 +1866,23 @@
     lastSeenCat = curCat;
   }
 
+  function findFullWidthInsertAnchor(saveBtn) {
+    let node = saveBtn;
+    for (let i = 0; i < 3; i++) {
+      const parent = node && node.parentElement;
+      if (!parent || parent.tagName === 'BODY' || parent.classList.contains('card')) break;
+      const st = window.getComputedStyle(parent);
+      const isHorizFlex = (st.display === 'flex' || st.display === 'inline-flex') && st.flexDirection !== 'column';
+      const isGrid = (st.display === 'grid' || st.display === 'inline-grid');
+      if (isHorizFlex || isGrid) {
+        node = parent;
+      } else {
+        break;
+      }
+    }
+    return node;
+  }
+
   function mountEditor() {
     const catEl = byId('sCategory');
     const infoEl = byId('sInfoTa');
@@ -1902,15 +1933,16 @@
         </div>
         <div class="p1-masjid-subsec">✨ சிறப்புத் தொழுகை நேரங்கள் (விருப்பம் — நிரப்பினால் User App-இல் காட்டும்)</div>
         <div class="p1-masjid-grid">
-          <div class="p1-mf p1-mf-full"><label>✨ லைலத்துல் கதர் (Laylatul Qadr)</label><input id="p1mQadr" type="text" placeholder="எ.கா: 11:30 PM / 02:00 AM" /></div>
-          <div class="p1-mf"><label>🌙 ரமலான் (Ramadan)</label><input id="p1mRamadan" type="text" placeholder="எ.கா: 07:30 AM" /></div>
-          <div class="p1-mf"><label>🕋 பக்ரீத் (Bakrid)</label><input id="p1mBakrid" type="text" placeholder="எ.கா: 07:30 AM" /></div>
+          <div class="p1-mf p1-mf-full"><label>✨ லைலத்துல் கதர் (Laylatul Qadr)</label><input id="p1mQadr" type="text" placeholder="11:30 PM / 02:00 AM" /></div>
+          <div class="p1-mf"><label>🌙 ரமலான் (Ramadan)</label><input id="p1mRamadan" type="text" placeholder="07:30 AM" /></div>
+          <div class="p1-mf"><label>🕋 பக்ரீத் (Bakrid)</label><input id="p1mBakrid" type="text" placeholder="07:30 AM" /></div>
         </div>
         <div class="p1-masjid-hint">
-          ✅ நேரங்களை மாற்றி <b>Save Service</b> தட்டினால் User App-இல் உடனே Live ஆகும். லைலத்துல் கதர் / ரமலான் / பக்ரீத் நேரங்களைக் காலியாக விட்டால் அவை மறைந்திருக்கும்.
+          ✅ நேரங்களை மாற்றி கீழே உள்ள <b>சேவையைச் சேமி</b> தட்டினால் User App-இல் உடனே Live ஆகும்.
         </div>
       `;
-      saveBtn.insertAdjacentElement('beforebegin', box);
+      const anchor = findFullWidthInsertAnchor(saveBtn);
+      anchor.insertAdjacentElement('beforebegin', box);
 
       box.querySelectorAll('.p1-mp-chip').forEach(chip => {
         chip.addEventListener('click', () => {
@@ -1955,5 +1987,453 @@
 })();
 </script>
 <!-- P1_MASJID_ADMIN_END -->
+<!-- P1_SUBADMINS_UI_START -->
+<style id="p1SubAdminsCss">
+  .p1-sa-card {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(239,246,255,0.96), rgba(240,253,250,0.96));
+    border: 1.5px solid rgba(37,99,235,0.25);
+    box-shadow: 0 6px 16px rgba(15,23,42,0.06);
+  }
+  body.dark .p1-sa-card,
+  [data-theme="dark"] .p1-sa-card {
+    background: linear-gradient(145deg, rgba(30,41,59,0.92), rgba(15,23,42,0.95));
+    border-color: rgba(96,165,250,0.3);
+    color: #f1f5f9;
+  }
+  .p1-sa-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #1e40af;
+    margin-bottom: 3px;
+  }
+  body.dark .p1-sa-title,
+  [data-theme="dark"] .p1-sa-title { color: #93c5fd; }
+  .p1-sa-sub {
+    font-size: 11.5px;
+    color: #475569;
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+  body.dark .p1-sa-sub,
+  [data-theme="dark"] .p1-sa-sub { color: #cbd5e1; }
+  .p1-sa-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+  .p1-sa-form input {
+    width: 100%;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    padding: 0 10px;
+    font-size: 13px;
+    font-weight: 700;
+    background: #ffffff;
+    color: #0f172a;
+    box-sizing: border-box;
+  }
+  .p1-sa-addbtn {
+    grid-column: 1 / -1;
+    height: 40px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #2563eb, #0d9488);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .p1-sa-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .p1-sa-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 11px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid rgba(148,163,184,0.28);
+  }
+  body.dark .p1-sa-row,
+  [data-theme="dark"] .p1-sa-row {
+    background: #1e293b;
+    border-color: rgba(148,163,184,0.22);
+  }
+  .p1-sa-name { font-size: 13.5px; font-weight: 800; color: #0f172a; }
+  body.dark .p1-sa-name,
+  [data-theme="dark"] .p1-sa-name { color: #f8fafc; }
+  .p1-sa-meta { font-size: 11px; color: #475569; margin-top: 2px; }
+  body.dark .p1-sa-meta,
+  [data-theme="dark"] .p1-sa-meta { color: #cbd5e1; }
+  .p1-sa-acts { display: flex; gap: 6px; flex-shrink: 0; }
+  .p1-sa-mini {
+    border: none;
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .p1-sa-del { background: #fee2e2; color: #b91c1c; }
+  .p1-sa-banner {
+    display: none;
+    margin: 0 0 10px;
+    padding: 9px 11px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(37,99,235,0.12), rgba(16,185,129,0.12));
+    border: 1px solid rgba(37,99,235,0.25);
+    font-size: 12px;
+    font-weight: 700;
+    color: #1e3a8a;
+    line-height: 1.4;
+  }
+  body.dark .p1-sa-banner,
+  [data-theme="dark"] .p1-sa-banner { color: #bfdbfe; }
+  .p1-sa-banner.show { display: block; }
+  body.p1-role-sub #servicesList .btn-red,
+  body.p1-role-sub #servicesList [data-del],
+  body.p1-role-sub #servicesList [data-action*="delete" i] {
+    display: none !important;
+  }
+</style>
+<script id="p1SubAdminsJs">
+(function initP1MultiSubAdmins() {
+  if (window.__p1MultiSubAdminsLoaded) return;
+  window.__p1MultiSubAdminsLoaded = true;
+
+  const SUB_ALLOWED_CATS = new Set([
+    'shops', 'shop', 'masjids', 'masjid',
+    'salon', 'tea_shop', 'electrical', 'vadai_shop', 'fruits',
+    'hotels', 'bike_repair', 'fish', 'furniture', 'milk',
+    'footwear', 'vegetables', 'sweets',
+    'meat_shop', 'cap_shop', 'attar_shop', 'mobile_shop',
+    'tailor_shop', 'appliance_repair'
+  ]);
+
+  let currentRole = '';
+  let currentSubName = '';
+  let subAdminsList = [];
+  let savedOptSnapshots = { sCategory: null, svcFilterCat: null };
+  let revealPinIds = new Set();
+
+  function byId(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function toast(msg, type) {
+    if (typeof window.showToast === 'function') {
+      window.showToast(msg, type || 'ok');
+    } else {
+      alert(msg);
+    }
+  }
+
+  function detectRoleFromDom() {
+    if (currentRole) return currentRole;
+    const b = byId('roleBadge');
+    if (b && !b.classList.contains('hidden')) {
+      const t = (b.textContent || '').toLowerCase();
+      if (t.includes('sub')) return 'sub';
+      if (t.includes('super')) return 'super';
+    }
+    return '';
+  }
+
+  function snapshotOptionsIfNeeded(selId) {
+    const sel = byId(selId);
+    if (!sel || !sel.options || !sel.options.length) return;
+    if (!savedOptSnapshots[selId] || sel.options.length > savedOptSnapshots[selId].length) {
+      savedOptSnapshots[selId] = Array.from(sel.options).map(o => ({
+        value: o.value,
+        text: o.textContent
+      }));
+    }
+  }
+
+  function applyCategoryScope(isSub) {
+    ['sCategory', 'svcFilterCat'].forEach(selId => {
+      const sel = byId(selId);
+      if (!sel) return;
+      snapshotOptionsIfNeeded(selId);
+      const snap = savedOptSnapshots[selId];
+      if (!snap || !snap.length) return;
+
+      const prevVal = sel.value;
+      const targetOpts = isSub
+        ? snap.filter(o => {
+            const v = String(o.value || '').toLowerCase();
+            if (selId === 'svcFilterCat' && (v === '' || v === 'all')) return true;
+            return SUB_ALLOWED_CATS.has(v);
+          })
+        : snap;
+
+      // Only rewrite if option set changed
+      const curKeys = Array.from(sel.options).map(o => o.value).join('|');
+      const nextKeys = targetOpts.map(o => o.value).join('|');
+      if (curKeys !== nextKeys && targetOpts.length) {
+        sel.innerHTML = targetOpts.map(o => `<option value="${esc(o.value)}">${esc(o.text)}</option>`).join('');
+        if (targetOpts.some(o => o.value === prevVal)) {
+          sel.value = prevVal;
+        } else if (selId === 'sCategory') {
+          sel.value = targetOpts.some(o => o.value === 'shops') ? 'shops' : targetOpts[0].value;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+    });
+  }
+
+  function scopeServicesListForSub(isSub) {
+    const list = byId('servicesList');
+    if (!list) return;
+    if (!isSub) return;
+
+    // Hide Delete buttons by text/icon as well as CSS classes
+    list.querySelectorAll('button').forEach(btn => {
+      const txt = (btn.textContent || '').toLowerCase();
+      if (txt.includes('🗑') || txt.includes('delete') || txt.includes('நீக்கு') || txt.includes('remove')) {
+        btn.style.display = 'none';
+      }
+    });
+
+    // Hide non-shop/non-masjid items from Sub-Admin view
+    const allowedLabels = ['கடை', 'shop', 'பள்ளிவாசல்', 'masjid', 'சலூன்', 'salon', 'டீக்கடை', 'tea', 'வடை', 'vadai', 'பழம்', 'fruit', 'உணவகம்', 'hotel', 'பைக்', 'bike', 'மீன்', 'fish', 'பர்னிச்சர்', 'furniture', 'பால்', 'milk', 'செப்பல்', 'footwear', 'காய்கறி', 'veg', 'இனிப்பகம்', 'sweet', 'கறி', 'meat', 'தொப்பி', 'cap', 'அத்தர்', 'attar', 'மொபைல்', 'mobile', 'டைலர்', 'tailor', 'ரிப்பேர்', 'repair', 'எலக்ட்ரி', 'electric'];
+    Array.from(list.children).forEach(card => {
+      const badge = card.querySelector('.badge, .b-cat, [class*="cat"]');
+      if (!badge) return;
+      const bt = (badge.textContent || '').toLowerCase();
+      const ok = allowedLabels.some(k => bt.includes(k));
+      card.style.display = ok ? '' : 'none';
+    });
+  }
+
+  function applyRoleUI() {
+    const role = detectRoleFromDom();
+    if (!role) return;
+    const isSub = (role === 'sub');
+    document.body.classList.toggle('p1-role-sub', isSub);
+
+    // Update role badge with individual Sub-Admin name if present
+    const badge = byId('roleBadge');
+    if (badge && isSub && currentSubName) {
+      const desired = `📝 Sub-Admin (${currentSubName})`;
+      if (badge.textContent !== desired) badge.textContent = desired;
+    }
+
+    // Ensure Services tab & bottom nav button stay visible for Sub-Admin
+    const tabSvc = byId('tab-services');
+    const navSvc = document.querySelector('.bnav-btn[data-tab="services"]');
+    if (tabSvc) tabSvc.classList.remove('super-only');
+    if (navSvc) {
+      navSvc.classList.remove('super-only');
+      navSvc.classList.remove('hidden');
+    }
+
+    // Show Sub-Admin permission banner inside Services tab
+    const banner = byId('p1SubPermBanner');
+    if (banner) banner.classList.toggle('show', isSub);
+
+    applyCategoryScope(isSub);
+    scopeServicesListForSub(isSub);
+  }
+
+  function renderSubAdminsManager() {
+    const listEl = byId('p1SaList');
+    const cntEl  = byId('p1SaCount');
+    if (!listEl) return;
+    if (cntEl) cntEl.textContent = `(${subAdminsList.length})`;
+
+    if (!subAdminsList.length) {
+      listEl.innerHTML = `<div class="p1-sa-sub" style="text-align:center;margin:6px 0;">இன்னும் தனிப்பட்ட Sub-Admin-கள் சேர்க்கப்படவில்லை. மேலே பெயர் & PIN கொடுத்து எத்தனை பேரையும் சேர்க்கலாம்.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = subAdminsList.map(sa => {
+      const shown = revealPinIds.has(sa.id);
+      const pinDisplay = shown ? esc(sa.pin) : '••••••';
+      return `
+        <div class="p1-sa-row">
+          <div>
+            <div class="p1-sa-name">👤 ${esc(sa.name)}</div>
+            <div class="p1-sa-meta">🔑 PIN: <b>${pinDisplay}</b> • 📢 அறிவிப்பு • 🛍️ 19 கடைகள் • 🕌 மஸ்ஜித்</div>
+          </div>
+          <div class="p1-sa-acts">
+            <button type="button" class="p1-sa-mini" data-sa-toggle="${esc(sa.id)}">${shown ? '🙈' : '👁️'}</button>
+            <button type="button" class="p1-sa-mini p1-sa-del" data-sa-del="${esc(sa.id)}" data-sa-name="${esc(sa.name)}">🗑️</button>
+          </div>
+        </div>`;
+    }).join('');
+
+    listEl.querySelectorAll('[data-sa-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-sa-toggle');
+        if (revealPinIds.has(id)) revealPinIds.delete(id);
+        else revealPinIds.add(id);
+        renderSubAdminsManager();
+      });
+    });
+
+    listEl.querySelectorAll('[data-sa-del]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-sa-del');
+        const nm = btn.getAttribute('data-sa-name') || 'Sub-Admin';
+        if (!confirm(`"${nm}" Sub-Admin அணுகலை நீக்கவா?`)) return;
+        if (typeof window.apiPost !== 'function') return toast('❌ API not ready', 'err');
+        btn.disabled = true;
+        try {
+          const res = await window.apiPost({ action: 'delete_sub_admin', id: id });
+          if (res && res.ok) {
+            subAdminsList = Array.isArray(res.sub_admins) ? res.sub_admins : subAdminsList.filter(x => x.id !== id);
+            renderSubAdminsManager();
+            toast(`✅ ${nm} நீக்கப்பட்டார்`, 'ok');
+          } else {
+            toast('❌ ' + ((res && res.error) || 'Failed — Code.gs-ஐ Re-deploy செய்யவும்'), 'err');
+          }
+        } catch (e) {
+          toast('❌ Error: ' + e.message, 'err');
+        }
+        btn.disabled = false;
+      });
+    });
+  }
+
+  async function refreshSubAdminsFromServer() {
+    if (detectRoleFromDom() !== 'super') return;
+    if (typeof window.apiPost !== 'function') return;
+    try {
+      const res = await window.apiPost({ action: 'list_sub_admins' });
+      if (res && res.ok && Array.isArray(res.sub_admins)) {
+        subAdminsList = res.sub_admins;
+        renderSubAdminsManager();
+      }
+    } catch (e) {}
+  }
+
+  function mountUI() {
+    // 1. Permission notice banner inside Services tab
+    const headingEl = byId('svcFormHeading');
+    if (headingEl && !byId('p1SubPermBanner')) {
+      const b = document.createElement('div');
+      b.id = 'p1SubPermBanner';
+      b.className = 'p1-sa-banner';
+      b.textContent = '👥 Sub-Admin அனுமதி: 📢 அறிவிப்புகள், 🛍️ 19 கடைப் பிரிவுகள் & 🕌 பள்ளிவாசல் நேரங்களைச் சேர்க்க / திருத்த முடியும்.';
+      headingEl.insertAdjacentElement('beforebegin', b);
+    }
+
+    // 2. Unlimited Sub-Admins Manager Card inside Settings (Super Admin only)
+    const saveSetBtn = byId('saveSettingsBtn');
+    if (saveSetBtn && !byId('p1SubAdminsCard')) {
+      const card = document.createElement('div');
+      card.id = 'p1SubAdminsCard';
+      card.className = 'p1-sa-card';
+      card.innerHTML = `
+        <div class="p1-sa-title">👥 பல Sub-Admin-கள் நிர்வாகம் <span id="p1SaCount">(0)</span></div>
+        <div class="p1-sa-sub">எத்தனை நண்பர்களுக்கும் தனிப் பெயர் + தனி PIN கொடுத்துச் சேர்க்கலாம். இவர்களுக்கு <b>அறிவிப்புகள் + 19 கடைகள் + மஸ்ஜித்</b> சேர்க்க/திருத்த மட்டும் அனுமதி இருக்கும் (நீக்குதல் / பேருந்து / புகார் / Settings பூட்டப்பட்டிருக்கும்).</div>
+        <div class="p1-sa-form">
+          <input type="text" id="p1SaName" placeholder="நண்பர் பெயர் (எ.கா: ரஹீம்)" />
+          <input type="tel" id="p1SaPin" inputmode="numeric" placeholder="தனி PIN (4–8 எண்கள்)" />
+          <button type="button" class="p1-sa-addbtn" id="p1SaAddBtn">➕ புதிய Sub-Admin சேர்</button>
+        </div>
+        <div class="p1-sa-list" id="p1SaList"></div>
+      `;
+      saveSetBtn.insertAdjacentElement('afterend', card);
+
+      byId('p1SaAddBtn').addEventListener('click', async () => {
+        const nameEl = byId('p1SaName');
+        const pinEl  = byId('p1SaPin');
+        const btn    = byId('p1SaAddBtn');
+        const name = (nameEl.value || '').trim();
+        const pin  = (pinEl.value || '').trim();
+        if (!name) return toast('⚠️ Sub-Admin பெயரை உள்ளிடவும்', 'err');
+        if (!/^\d{4,12}$/.test(pin)) return toast('⚠️ 4 முதல் 12 இலக்க எண் PIN உள்ளிடவும்', 'err');
+        if (typeof window.apiPost !== 'function') return toast('❌ API not ready', 'err');
+
+        btn.disabled = true;
+        try {
+          const res = await window.apiPost({ action: 'add_sub_admin', name: name, sub_pin: pin });
+          if (res && res.ok) {
+            subAdminsList = Array.isArray(res.sub_admins) ? res.sub_admins : subAdminsList;
+            nameEl.value = '';
+            pinEl.value = '';
+            renderSubAdminsManager();
+            toast(`✅ ${name} Sub-Admin ஆக சேர்க்கப்பட்டார்`, 'ok');
+          } else {
+            toast('❌ ' + ((res && res.error) || 'Code.gs-ஐ Google Apps Script-இல் Re-deploy செய்யவும்'), 'err');
+          }
+        } catch (e) {
+          toast('❌ Error: ' + e.message, 'err');
+        }
+        btn.disabled = false;
+      });
+
+      renderSubAdminsManager();
+    }
+  }
+
+  function wrapLoginFetch() {
+    if (typeof window.fetch !== 'function' || window.__p1SubAdminFetchWrapped) return;
+    window.__p1SubAdminFetchWrapped = true;
+    const origFetch = window.fetch;
+    window.fetch = function (input, init) {
+      const p = origFetch.apply(this, arguments);
+      try {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        if (url.includes('script.google.com')) {
+          p.then(resp => {
+            if (!resp || !resp.ok) return;
+            resp.clone().json().then(json => {
+              if (!json || typeof json !== 'object') return;
+              if (json.role === 'super' || json.role === 'sub') {
+                currentRole = json.role;
+                if (json.sub_admin_name) currentSubName = String(json.sub_admin_name);
+                if (Array.isArray(json.sub_admins)) {
+                  subAdminsList = json.sub_admins;
+                  renderSubAdminsManager();
+                } else if (json.role === 'super') {
+                  setTimeout(refreshSubAdminsFromServer, 600);
+                }
+                setTimeout(applyRoleUI, 80);
+                setTimeout(applyRoleUI, 350);
+              }
+            }).catch(() => {});
+          }).catch(() => {});
+        }
+      } catch (e) {}
+      return p;
+    };
+  }
+
+  function boot() {
+    wrapLoginFetch();
+    mountUI();
+    applyRoleUI();
+    setInterval(applyRoleUI, 600);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+<!-- P1_SUBADMINS_UI_END -->
 </body>
 </html>
