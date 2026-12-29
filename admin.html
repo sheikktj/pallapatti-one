@@ -2515,5 +2515,425 @@
 })();
 </script>
 <!-- P1_SUBADMINS_UI_END -->
+<!-- P1_AI_AUTOFILL_START -->
+<style id="p1AiAutoFillCss">
+  .p1-ai-card {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 8px 0 12px;
+    padding: 12px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(238,242,255,0.96), rgba(240,253,250,0.96));
+    border: 1.5px solid rgba(99,102,241,0.32);
+    box-shadow: 0 6px 16px rgba(15,23,42,0.06);
+  }
+  body.dark .p1-ai-card,
+  [data-theme="dark"] .p1-ai-card {
+    background: linear-gradient(145deg, rgba(49,46,129,0.38), rgba(15,23,42,0.92));
+    border-color: rgba(129,140,248,0.38);
+    color: #f1f5f9;
+  }
+  .p1-ai-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .p1-ai-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #3730a3;
+  }
+  body.dark .p1-ai-title,
+  [data-theme="dark"] .p1-ai-title { color: #c7d2fe; }
+  .p1-ai-toggle {
+    border: none;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #4f46e5, #0d9488);
+    color: #ffffff;
+    cursor: pointer;
+  }
+  .p1-ai-body {
+    display: none;
+    margin-top: 10px;
+  }
+  .p1-ai-body.open { display: block; }
+  .p1-ai-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .p1-ai-card select,
+  .p1-ai-card input,
+  .p1-ai-card textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: inherit;
+  }
+  .p1-ai-card textarea {
+    min-height: 78px;
+    resize: vertical;
+    margin-bottom: 8px;
+  }
+  .p1-ai-acts {
+    display: flex;
+    gap: 8px;
+  }
+  .p1-ai-btn {
+    flex: 1;
+    height: 38px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #4f46e5, #2563eb);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .p1-ai-btn-sec {
+    flex: 0 0 auto;
+    padding: 0 12px;
+    height: 38px;
+    border: 1px solid rgba(99,102,241,0.35);
+    border-radius: 11px;
+    background: #ffffff;
+    color: #3730a3;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  body.dark .p1-ai-btn-sec,
+  [data-theme="dark"] .p1-ai-btn-sec {
+    background: #1e293b;
+    color: #c7d2fe;
+  }
+  .p1-ai-status {
+    margin-top: 7px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #0f766e;
+    line-height: 1.35;
+  }
+  body.dark .p1-ai-status,
+  [data-theme="dark"] .p1-ai-status { color: #5eead4; }
+</style>
+<script id="p1AiAutoFillJs">
+(function initP1AiAutoFill() {
+  if (window.__p1AiAutoFillLoaded) return;
+  window.__p1AiAutoFillLoaded = true;
+
+  const LS_PROV = 'p1_ai_provider_v1';
+  const LS_KEY  = 'p1_ai_apikey_v1';
+
+  const ALLOWED_CATS = [
+    'shops', 'masjids',
+    'salon', 'tea_shop', 'electrical', 'vadai_shop', 'fruits',
+    'hotels', 'bike_repair', 'fish', 'furniture', 'milk',
+    'footwear', 'vegetables', 'sweets',
+    'meat_shop', 'cap_shop', 'attar_shop', 'mobile_shop',
+    'tailor_shop', 'appliance_repair'
+  ];
+
+  const CAT_RULES = [
+    ['masjids', ['masjid', 'pallivasal', 'jummah', 'fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'பள்ளிவாசல்', 'மஸ்ஜித்', 'ஜமாஅத்', 'பஜ்ர்', 'லுஹர்', 'ஜும்ஆ', 'ரமலான்', 'பக்ரீத்']],
+    ['salon', ['salon', 'saloon', 'barber', 'hair', 'beauty', 'சலூன்']],
+    ['tea_shop', ['tea', 'coffee', 'cafe', 'chai', 'டீக்கடை', 'டீ', 'காபி']],
+    ['electrical', ['electric', 'electrical', 'hardware', 'winding', 'எலக்ட்ரி']],
+    ['vadai_shop', ['vadai', 'vada', 'bajji', 'bonda', 'snack', 'வடை']],
+    ['fruits', ['fruit', 'fruits', 'juice', 'பழம்', 'பழக்கடை']],
+    ['hotels', ['hotel', 'restaurant', 'biryani', 'briyani', 'mess', 'parotta', 'உணவகம்', 'ஹோட்டல்']],
+    ['bike_repair', ['bike', 'two wheeler', 'puncture', 'mechanic', 'workshop', 'பைக்', 'இருசக்கர']],
+    ['fish', ['fish', 'seafood', 'மீன்']],
+    ['furniture', ['furniture', 'sofa', 'cot', 'mattress', 'பர்னிச்சர்']],
+    ['milk', ['milk', 'dairy', 'curd', 'ghee', 'பால்']],
+    ['footwear', ['footwear', 'chappal', 'slipper', 'shoe', 'செப்பல்']],
+    ['vegetables', ['vegetable', 'vegetables', 'veg', 'காய்கறி']],
+    ['sweets', ['sweet', 'sweets', 'bakery', 'cake', 'halwa', 'இனிப்பகம்', 'பேக்கரி']],
+    ['meat_shop', ['meat', 'mutton', 'chicken', 'beef', 'broiler', 'halal', 'கறி', 'மட்டன்', 'சிக்கன்']],
+    ['cap_shop', ['cap', 'topi', 'skullcap', 'தொப்பி']],
+    ['attar_shop', ['attar', 'athar', 'perfume', 'oud', 'scent', 'அத்தர்']],
+    ['mobile_shop', ['mobile', 'smartphone', 'recharge', 'cell', 'மொபைல்']],
+    ['tailor_shop', ['tailor', 'tailoring', 'stitching', 'blouse', 'டைலர்', 'தையல்']],
+    ['appliance_repair', ['appliance', 'mixie', 'mixer', 'grinder', 'fridge', 'washing', 'ac repair', 'tv repair', 'மிக்ஸி', 'கிரைண்டர்', 'பிரிட்ஜ்', 'வீட்டு உபயோக']]
+  ];
+
+  function byId(id) { return document.getElementById(id); }
+
+  function setStatus(msg, isErr) {
+    const el = byId('p1AiStatus');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.color = isErr ? '#dc2626' : '';
+  }
+
+  function detectCatOffline(txt) {
+    const low = String(txt || '').toLowerCase();
+    for (let i = 0; i < CAT_RULES.length; i++) {
+      const [cat, kws] = CAT_RULES[i];
+      if (kws.some(k => low.includes(k))) return cat;
+    }
+    return 'shops';
+  }
+
+  function extractTimeOffline(txt, keys) {
+    for (let i = 0; i < keys.length; i++) {
+      const m = String(txt || '').match(new RegExp(keys[i] + '\\s*[:=-]?\\s*([0-9]{1,2}[:.][0-9]{2}(?:\\s*[AaPp][Mm])?)', 'i'));
+      if (m && m[1]) return m[1].replace('.', ':').trim().toUpperCase();
+    }
+    return '';
+  }
+
+  function offlineParse(raw) {
+    const txt = String(raw || '').trim();
+    const lines = txt.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    const cat = detectCatOffline(txt);
+    const phoneM = txt.match(/(?:\+?91[\s-]?)?[6-9]\d{9}/);
+    const mapM = txt.match(/https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|www\.google\.com\/maps)[^\s]+/i);
+    const firstLine = (lines[0] || '').replace(/^(?:கடை\s*பெயர்|பெயர்|name|shop|masjid)\s*[:=-]\s*/i, '').trim();
+    const areaLine = lines.find(l => /(?:பகுதி|இடம்|முகவரி|area|street|road|bazaar|nagar|பஜார்|வீதி|ரோடு|639205)/i.test(l)) || '';
+    const areaClean = areaLine.replace(/^(?:பகுதி|இடம்|முகவரி|area|address)\s*[:=-]\s*/i, '').trim() || 'Pallapatti, 639205';
+
+    const res = {
+      category: cat,
+      nameTa: firstLine,
+      nameEn: firstLine,
+      area: areaClean,
+      phone: phoneM ? phoneM[0].replace(/\s+/g, '') : '',
+      mapUrl: mapM ? mapM[0] : '',
+      infoTa: lines.slice(1).filter(l => l !== areaLine && (!mapM || !l.includes(mapM[0]))).join(' | ').slice(0, 180)
+    };
+    if (cat === 'masjids') {
+      res.fajr    = extractTimeOffline(txt, ['fajr', 'பஜ்ர்']);
+      res.dhuhr   = extractTimeOffline(txt, ['dhuhr', 'zuhr', 'லுஹர்']);
+      res.asr     = extractTimeOffline(txt, ['asr', 'அஸர்']);
+      res.maghrib = extractTimeOffline(txt, ['maghrib', 'மக்ரிப்']);
+      res.isha    = extractTimeOffline(txt, ['isha', 'இஷா']);
+      res.jummah  = extractTimeOffline(txt, ['jummah', 'jumma', 'ஜும்ஆ']);
+      res.qadr    = extractTimeOffline(txt, ['qadr', 'laylatul qadr', 'லைலத்துல் கதர்']);
+      res.ramadan = extractTimeOffline(txt, ['ramadan', 'ramzan', 'ரமலான்']);
+      res.bakrid  = extractTimeOffline(txt, ['bakrid', 'bakreed', 'பக்ரீத்']);
+    }
+    return res;
+  }
+
+  function buildPrompt(rawText) {
+    return `Extract Pallapatti (Tamil Nadu) Shop or Masjid details from this WhatsApp message.
+Return ONLY a valid JSON object (no markdown, no explanation) with these keys:
+{
+  "category": one of [${ALLOWED_CATS.join(', ')}],
+  "nameTa": "Tamil name",
+  "nameEn": "English name",
+  "area": "Street/Area, Pallapatti",
+  "phone": "10-digit phone or empty string",
+  "mapUrl": "Google Maps URL if present or empty string",
+  "infoTa": "Short timings/services info in Tamil",
+  "fajr": "e.g. 05:45 AM (only if masjids)",
+  "dhuhr": "e.g. 01:00 PM (only if masjids)",
+  "asr": "e.g. 04:30 PM (only if masjids)",
+  "maghrib": "e.g. 06:05 PM (only if masjids)",
+  "isha": "e.g. 08:00 PM (only if masjids)",
+  "jummah": "e.g. 01:15 PM (only if masjids)",
+  "qadr": "Laylatul Qadr timing if mentioned or empty string",
+  "ramadan": "Ramadan Eid timing if mentioned or empty string",
+  "bakrid": "Bakrid Eid timing if mentioned or empty string"
+}
+Message:
+"""${rawText}"""`;
+  }
+
+  function parseJsonFromAi(text) {
+    const clean = String(text || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+    const s = clean.indexOf('{');
+    const e = clean.lastIndexOf('}');
+    if (s === -1 || e === -1) throw new Error('No JSON in AI response');
+    return JSON.parse(clean.slice(s, e + 1));
+  }
+
+  async function callGemini(apiKey, prompt) {
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.1 }
+      })
+    });
+    const j = await resp.json();
+    if (!resp.ok) throw new Error((j && j.error && j.error.message) || ('Gemini HTTP ' + resp.status));
+    const txt = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0] && j.candidates[0].content.parts[0].text;
+    return parseJsonFromAi(txt);
+  }
+
+  async function callQwenOpenRouter(apiKey, prompt) {
+    const resp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + apiKey,
+        'HTTP-Referer': 'https://sheikktj.github.io/pallapatti-one/',
+        'X-Title': 'Pallapatti One Admin'
+      },
+      body: JSON.stringify({
+        model: 'qwen/qwen-2.5-72b-instruct:free',
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.1
+      })
+    });
+    const j = await resp.json();
+    if (!resp.ok) throw new Error((j && j.error && j.error.message) || ('Qwen/OpenRouter HTTP ' + resp.status));
+    const txt = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+    return parseJsonFromAi(txt);
+  }
+
+  function setVal(id, val) {
+    const el = byId(id);
+    if (!el || val === undefined || val === null || String(val).trim() === '') return;
+    el.value = String(val).trim();
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function applyParsedToForm(d) {
+    if (!d || typeof d !== 'object') return;
+    const catEl = byId('sCategory');
+    const desiredCat = String(d.category || 'shops').trim().toLowerCase();
+    if (catEl) {
+      const hasOpt = Array.from(catEl.options).some(o => String(o.value).toLowerCase() === desiredCat);
+      catEl.value = hasOpt ? desiredCat : (Array.from(catEl.options).some(o => o.value === 'shops') ? 'shops' : catEl.value);
+      catEl.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    setVal('sNameTa', d.nameTa || d.nameEn);
+    setVal('sNameEn', d.nameEn || d.nameTa);
+    setVal('sArea', d.area || 'Pallapatti, 639205');
+    setVal('sPhone', d.phone);
+    setVal('sMapUrl', d.mapUrl);
+
+    if (desiredCat === 'masjids') {
+      setTimeout(() => {
+        setVal('p1mFajr', d.fajr);
+        setVal('p1mDhuhr', d.dhuhr);
+        setVal('p1mAsr', d.asr);
+        setVal('p1mMaghrib', d.maghrib);
+        setVal('p1mIsha', d.isha);
+        setVal('p1mJummah', d.jummah);
+        setVal('p1mQadr', d.qadr);
+        setVal('p1mRamadan', d.ramadan);
+        setVal('p1mBakrid', d.bakrid);
+      }, 80);
+    } else {
+      setVal('sInfoTa', d.infoTa);
+    }
+  }
+
+  function mountAiCard() {
+    const headingEl = byId('svcFormHeading');
+    if (!headingEl || byId('p1AiCard')) return;
+
+    const savedProv = localStorage.getItem(LS_PROV) || 'gemini';
+    const savedKey  = localStorage.getItem(LS_KEY)  || '';
+
+    const card = document.createElement('div');
+    card.id = 'p1AiCard';
+    card.className = 'p1-ai-card';
+    card.innerHTML = `
+      <div class="p1-ai-hdr" id="p1AiHdr">
+        <span class="p1-ai-title">🤖 AI வாட்ஸ்அப் Auto-Fill (Gemini / Qwen)</span>
+        <button type="button" class="p1-ai-toggle" id="p1AiToggleBtn">✨ திற</button>
+      </div>
+      <div class="p1-ai-body" id="p1AiBody">
+        <div class="p1-ai-row">
+          <select id="p1AiProvider">
+            <option value="gemini"${savedProv === 'gemini' ? ' selected' : ''}>✨ Gemini AI (Free)</option>
+            <option value="qwen"${savedProv === 'qwen' ? ' selected' : ''}>⚡ Qwen AI (OpenRouter)</option>
+            <option value="offline"${savedProv === 'offline' ? ' selected' : ''}>📱 Offline (Key இன்றி)</option>
+          </select>
+          <input type="password" id="p1AiKey" value="${savedKey.replace(/"/g, '&quot;')}" placeholder="API Key (இருந்தால்)" />
+        </div>
+        <textarea id="p1AiInput" placeholder="வாட்ஸ்அப் செய்தியை இங்கே ஒட்டவும்...&#10;எ.கா: ரஹ்மத் கறிக்கடை, மெயின் பஜார், 9876543210 (காலை 6 - இரவு 9)"></textarea>
+        <div class="p1-ai-acts">
+          <button type="button" class="p1-ai-btn" id="p1AiRunBtn">✨ தானாக நிரப்பு (Auto-Fill)</button>
+          <button type="button" class="p1-ai-btn-sec" id="p1AiClearBtn">அழி</button>
+        </div>
+        <div class="p1-ai-status" id="p1AiStatus">💡 API Key இல்லாவிட்டாலும் Offline முறையில் தானாகப் பிரித்து நிரப்பும்.</div>
+      </div>
+    `;
+
+    headingEl.insertAdjacentElement('beforebegin', card);
+
+    const bodyEl = byId('p1AiBody');
+    const togBtn = byId('p1AiToggleBtn');
+    byId('p1AiHdr').addEventListener('click', () => {
+      const open = bodyEl.classList.toggle('open');
+      togBtn.textContent = open ? '▲ மூடு' : '✨ திற';
+    });
+
+    byId('p1AiProvider').addEventListener('change', (e) => {
+      localStorage.setItem(LS_PROV, e.target.value);
+    });
+    byId('p1AiKey').addEventListener('input', (e) => {
+      localStorage.setItem(LS_KEY, e.target.value.trim());
+    });
+    byId('p1AiClearBtn').addEventListener('click', () => {
+      byId('p1AiInput').value = '';
+      setStatus('💡 வாட்ஸ்அப் செய்தியை ஒட்டி Auto-Fill தட்டவும்.');
+    });
+
+    byId('p1AiRunBtn').addEventListener('click', async () => {
+      const raw = (byId('p1AiInput').value || '').trim();
+      if (!raw) return setStatus('⚠️ முதலில் வாட்ஸ்அப் செய்தியை ஒட்டவும்.', true);
+
+      const prov = byId('p1AiProvider').value;
+      const key  = (byId('p1AiKey').value || '').trim();
+      const btn  = byId('p1AiRunBtn');
+      btn.disabled = true;
+
+      try {
+        let parsed = null;
+        if (prov === 'offline' || !key) {
+          parsed = offlineParse(raw);
+          applyParsedToForm(parsed);
+          setStatus('✅ Offline Auto-Fill முடிந்தது! கீழே சரிபார்த்து சேவையைச் சேமி தட்டவும்.');
+        } else if (prov === 'gemini') {
+          setStatus('⏳ Gemini AI வாசிக்கிறது...');
+          parsed = await callGemini(key, buildPrompt(raw));
+          applyParsedToForm(parsed);
+          setStatus('✅ Gemini AI தானாக நிரப்பிவிட்டது! கீழே சரிபார்த்து சேவையைச் சேமி தட்டவும்.');
+        } else {
+          setStatus('⏳ Qwen AI (OpenRouter) வாசிக்கிறது...');
+          parsed = await callQwenOpenRouter(key, buildPrompt(raw));
+          applyParsedToForm(parsed);
+          setStatus('✅ Qwen AI தானாக நிரப்பிவிட்டது! கீழே சரிபார்த்து சேவையைச் சேமி தட்டவும்.');
+        }
+      } catch (err) {
+        const fb = offlineParse(raw);
+        applyParsedToForm(fb);
+        setStatus('⚠️ AI பிழை (' + err.message + ') — Offline முறையில் நிரப்பப்பட்டது. கீழே சரிபார்க்கவும்.', true);
+      }
+      btn.disabled = false;
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountAiCard);
+  } else {
+    mountAiCard();
+  }
+})();
+</script>
+<!-- P1_AI_AUTOFILL_END -->
 </body>
 </html>
