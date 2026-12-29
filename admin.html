@@ -2935,5 +2935,442 @@ Message:
 })();
 </script>
 <!-- P1_AI_AUTOFILL_END -->
+<!-- P1_AI_NOTICES_REPORTS_START -->
+<style id="p1AiNrCss">
+  .p1-ainr-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 8px 0 10px;
+    padding: 9px 11px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, rgba(238,242,255,0.96), rgba(240,253,250,0.96));
+    border: 1.5px solid rgba(99,102,241,0.3);
+  }
+  body.dark .p1-ainr-bar,
+  [data-theme="dark"] .p1-ainr-bar {
+    background: linear-gradient(135deg, rgba(49,46,129,0.42), rgba(15,23,42,0.92));
+    border-color: rgba(129,140,248,0.38);
+    color: #f1f5f9;
+  }
+  .p1-ainr-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #4f46e5, #0d9488);
+    color: #ffffff;
+    cursor: pointer;
+    flex: 1 1 auto;
+  }
+  .p1-ainr-btn:disabled { opacity: 0.65; }
+  .p1-ainr-status {
+    width: 100%;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #0f766e;
+    line-height: 1.35;
+  }
+  body.dark .p1-ainr-status,
+  [data-theme="dark"] .p1-ainr-status { color: #5eead4; }
+  .p1-rep-ai-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px dashed rgba(148,163,184,0.35);
+  }
+  .p1-rep-ai-btn {
+    border: none;
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    background: #eef2ff;
+    color: #3730a3;
+  }
+  .p1-rep-ai-btn.send {
+    background: linear-gradient(135deg, #4f46e5, #2563eb);
+    color: #ffffff;
+  }
+  .p1-rep-badge {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .p1-rep-badge.safe { background: #dcfce7; color: #166534; }
+  .p1-rep-badge.warn { background: #fef3c7; color: #92400e; }
+  .p1-rep-badge.spam { background: #fee2e2; color: #991b1b; }
+</style>
+<script id="p1AiNrJs">
+(function initP1AiNoticesReports() {
+  if (window.__p1AiNrLoaded) return;
+  window.__p1AiNrLoaded = true;
+
+  const LS_PROV = 'p1_ai_provider_v1';
+  const LS_KEY  = 'p1_ai_apikey_v1';
+
+  function byId(id) { return document.getElementById(id); }
+
+  function getAiCfg() {
+    const prov = (byId('p1AiProvider') && byId('p1AiProvider').value) || localStorage.getItem(LS_PROV) || 'gemini';
+    const key  = ((byId('p1AiKey') && byId('p1AiKey').value) || localStorage.getItem(LS_KEY) || '').trim();
+    return { prov, key };
+  }
+
+  function parseJsonFromAi(text) {
+    const clean = String(text || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+    const s = clean.indexOf('{');
+    const e = clean.lastIndexOf('}');
+    if (s === -1 || e === -1) throw new Error('No JSON in AI response');
+    return JSON.parse(clean.slice(s, e + 1));
+  }
+
+  async function runAiJson(prompt) {
+    const { prov, key } = getAiCfg();
+    if (prov === 'offline' || !key) return null;
+
+    if (prov === 'gemini') {
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key);
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.1 }
+        })
+      });
+      const j = await resp.json();
+      if (!resp.ok) throw new Error((j && j.error && j.error.message) || ('Gemini HTTP ' + resp.status));
+      const txt = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0] && j.candidates[0].content.parts[0].text;
+      return parseJsonFromAi(txt);
+    } else {
+      const resp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + key,
+          'HTTP-Referer': 'https://sheikktj.github.io/pallapatti-one/',
+          'X-Title': 'Pallapatti One Admin'
+        },
+        body: JSON.stringify({
+          model: 'qwen/qwen-2.5-72b-instruct:free',
+          messages: [{ role: 'user', content: prompt }],
+          temperature: 0.1
+        })
+      });
+      const j = await resp.json();
+      if (!resp.ok) throw new Error((j && j.error && j.error.message) || ('Qwen HTTP ' + resp.status));
+      const txt = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      return parseJsonFromAi(txt);
+    }
+  }
+
+  function setInputVal(el, val) {
+    if (!el || val === undefined || val === null || String(val).trim() === '') return;
+    el.value = String(val).trim();
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  // =========================================================
+  // 1. NOTICES AI AUTO-FILL (Tamil -> Clean Tamil + English + Push Title + Short Msg)
+  // =========================================================
+  function findNoticeFields() {
+    const scope = byId('tab-notices') || document.querySelector('[id*="notice" i]') || document;
+    const textareas = Array.from(scope.querySelectorAll('textarea')).filter(el => el.id !== 'p1AiInput');
+    if (textareas.length < 1) return null;
+
+    const taEl = byId('nTextTa') || byId('noticeTa') || byId('nTa') || textareas[0];
+    const enEl = byId('nTextEn') || byId('noticeEn') || byId('nEn') || textareas[1] || null;
+
+    const textInputs = Array.from(scope.querySelectorAll('input[type="text"], input:not([type])')).filter(el => {
+      const id = (el.id || '').toLowerCase();
+      return !id.includes('p1ai') && el.offsetParent !== null;
+    });
+    const titleEl = byId('nPushTitle') || byId('pushTitle') || textInputs.find(i => /title|அறிவிப்பு/i.test((i.id || '') + ' ' + (i.placeholder || ''))) || textInputs[0] || null;
+    const msgEl   = byId('nPushMsg') || byId('pushMsg') || textInputs.find(i => /short|msg|முதல் வரி/i.test((i.id || '') + ' ' + (i.placeholder || ''))) || textInputs[1] || null;
+
+    const urgentCb = byId('nUrgent') || byId('urgentCheck') || Array.from(scope.querySelectorAll('input[type="checkbox"]')).find(cb => {
+      const p = cb.closest('label, div, section');
+      return p && /urgent|அவசர/i.test(p.textContent || '');
+    }) || null;
+
+    return { scope, taEl, enEl, titleEl, msgEl, urgentCb };
+  }
+
+  function offlineFormatNotice(raw) {
+    const lines = String(raw || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const cleaned = lines.join('\n');
+    const first = (lines[0] || '').replace(/^[📢🔔🚨✨•\-*\s]+/, '').trim();
+    const isUrgent = /(?:அவசரம்|இரத்தம்|மின்தடை|எச்சரிக்கை|urgent|emergency|blood|power\s*cut|alert)/i.test(cleaned);
+    return {
+      tamilNotice: cleaned,
+      englishNotice: '',
+      pushTitle: (isUrgent ? '🚨 ' : '🔔 ') + (first.slice(0, 42) || 'பள்ளப்பட்டி ஒன் அறிவிப்பு'),
+      shortPush: lines.slice(0, 2).join(' — ').slice(0, 95),
+      urgent: isUrgent
+    };
+  }
+
+  function mountNoticeAiBar() {
+    if (byId('p1NoticeAiBar')) return;
+    const f = findNoticeFields();
+    if (!f || !f.taEl) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'p1NoticeAiBar';
+    bar.className = 'p1-ainr-bar';
+    bar.innerHTML = `
+      <button type="button" class="p1-ainr-btn" id="p1NoticeAiBtn">🤖 AI அறிவிப்பு நிரப்பு (தமிழ் → EN + Push)</button>
+      <div class="p1-ainr-status" id="p1NoticeAiStatus">💡 மேலே வாட்ஸ்அப் செய்தியை ஒட்டி தட்டினால் ஆங்கிலம் + Push Title தானாக நிரம்பும்.</div>
+    `;
+
+    f.taEl.insertAdjacentElement('afterend', bar);
+
+    byId('p1NoticeAiBtn').addEventListener('click', async () => {
+      const fields = findNoticeFields();
+      const raw = (fields && fields.taEl && fields.taEl.value || '').trim();
+      const st = byId('p1NoticeAiStatus');
+      if (!raw) {
+        st.textContent = '⚠️ முதலில் Tamil Notice பெட்டியில் வாட்ஸ்அப் செய்தியை ஒட்டவும்.';
+        st.style.color = '#dc2626';
+        return;
+      }
+
+      const btn = byId('p1NoticeAiBtn');
+      btn.disabled = true;
+      st.style.color = '';
+
+      const prompt = `Format this Pallapatti (Tamil Nadu) town announcement from WhatsApp.
+Return ONLY valid JSON (no markdown):
+{
+  "tamilNotice": "Clean, concise Tamil announcement with clear line breaks and relevant emoji",
+  "englishNotice": "Clear, natural English translation of the same announcement",
+  "pushTitle": "Short catchy Tamil notification title with 1 emoji (max 45 chars)",
+  "shortPush": "1-line summary in Tamil for push notification (max 95 chars)",
+  "urgent": true or false (true only for blood needed, power cut, medical emergency, or urgent alert)
+}
+Raw text:
+"""${raw}"""`;
+
+      try {
+        const cfg = getAiCfg();
+        if (cfg.prov === 'offline' || !cfg.key) {
+          const d = offlineFormatNotice(raw);
+          setInputVal(fields.taEl, d.tamilNotice);
+          setInputVal(fields.titleEl, d.pushTitle);
+          setInputVal(fields.msgEl, d.shortPush);
+          if (fields.urgentCb && d.urgent) { fields.urgentCb.checked = true; fields.urgentCb.dispatchEvent(new Event('change', { bubbles: true })); }
+          st.textContent = '✅ Offline வடிவமைப்பு முடிந்தது! (ஆங்கில மொழிபெயர்ப்பிற்கு Services-இல் Gemini/Qwen Key சேமிக்கவும்)';
+        } else {
+          st.textContent = '⏳ ' + (cfg.prov === 'gemini' ? 'Gemini AI' : 'Qwen AI') + ' அறிவிப்பைத் தயாரிக்கிறது...';
+          const d = await runAiJson(prompt);
+          if (d) {
+            setInputVal(fields.taEl, d.tamilNotice);
+            setInputVal(fields.enEl, d.englishNotice);
+            setInputVal(fields.titleEl, d.pushTitle);
+            setInputVal(fields.msgEl, d.shortPush);
+            if (fields.urgentCb && typeof d.urgent === 'boolean') {
+              fields.urgentCb.checked = d.urgent;
+              fields.urgentCb.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            st.textContent = '✅ தமிழ், ஆங்கிலம் & Push விவரங்கள் தானாக நிரப்பப்பட்டன! சரிபார்த்து Publish தட்டவும்.';
+          }
+        }
+      } catch (err) {
+        const d = offlineFormatNotice(raw);
+        setInputVal(fields.titleEl, d.pushTitle);
+        setInputVal(fields.msgEl, d.shortPush);
+        st.textContent = '⚠️ AI பிழை (' + err.message + ') — Offline Push Title நிரப்பப்பட்டது.';
+        st.style.color = '#dc2626';
+      }
+      btn.disabled = false;
+    });
+  }
+
+  // =========================================================
+  // 2. REPORTS AI (Spam Check + 1-Tap Send to Services AI Auto-Fill)
+  // =========================================================
+  function offlineSpamCheck(text) {
+    const t = String(text || '').trim();
+    const low = t.toLowerCase();
+    const reasons = [];
+
+    if (t.length < 10 || /^(test|hi|hello|asdf|qwerty|1234)+$/i.test(t.replace(/\s+/g, ''))) {
+      reasons.push('அர்த்தமில்லாத / மிகச் சிறிய செய்தி');
+    }
+    const fakePhone = /(?:0000000000|1111111111|1234567890|9999999999|9876543210)/;
+    if (fakePhone.test(t.replace(/[\s-]/g, ''))) {
+      reasons.push('போலி / மாதிரி போன் எண்');
+    }
+    const badLinks = /https?:\/\/(?!(?:maps\.app\.goo\.gl|goo\.gl\/maps|www\.google\.com\/maps))[^\s]+/i;
+    if (badLinks.test(t) || /(?:bit\.ly|t\.me|betting|rummy|loan|casino|earn\s*money|crypto)/i.test(low)) {
+      reasons.push('சந்தேகமான வெளி இணைப்பு / விளம்பரம்');
+    }
+    if (reasons.length) {
+      return { status: 'spam', label: '⚠️ Spam வாய்ப்பு: ' + reasons.join(', ') };
+    }
+    return { status: 'safe', label: '✅ Safe — சாதாரண பயனர் கோரிக்கை' };
+  }
+
+  async function checkCardSpam(card, badgeEl) {
+    const cleanText = (card.innerText || '').replace(/🛡️.*|🤖.*/g, '').trim();
+    const off = offlineSpamCheck(cleanText);
+    const cfg = getAiCfg();
+
+    if (cfg.prov === 'offline' || !cfg.key) {
+      badgeEl.className = 'p1-rep-badge ' + off.status;
+      badgeEl.textContent = off.label + ' (Offline)';
+      return;
+    }
+
+    badgeEl.className = 'p1-rep-badge warn';
+    badgeEl.textContent = '⏳ AI சரிபார்க்கிறது...';
+
+    const prompt = `Check if this Pallapatti (Tamil Nadu) user request/report is genuine, an update request, or spam.
+Return ONLY valid JSON:
+{
+  "verdict": "safe" or "warn" or "spam",
+  "reasonTa": "Short 5-8 word reason in Tamil"
+}
+Request:
+"""${cleanText.slice(0, 700)}"""`;
+
+    try {
+      const r = await runAiJson(prompt);
+      const v = (r && ['safe', 'warn', 'spam'].includes(r.verdict)) ? r.verdict : off.status;
+      const icon = v === 'safe' ? '✅' : (v === 'spam' ? '🚫 Spam:' : '⚠️');
+      badgeEl.className = 'p1-rep-badge ' + v;
+      badgeEl.textContent = icon + ' ' + ((r && r.reasonTa) || off.label);
+    } catch (e) {
+      badgeEl.className = 'p1-rep-badge ' + off.status;
+      badgeEl.textContent = off.label + ' (Offline)';
+    }
+  }
+
+  function sendReportToServicesAi(text) {
+    const clean = String(text || '').replace(/🛡️.*|🤖.*|Approve|Reject|Delete|Pending|Approved/gi, '').trim();
+    const navSvc = document.querySelector('.bnav-btn[data-tab="services"], [data-tab="services"]');
+    if (navSvc) navSvc.click();
+
+    setTimeout(() => {
+      const bodyEl = byId('p1AiBody');
+      const togBtn = byId('p1AiToggleBtn');
+      const inpEl  = byId('p1AiInput');
+      const runBtn = byId('p1AiRunBtn');
+      if (bodyEl && !bodyEl.classList.contains('open')) {
+        bodyEl.classList.add('open');
+        if (togBtn) togBtn.textContent = '▲ மூடு';
+      }
+      if (inpEl) {
+        inpEl.value = clean;
+        inpEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      if (runBtn) runBtn.click();
+    }, 220);
+  }
+
+  function findReportCards() {
+    const repTab = byId('tab-reports') || document.querySelector('[id*="report" i]');
+    if (!repTab) return { repTab: null, cards: [] };
+
+    const listEl = byId('reportsList') || byId('requestsList') || repTab.querySelector('[id*="list" i]');
+    const candidates = listEl
+      ? Array.from(listEl.children)
+      : Array.from(repTab.querySelectorAll('.card, .item, .rep-card, .req-card'));
+
+    const cards = candidates.filter(el => {
+      if (!el || el.id === 'p1RepAiBar') return false;
+      const txt = (el.textContent || '').trim();
+      if (txt.length < 12) return false;
+      if (/No requests here|கோரிக்கைகள் இல்லை|User Requests & Reports/i.test(txt) && txt.length < 120) return false;
+      return true;
+    });
+    return { repTab, cards };
+  }
+
+  function enhanceReportsTab() {
+    const { repTab, cards } = findReportCards();
+    if (!repTab) return;
+
+    if (!byId('p1RepAiBar')) {
+      const bar = document.createElement('div');
+      bar.id = 'p1RepAiBar';
+      bar.className = 'p1-ainr-bar';
+      bar.innerHTML = `
+        <button type="button" class="p1-ainr-btn" id="p1RepScanAllBtn">🛡️ அனைத்தையும் AI Spam சோதனை செய்</button>
+        <div class="p1-ainr-status" id="p1RepAiStatus">💡 கோரிக்கை வந்ததும் Spam சோதனை & 1-Tap AI சேவை படிவத்திற்கு அனுப்பலாம்.</div>
+      `;
+      const anchor = repTab.querySelector('.pills, .filter-row, [class*="filter"]') || repTab.firstElementChild;
+      if (anchor) anchor.insertAdjacentElement('afterend', bar);
+      else repTab.prepend(bar);
+
+      byId('p1RepScanAllBtn').addEventListener('click', async () => {
+        const { cards: curCards } = findReportCards();
+        const st = byId('p1RepAiStatus');
+        if (!curCards.length) {
+          st.textContent = '🎉 தற்போது சோதனை செய்யக் கோரிக்கைகள் எதுவும் இல்லை.';
+          return;
+        }
+        st.textContent = `⏳ ${curCards.length} கோரிக்கைகளை AI சரிபார்க்கிறது...`;
+        for (let i = 0; i < curCards.length; i++) {
+          const b = curCards[i].querySelector('.p1-rep-badge');
+          if (b) await checkCardSpam(curCards[i], b);
+        }
+        st.textContent = `✅ ${curCards.length} கோரிக்கைகளின் AI சோதனை முடிந்தது.`;
+      });
+    }
+
+    cards.forEach(card => {
+      if (card.querySelector('.p1-rep-ai-acts')) return;
+      const badge = document.createElement('div');
+      badge.className = 'p1-rep-badge';
+      badge.style.display = 'none';
+
+      const acts = document.createElement('div');
+      acts.className = 'p1-rep-ai-acts';
+      acts.innerHTML = `
+        <button type="button" class="p1-rep-ai-btn" data-act="spam">🛡️ AI Spam சோதனை</button>
+        <button type="button" class="p1-rep-ai-btn send" data-act="send">🤖 AI → சேவை படிவம்</button>
+      `;
+      card.appendChild(badge);
+      card.appendChild(acts);
+
+      acts.querySelector('[data-act="spam"]').addEventListener('click', () => {
+        badge.style.display = 'inline-block';
+        checkCardSpam(card, badge);
+      });
+      acts.querySelector('[data-act="send"]').addEventListener('click', () => {
+        sendReportToServicesAi(card.innerText || '');
+      });
+    });
+  }
+
+  function boot() {
+    mountNoticeAiBar();
+    enhanceReportsTab();
+    setInterval(() => {
+      mountNoticeAiBar();
+      enhanceReportsTab();
+    }, 1000);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+<!-- P1_AI_NOTICES_REPORTS_END -->
 </body>
 </html>

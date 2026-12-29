@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pallapatti-v202612291101';
+const CACHE_NAME = 'pallapatti-v202612291402';
 const CORE_ASSETS = [
   './',
   './index.html',
